@@ -11,6 +11,16 @@ export interface LeakGaurdDesktopBridge {
     scope?: string;
   }>;
   openProtectedBrowser: (browser: 'chrome' | 'edge', site: string) => Promise<{ success: boolean; error?: string }>;
+  setBlockedAiDomain: (domain: string, blocked: boolean) => Promise<{
+    success: boolean;
+    blockedAiDomains?: string[];
+    error?: string;
+  }>;
+  setProtectedAiMode: (site: string, mode: 'allow' | 'low' | 'block') => Promise<{
+    success: boolean;
+    protectedAiModes?: Record<string, 'allow' | 'low' | 'block'>;
+    error?: string;
+  }>;
   createExtensionPairing: (browser: 'chrome' | 'edge') => Promise<{
     success: boolean;
     pairingCode?: string;
@@ -55,6 +65,8 @@ const bridge: LeakGaurdDesktopBridge = {
   getStoredState: () => ipcRenderer.invoke('desktop:get-stored-state'),
   getWebsiteProtectionAvailability: () => ipcRenderer.invoke('desktop:get-website-protection-availability'),
   openProtectedBrowser: (browser, site) => ipcRenderer.invoke('desktop:open-protected-browser', browser, site),
+  setBlockedAiDomain: (domain, blocked) => ipcRenderer.invoke('desktop:set-blocked-ai-domain', domain, blocked),
+  setProtectedAiMode: (site, mode) => ipcRenderer.invoke('desktop:set-protected-ai-mode', site, mode),
   createExtensionPairing: (browser) => ipcRenderer.invoke('desktop:create-extension-pairing', browser),
   downloadBrowserExtension: (browser) => ipcRenderer.invoke('desktop:download-browser-extension', browser),
   copyText: (value) => ipcRenderer.invoke('desktop:copy-text', value),

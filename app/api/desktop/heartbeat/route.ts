@@ -14,15 +14,33 @@ export async function POST(req: NextRequest) {
     }
 
     await connectDB();
-    const { deviceId, appVersion } = await req.json();
+    const body = await req.json();
+    if (
+      !body ||
+      typeof body !== 'object' ||
+      Array.isArray(body) ||
+      typeof body.deviceId !== 'string' ||
+      !body.deviceId.trim() ||
+      body.deviceId.length > 200 ||
+      (body.appVersion !== undefined && (typeof body.appVersion !== 'string' || body.appVersion.length > 80))
+    ) {
+      return NextResponse.json({ error: 'Invalid device heartbeat.' }, { status: 400 });
+    }
+    const { deviceId, appVersion } = body;
 
     const device = await Device.findOne({ companyId: auth.user.companyId, deviceId });
-    if (!device || device.status === 'revoked') {
+    if (
+      !device ||
+      device.status !== 'active' ||
+      device.userId.toString() !== auth.user.id
+    ) {
       return NextResponse.json(
         {
           valid: false,
-          status: 'revoked',
-          message: 'This device registration has been revoked by an administrator.',
+          status: device?.status === 'revoked' ? 'revoked' : 'unauthorized',
+          message: device?.status === 'revoked'
+            ? 'This device registration has been revoked by an administrator.'
+            : 'This device is not active or is assigned to another account.',
         },
         { status: 403 }
       );

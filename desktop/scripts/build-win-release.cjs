@@ -9,7 +9,7 @@ const releaseDir = path.join(desktopRoot, 'release');
 const downloadsDir = path.resolve(desktopRoot, '../public/downloads');
 const manifestPath = path.join(downloadsDir, 'windows-release.json');
 const backendManifestPath = path.resolve(desktopRoot, '../backend/src/config/windows-release.json');
-const githubLfsDownloadsBaseUrl = 'https://media.githubusercontent.com/media/visheshsingal/LeakGaurd/main/public/downloads';
+const githubLfsDownloadsBaseUrl = 'https://media.githubusercontent.com/media/visheshsingal/Krypton/main/public/downloads';
 const buildResourcesDir = path.join(desktopRoot, 'build-resources');
 const sidebarPath = path.join(buildResourcesDir, 'windows-installer-sidebar.bmp');
 const iconPath = path.join(buildResourcesDir, 'windows-icon.ico');
@@ -309,6 +309,12 @@ async function main() {
           ? 'built-signature-unverified'
           : 'built-unsigned',
       version: packageJson.version,
+      releaseDate: new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Kolkata',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+      }).format(new Date()),
       architecture: 'x64',
       packageName: packageInfo.packageName,
       packageDownloadUrl: `${githubLfsDownloadsBaseUrl}/${packageInfo.packageName}`,
@@ -324,7 +330,7 @@ async function main() {
       installerSha256Checksum: installerChecksum,
       signatureStatus,
       installationScope: 'per-user',
-      protectionScope: 'Prompt scanning: LeakGaurd-managed Chrome/Edge profiles only. Optional Windows USB activity monitoring is employee opt-in, metadata-only; source paths and copy completion are not reliably available.',
+      protectionScope: 'AI website blocking: ordinary installed Chrome/Edge via user PAC; prompt scanning: LeakGaurd-managed Chrome/Edge profiles only. User-level proxy settings can be bypassed. Optional USB activity monitoring is employee opt-in and metadata-only.',
     };
     fs.writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
     fs.writeFileSync(backendManifestPath, `${JSON.stringify(manifest, null, 2)}\n`);

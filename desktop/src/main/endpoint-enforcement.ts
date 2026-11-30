@@ -40,6 +40,7 @@ export type EndpointEnforcementHooks = {
   readProxy?: () => Promise<{ autoConfigUrl: string }>;
   restoreProxy?: (snapshot: WindowsProxySnapshot) => Promise<void>;
   readSnapshot?: () => Promise<WindowsProxySnapshot>;
+  onBlocked?: (hostname: string) => void;
 };
 
 const MARKER_FILE = 'endpoint-enforcement-state.json';
@@ -57,6 +58,7 @@ export class EndpointEnforcementService {
   private desiredActive = false;
   private tampered = false;
   private lastError: string | null = null;
+  private readonly lastReportedBlock = new Map<string, number>();
   private watchdog: NodeJS.Timeout | null = null;
   private readonly userDataPath: string;
   private readonly hooks: EndpointEnforcementHooks;
@@ -84,7 +86,7 @@ export class EndpointEnforcementService {
     scheduleActive: boolean;
     platform: NodeJS.Platform;
   }): EndpointEnforcementStatus {
-    const coverage = 'Windows 10/11 x64; ordinary installed Google Chrome and Microsoft Edge via user PAC; listed admin AI hostnames only. Managed Chrome/Edge launched by LeakGaurd Guard bypass the PAC with --proxy-server=direct://.';
+    const coverage = "Windows 10/11 x64; ordinary installed Google Chrome and Microsoft Edge via user PAC; AI hostnames on this device's block list. Managed Chrome/Edge launched by LeakGaurd Guard bypass the PAC with --proxy-server=direct://.";
     if (options.platform !== 'win32') {
       return this.status('enforcement_unavailable', false, 'Regular-browser AI site blocking is implemented for Windows only.', coverage);
     }
@@ -112,7 +114,7 @@ export class EndpointEnforcementService {
     return this.status(
       'protected',
       true,
-      'Configured AI sites are blocked in ordinary Chrome/Edge. Use LeakGaurd Guard to open the isolated protected profile.',
+      "AI sites on this device's block list are blocked in ordinary Chrome/Edge. Use LeakGaurd Guard to open a protected AI profile.",
       coverage,
     );
   }
@@ -274,6 +276,7 @@ export class EndpointEnforcementService {
     }
 
     const targetHost = hostFromProxyRequest(req);
+    this.reportBlockedHost(targetHost || url.searchParams.get('host') || '');
     const page = buildRegularBrowserBlockPage(targetHost || url.searchParams.get('host') || '', this.domains);
     res.writeHead(403, {
       'Content-Type': 'text/html; charset=utf-8',
@@ -284,10 +287,24 @@ export class EndpointEnforcementService {
 
   private handleConnect(req: http.IncomingMessage, socket: { write: (chunk: string) => void; end: () => void }): void {
     const host = (req.url || '').split(':')[0] || '';
+    this.reportBlockedHost(host);
     const page = buildRegularBrowserBlockPage(host, this.domains);
     socket.write('HTTP/1.1 403 Forbidden\r\nContent-Type: text/html; charset=utf-8\r\nConnection: close\r\n\r\n');
     socket.write(page);
     socket.end();
+  }
+
+  private reportBlockedHost(hostname: string): void {
+    const host = hostname.trim().toLowerCase().replace(/\.$/, '');
+    if (!host || !this.matchesBlockedHost(host)) return;
+    const now = Date.now();
+    if (now - (this.lastReportedBlock.get(host) || 0) < 60_000) return;
+    this.lastReportedBlock.set(host, now);
+    try {
+      this.hooks.onBlocked?.(host);
+    } catch (error) {
+      console.error('[EndpointEnforcement] Could not report blocked AI access:', error);
+    }
   }
 
   private async applyProxy(): Promise<void> {

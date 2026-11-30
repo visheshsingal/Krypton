@@ -2,7 +2,9 @@ import {
   createBlockedPromptEvent,
   createPromptSubmissionEvent,
   getOfflineProtectionState,
+  applyLowRestriction,
   isProtectedAiSite,
+  protectedAiSiteForHostname,
   isRiskAtLeast,
 } from './protected-browser-policy';
 import { PromptScanResult } from '@leakgaurd/shared';
@@ -32,6 +34,19 @@ describe('Windows protected browser policy helpers', () => {
     expect(isProtectedAiSite('claude')).toBe(true);
     expect(isProtectedAiSite('https://attacker.example')).toBe(false);
     expect(isProtectedAiSite(null)).toBe(false);
+  });
+
+  test('maps protected AI hosts to their policy and applies Low risk behavior', () => {
+    expect(protectedAiSiteForHostname('chatgpt.com')).toBe('chatgpt');
+    expect(protectedAiSiteForHostname('sub.claude.ai')).toBe('claude');
+    expect(protectedAiSiteForHostname('example.com')).toBeNull();
+
+    expect(applyLowRestriction({ ...blockedResult, highestRisk: 'LOW', action: 'allow' }).action).toBe('allow');
+    expect(applyLowRestriction({ ...blockedResult, highestRisk: 'MEDIUM', action: 'allow' }).action).toBe('warn');
+    expect(applyLowRestriction({ ...blockedResult, highestRisk: 'HIGH' }).action).toBe('block');
+    expect(applyLowRestriction(blockedResult).action).toBe('block');
+    expect(applyLowRestriction({ ...blockedResult, highestRisk: 'LOW', action: 'block' }).action).toBe('block');
+    expect(applyLowRestriction({ ...blockedResult, highestRisk: 'MEDIUM', action: 'block' }).action).toBe('block');
   });
 
   test('creates an incident payload with sanitized prompt and without raw secret', () => {

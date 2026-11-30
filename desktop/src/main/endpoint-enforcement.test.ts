@@ -145,12 +145,14 @@ describe('endpoint enforcement', () => {
 
 describe('HTTPS CONNECT fail-closed', () => {
   test('rejects CONNECT tunnels to the local enforcement port', async () => {
-    const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'leakgaurd-guard-connect-'));
+    const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'leadgaurd-guard-connect-'));
+    const blockedHosts: string[] = [];
     const service = new EndpointEnforcementService(tempRoot, {
       applyPac: async () => undefined,
       readProxy: async () => ({ autoConfigUrl: '' }),
       readSnapshot: async () => EMPTY_PROXY_SNAPSHOT,
       restoreProxy: async () => undefined,
+      onBlocked: (hostname) => blockedHosts.push(hostname),
     });
     const status = await service.sync({
       shouldBlockRegularBrowsers: true,
@@ -183,6 +185,7 @@ describe('HTTPS CONNECT fail-closed', () => {
       });
       expect(response.statusCode).toBe(403);
       expect(response.body.toLowerCase()).toContain('blocked in regular chrome/edge');
+      expect(blockedHosts).toEqual(['chatgpt.com']);
     } finally {
       await service.cleanupForUninstall();
       fs.rmSync(tempRoot, { recursive: true, force: true });

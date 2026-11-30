@@ -17,10 +17,13 @@ import { PromptSecurityEngine } from '../engine/scanner';
 import { SecurityPolicyDTO } from '@leakgaurd/shared';
 import { findManagedBrowserExecutable, isManagedBrowserKind, ManagedBrowserKind, ManagedBrowserSession } from './managed-browser';
 import { readVerifiedExtensionFiles } from './extension-package';
+import { normalizeProtectedAiDomain, resolveProtectedAiDomains } from './ai-site-catalog';
 import {
   createPromptSubmissionEvent,
   getOfflineProtectionState,
   isProtectedAiSite,
+  protectedAiSiteForHostname,
+  ProtectedAiMode,
   PROTECTED_AI_SITES,
 } from './protected-browser-policy';
 import { observeWallClock, recordPolicyValidation } from './offline-policy-clock';
@@ -46,7 +49,13 @@ const usbDlpMonitor = new UsbDlpMonitor({
 });
 const windowsAgent = new WindowsProtectionAgent(
   securityEngine,
-  (eventData) => void reportDesktopEvent(eventData),
+  (eventData) => {
+    void reportDesktopEvent({ ...eventData, deviceId: store.get('deviceId') }).then((result) => {
+      if (!result.success) {
+        console.error('[WindowsProtection] Security event was not recorded in the admin dashboard:', result.error);
+      }
+    });
+  },
   () => scheduleEvaluator.isProtectionActiveNow().active,
   async ({ targetName, ruleName, riskLevel }) => {
     const canAllowOnce = securityEngine.allowsEmployeeWarningBypass();
@@ -70,18 +79,55 @@ const windowsAgent = new WindowsProtectionAgent(
 );
 const endpointEnforcement = new EndpointEnforcementService(
   app.isPackaged ? app.getPath('userData') : path.resolve(__dirname, '../../.leakgaurd-dev-data'),
+  { onBlocked: reportAiAccessBlocked },
 );
+
+function getBlockedAiDomains(): string[] {
+  const savedDomains = store.get('blockedAiDomains');
+  const source = Array.isArray(savedDomains)
+    ? savedDomains
+    : store.get('policy')?.protectedAiDomains;
+  return resolveProtectedAiDomains(source);
+}
+
+function getProtectedAiMode(site: keyof typeof PROTECTED_AI_SITES): ProtectedAiMode {
+  const mode = store.get('protectedAiModes')?.[site];
+  return mode === 'allow' || mode === 'block' || mode === 'low' ? mode : 'low';
+}
+
+function reportAiAccessBlocked(hostname: string): void {
+  const now = Date.now();
+  const recent = browserAccessEventTimes.get(hostname) || 0;
+  if (now - recent < 60_000) return;
+  browserAccessEventTimes.set(hostname, now);
+  void reportDesktopEvent({
+    eventType: 'security_detection',
+    deviceId: store.get('deviceId'),
+    targetApp: hostname,
+    riskLevel: 'HIGH',
+    ruleCode: 'AI_ACCESS_BLOCKED',
+    ruleName: 'AI website access blocked',
+    category: 'custom_keyword',
+    actionTaken: 'block',
+    explanation: 'Access to this AI website was blocked by a LeakGaurd device policy.',
+  }).then((result) => {
+    if (!result.success) {
+      console.error('[EndpointEnforcement] AI access block was not recorded in the admin dashboard:', result.error);
+    }
+  });
+}
 
 // Load cached policy if available
 const cachedPolicy = store.get('policy');
 if (cachedPolicy) {
   securityEngine.updatePolicy(cachedPolicy);
-  endpointEnforcement.setDomains(cachedPolicy.protectedAiDomains);
 }
+endpointEnforcement.setDomains(getBlockedAiDomains());
 
 let mainWindow: BrowserWindow | null = null;
 const managedBrowserSessions = new Map<ManagedBrowserKind, ManagedBrowserSession>();
 const browserEventTimes = new Map<ManagedBrowserKind, number[]>();
+const browserAccessEventTimes = new Map<string, number>();
 let shuttingDown = false;
 let policyClockValidatedThisProcess = false;
 let serverTimeSynchronizedThisProcess = false;
@@ -307,6 +353,7 @@ async function syncEndpointProtection() {
   if (process.platform !== 'win32') {
     return endpointEnforcement.sync({
       shouldBlockRegularBrowsers: false,
+      policyDomains: getBlockedAiDomains(),
       platform: process.platform,
     });
   }
@@ -341,7 +388,7 @@ async function syncEndpointProtection() {
   );
   const status = await endpointEnforcement.sync({
     shouldBlockRegularBrowsers,
-    policyDomains: store.get('policy')?.protectedAiDomains,
+    policyDomains: getBlockedAiDomains(),
     platform: process.platform,
   });
 
@@ -389,6 +436,10 @@ async function openProtectedBrowser(browserValue: unknown, siteValue: unknown) {
   if (!isProtectedAiSite(siteValue)) {
     return { success: false, error: 'Choose a supported AI website.' };
   }
+  if (getProtectedAiMode(siteValue) === 'block') {
+    reportAiAccessBlocked(new URL(PROTECTED_AI_SITES[siteValue].url).hostname);
+    return { success: false, error: `${PROTECTED_AI_SITES[siteValue].name} is blocked in protected browsing.` };
+  }
 
   const heartbeat = await performBackgroundHeartbeat();
   if (!heartbeat.valid) {
@@ -425,6 +476,11 @@ async function openProtectedBrowser(browserValue: unknown, siteValue: unknown) {
           ? path.join(app.getPath('userData'), 'browser-extension', browserValue)
           : undefined,
         scanner: securityEngine,
+        getSiteMode: (hostname) => {
+          const protectedSite = protectedAiSiteForHostname(hostname);
+          return protectedSite ? getProtectedAiMode(protectedSite) : 'allow';
+        },
+        onAccessBlocked: reportAiAccessBlocked,
         onSubmission: (result, hostname, actionTaken, warningResponse) =>
           reportBrowserSubmission(browserValue, result, hostname, actionTaken, warningResponse),
       });
@@ -588,6 +644,11 @@ function setupIpcHandlers() {
             profileRoot: path.join(app.getPath('userData'), 'protected-browser-profiles'),
             extensionDirectory: browserDirectory,
             scanner: securityEngine,
+            getSiteMode: (hostname) => {
+              const protectedSite = protectedAiSiteForHostname(hostname);
+              return protectedSite ? getProtectedAiMode(protectedSite) : 'allow';
+            },
+            onAccessBlocked: reportAiAccessBlocked,
             onSubmission: (result, hostname, actionTaken, warningResponse) =>
               reportBrowserSubmission(browserValue, result, hostname, actionTaken, warningResponse),
           });
@@ -690,6 +751,14 @@ function setupIpcHandlers() {
     const enforcement = availability.enforcement;
     return {
       ...summary,
+      platform: process.platform,
+      blockedAiDomains: endpointEnforcement.getDomains(),
+      protectedAiModes: Object.fromEntries(
+        Object.keys(PROTECTED_AI_SITES).map((site) => [
+          site,
+          getProtectedAiMode(site as keyof typeof PROTECTED_AI_SITES),
+        ]),
+      ),
       active: Boolean(enforcement?.ready),
       noExtensionRequired: false,
       stats: {
@@ -734,6 +803,33 @@ function setupIpcHandlers() {
   ipcMain.handle('desktop:open-protected-browser', (_event, browser: unknown, site: unknown) =>
     openProtectedBrowser(browser, site)
   );
+  ipcMain.handle('desktop:set-blocked-ai-domain', async (_event, value: unknown, blocked: unknown) => {
+    if (typeof value !== 'string' || typeof blocked !== 'boolean') {
+      return { success: false, error: 'Enter a valid website domain and block choice.' };
+    }
+    const domain = normalizeProtectedAiDomain(value);
+    if (!domain) return { success: false, error: 'Enter a valid domain, such as example.ai.' };
+
+    const domains = getBlockedAiDomains();
+    const updated = blocked
+      ? [...new Set([...domains, domain])]
+      : domains.filter((entry) => entry !== domain);
+    if (updated.length > 100) {
+      return { success: false, error: 'The AI block list can contain up to 100 domains.' };
+    }
+    store.set('blockedAiDomains', updated);
+    endpointEnforcement.setDomains(updated);
+    await syncEndpointProtection();
+    return { success: true, blockedAiDomains: updated };
+  });
+  ipcMain.handle('desktop:set-protected-ai-mode', (_event, siteValue: unknown, mode: unknown) => {
+    if (!isProtectedAiSite(siteValue) || (mode !== 'allow' && mode !== 'low' && mode !== 'block')) {
+      return { success: false, error: 'Choose a supported AI website and protection mode.' };
+    }
+    const modes = store.get('protectedAiModes') || {};
+    store.set('protectedAiModes', { ...modes, [siteValue]: mode });
+    return { success: true, protectedAiModes: store.get('protectedAiModes') };
+  });
 
   // Version
   ipcMain.handle('desktop:get-version', () => app.getVersion());
@@ -921,7 +1017,7 @@ function setupIpcHandlers() {
       if (data.policy) {
         securityEngine.updatePolicy(data.policy);
         windowsAgent.updateScanner(securityEngine);
-        endpointEnforcement.setDomains(data.policy.protectedAiDomains);
+        endpointEnforcement.setDomains(getBlockedAiDomains());
       }
       await syncEndpointProtection();
 
@@ -1210,7 +1306,7 @@ async function performBackgroundHeartbeat() {
         store.set('policy', data.policy);
         securityEngine.updatePolicy(data.policy);
         windowsAgent.updateScanner(securityEngine);
-        endpointEnforcement.setDomains(data.policy.protectedAiDomains);
+        endpointEnforcement.setDomains(getBlockedAiDomains());
         if (data.policy.offlineGracePeriodHours) {
           store.set('offlineGraceHours', data.policy.offlineGracePeriodHours);
         }

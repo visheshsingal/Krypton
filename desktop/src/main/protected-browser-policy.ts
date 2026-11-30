@@ -9,6 +9,52 @@ export const PROTECTED_AI_SITES = {
 } as const;
 
 export type ProtectedAiSite = keyof typeof PROTECTED_AI_SITES;
+export type ProtectedAiMode = 'allow' | 'low' | 'block';
+
+const protectedAiAliases: Record<ProtectedAiSite, readonly string[]> = {
+  chatgpt: ['chatgpt.com', 'openai.com'],
+  claude: ['claude.ai', 'anthropic.com'],
+  gemini: ['gemini.google.com', 'generativelanguage.googleapis.com'],
+  copilot: ['copilot.microsoft.com', 'bing.com'],
+  perplexity: ['perplexity.ai'],
+};
+
+export function protectedAiSiteForHostname(hostname: string): ProtectedAiSite | null {
+  const host = hostname.trim().toLowerCase().replace(/\.$/, '');
+  for (const [site, domains] of Object.entries(protectedAiAliases) as [ProtectedAiSite, readonly string[]][]) {
+    if (domains.some((domain) => host === domain || host.endsWith(`.${domain}`))) {
+      return site;
+    }
+  }
+  return null;
+}
+
+export function applyLowRestriction(result: PromptScanResult): PromptScanResult {
+  if (!result.hasRisk) return result;
+
+  const lowRestrictionAction = result.highestRisk === 'LOW'
+    ? 'allow'
+    : result.highestRisk === 'MEDIUM'
+      ? 'warn'
+      : 'block';
+  const actionPriority = { allow: 0, warn: 1, block: 2 } as const;
+  const action = actionPriority[result.action] > actionPriority[lowRestrictionAction]
+    ? result.action
+    : lowRestrictionAction;
+
+  return {
+    ...result,
+    action,
+    matches: result.matches.map((match) => ({
+      ...match,
+      action: match.riskLevel === 'LOW'
+        ? 'allow'
+        : match.riskLevel === 'MEDIUM'
+          ? 'warn'
+          : 'block',
+    })),
+  };
+}
 
 const riskOrder = { LOW: 1, MEDIUM: 2, HIGH: 3, CRITICAL: 4 } as const;
 const allowedCategories = new Set([

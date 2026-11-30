@@ -17,6 +17,7 @@ describe('AI site catalog', () => {
 
   test('uses the supported default list when policy domains are absent', () => {
     expect(resolveProtectedAiDomains(undefined)).toEqual([...DEFAULT_PROTECTED_AI_DOMAINS]);
+    expect(resolveProtectedAiDomains([])).toEqual([]);
     expect(resolveProtectedAiDomains(['https://chatgpt.com', 'chatgpt.com', 'bad'])).toEqual(['chatgpt.com']);
   });
 

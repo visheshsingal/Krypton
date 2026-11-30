@@ -4,6 +4,7 @@ import path from 'path';
 import WebSocket from 'ws';
 import { PromptSecurityEngine } from '../engine/scanner';
 import { PromptScanResult } from '@leakgaurd/shared';
+import { applyLowRestriction, ProtectedAiMode, protectedAiSiteForHostname } from './protected-browser-policy';
 
 export type ManagedBrowserKind = 'chrome' | 'edge';
 
@@ -38,6 +39,8 @@ type ManagedBrowserOptions = {
   profileRoot: string;
   extensionDirectory?: string;
   scanner: PromptSecurityEngine;
+  getSiteMode: (hostname: string) => ProtectedAiMode;
+  onAccessBlocked: (hostname: string) => void;
   onSubmission: (
     result: PromptScanResult,
     hostname: string,
@@ -280,6 +283,8 @@ export class ManagedBrowserSession {
   private readonly extensionDirectory?: string;
   private readonly scanner: PromptSecurityEngine;
   private readonly onSubmission: ManagedBrowserOptions['onSubmission'];
+  private readonly getSiteMode: ManagedBrowserOptions['getSiteMode'];
+  private readonly onAccessBlocked: ManagedBrowserOptions['onAccessBlocked'];
   private connection: CdpConnection | null = null;
   private process: ChildProcess | null = null;
   private readonly targets = new Map<string, PageTarget>();
@@ -291,6 +296,8 @@ export class ManagedBrowserSession {
     this.extensionDirectory = options.extensionDirectory;
     this.scanner = options.scanner;
     this.onSubmission = options.onSubmission;
+    this.getSiteMode = options.getSiteMode;
+    this.onAccessBlocked = options.onAccessBlocked;
   }
 
   public static async launch(options: ManagedBrowserOptions): Promise<ManagedBrowserSession> {
@@ -427,6 +434,21 @@ export class ManagedBrowserSession {
     const request = params.request;
     if (!requestId || !request) return;
 
+    let requestHostname: string;
+    try {
+      requestHostname = new URL(request.url).hostname;
+    } catch {
+      await connection.send('Fetch.continueRequest', { requestId }, sessionId).catch(() => undefined);
+      return;
+    }
+    const site = protectedAiSiteForHostname(requestHostname);
+    if (site && this.getSiteMode(requestHostname) === 'block') {
+      await connection.send('Fetch.failRequest', { requestId, errorReason: 'BlockedByClient' }, sessionId).catch(() => undefined);
+      this.onAccessBlocked(requestHostname);
+      await this.showProtectionNotice(sessionId, `${site} is blocked by your LeakGaurd protected AI setting.`);
+      return;
+    }
+
     if (!isAiPromptRequestUrl(request.url, request.method || 'GET')) {
       await connection.send('Fetch.continueRequest', { requestId }, sessionId).catch(() => undefined);
       return;
@@ -455,7 +477,10 @@ export class ManagedBrowserSession {
     }
 
     const scanText = extractRequestText(postData);
-    const result = this.scanner.scan(scanText);
+    const scanned = this.scanner.scan(scanText);
+    const result = site && this.getSiteMode(requestHostname) === 'low'
+      ? applyLowRestriction(scanned)
+      : scanned;
     if (!result.hasRisk || result.action === 'allow') {
       await connection.send('Fetch.continueRequest', { requestId }, sessionId).catch(() => undefined);
       await this.reportSubmission(result, request.url, 'allow');

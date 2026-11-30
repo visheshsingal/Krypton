@@ -21,7 +21,7 @@ export function normalizeProtectedAiDomain(value: unknown): string | null {
 }
 
 export function resolveProtectedAiDomains(policyDomains: unknown): string[] {
-  const source = Array.isArray(policyDomains) && policyDomains.length > 0
+  const source = Array.isArray(policyDomains)
     ? policyDomains
     : DEFAULT_PROTECTED_AI_DOMAINS;
   const unique = new Set<string>();
@@ -83,7 +83,7 @@ export function buildRegularBrowserBlockPage(hostname: string, domains: readonly
 <body>
   <main>
     <h1>This AI website is blocked in regular Chrome/Edge</h1>
-    <p><code>${host}</code> is on your company's protected AI domain list. During the administrator-configured protection hours, LeakGaurd stops this site in ordinary Chrome and Edge.</p>
+    <p><code>${host}</code> is on this device's AI block list. During active company protection hours, LeakGaurd stops this site in ordinary Chrome and Edge.</p>
     <p>Open the same site from <strong>LeakGaurd Guard</strong> using <strong>Open protected Chrome</strong> or <strong>Open Edge</strong>. Prompt inspection runs only in that isolated LeakGaurd profile.</p>
     <p>Configured domains:</p>
     <ul>${list}</ul>

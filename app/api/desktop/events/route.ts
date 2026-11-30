@@ -62,6 +62,13 @@ export async function POST(req: NextRequest) {
     if (isPromptSubmission && !device) {
       return NextResponse.json({ error: 'AI activity must come from an active device assigned to this account.' }, { status: 403 });
     }
+    if (
+      !isPromptSubmission &&
+      typeof deviceId === 'string' &&
+      (!device || device.status !== 'active' || device.userId.toString() !== auth.user.id)
+    ) {
+      return NextResponse.json({ error: 'Security events must come from an active device assigned to this account.' }, { status: 403 });
+    }
     const deviceName = device ? device.deviceName : 'Desktop Workstation';
 
     if (isPromptSubmission) {

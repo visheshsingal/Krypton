@@ -8,6 +8,9 @@ export async function POST(req: NextRequest) {
   try {
     await connectDB();
     const body = await req.json();
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return NextResponse.json({ error: 'Activation request must be an object.' }, { status: 400 });
+    }
     const {
       licenseKey,
       email,
@@ -19,9 +22,18 @@ export async function POST(req: NextRequest) {
       appVersion = '1.0.0',
     } = body;
 
-    if (!licenseKey || !email || !password || !deviceId) {
+    if (
+      typeof licenseKey !== 'string' || !licenseKey.trim() || licenseKey.length > 100 ||
+      typeof email !== 'string' || !email.trim() || email.length > 254 ||
+      typeof password !== 'string' || !password || password.length > 1024 ||
+      typeof deviceId !== 'string' || !deviceId.trim() || deviceId.length > 200 ||
+      (deviceName !== undefined && (typeof deviceName !== 'string' || deviceName.length > 200)) ||
+      (platform !== undefined && typeof platform !== 'string') ||
+      (osVersion !== undefined && (typeof osVersion !== 'string' || osVersion.length > 200)) ||
+      (appVersion !== undefined && (typeof appVersion !== 'string' || appVersion.length > 80))
+    ) {
       return NextResponse.json(
-        { error: 'License key, employee email, password, and device ID are required.' },
+        { error: 'Provide a valid license key, employee email, password, and device ID.' },
         { status: 400 }
       );
     }

@@ -12,6 +12,8 @@ interface DesktopStoredData {
   user?: any;
   license?: any;
   policy?: any;
+  blockedAiDomains?: string[];
+  protectedAiModes?: Record<string, 'allow' | 'low' | 'block'>;
   lastHeartbeatAt?: string;
   lastSuccessfulValidation?: string;
   policyClock?: {
