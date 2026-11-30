@@ -15,7 +15,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 
 final class LeakGaurdApi {
-    private static final String API_BASE = "https://leakgaurd-ten-theta.vercel.app/api";
+    private static final String API_BASE = "https://krypton-ten-theta.vercel.app/api";
     private static final String PREFS = "leakgaurd_android";
 
     private LeakGaurdApi() {}

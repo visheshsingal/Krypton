@@ -5,8 +5,8 @@
   "releaseStatus": "debug-test-build",
   "packageName": "LeakGaurd-Android-Protection-1.0.0.apk",
   "downloadUrl": "/downloads/LeakGaurd-Android-Protection-1.0.0.apk",
-  "fileSizeBytes": 38177,
-  "sha256Checksum": "e14ecb7cba2498485bb2e2f7a99b8900d318c8d7fb28073d8eb55ef0d1d1527c",
+  "fileSizeBytes": 67246,
+  "sha256Checksum": "49a78e16991c77814652576c960c212cb9e577434dcdc6d5d169c9252bbcf804",
   "signatureStatus": "debug-keystore",
   "limitations": [
     "Test build only; not signed with a production release key.",
