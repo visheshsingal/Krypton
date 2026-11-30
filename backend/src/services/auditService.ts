@@ -1,6 +1,6 @@
 import { Request } from 'express';
 import { AuditLog } from '../models/AuditLog';
-import { UserRole } from '@leadgaurd/shared';
+import { UserRole } from '@leakgaurd/shared';
 import mongoose from 'mongoose';
 
 export interface AuditLogParams {

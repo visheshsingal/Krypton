@@ -81,8 +81,8 @@ export default function HomePage() {
               </span>
             </h1>
             <p className="mx-auto mt-6 max-w-2xl text-base leading-7 text-slate-400 sm:text-lg">
-              LeadGaurd scans supported AI prompts locally in Chrome and Edge using its shared browser extension.
-              On Android, the optional LeadGaurd keyboard checks text typed through that keyboard only.
+              LeakGaurd scans supported AI prompts locally in Chrome and Edge using its shared browser extension.
+              On Android, the optional LeakGaurd keyboard checks text typed through that keyboard only.
             </p>
             <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row sm:flex-wrap">
               {showWindowsDownload ? (
@@ -138,7 +138,7 @@ export default function HomePage() {
                 <ArrowRight className="h-4 w-4" />
               </a>
               <a
-                href="/downloads/leadgaurd-browser-extension.zip"
+                href="/downloads/leakgaurd-browser-extension.zip"
                 download
                 className="inline-flex items-center justify-center gap-2 rounded-lg border border-sky-300/30 bg-sky-400/[0.08] px-6 py-3.5 text-sm font-semibold text-sky-100 transition hover:border-sky-300/60 hover:bg-sky-400/[0.14]"
               >
@@ -161,7 +161,7 @@ export default function HomePage() {
                 <span className="h-2.5 w-2.5 rounded-full bg-slate-700" />
                 <span className="h-2.5 w-2.5 rounded-full bg-slate-700" />
                 <span className="h-2.5 w-2.5 rounded-full bg-sky-400" />
-                <span className="ml-2 text-xs text-slate-500">LeadGaurd / prompt scan</span>
+                <span className="ml-2 text-xs text-slate-500">LeakGaurd / prompt scan</span>
               </div>
               <span className="flex items-center gap-1.5 text-[11px] font-medium text-sky-300">
                 <ScanLine className="h-3.5 w-3.5" />
@@ -218,7 +218,7 @@ export default function HomePage() {
               A clear layer between your team and AI tools.
             </h2>
             <p className="mt-4 text-sm leading-6 text-slate-400">
-              LeadGaurd helps identify common secrets before they are shared, while
+              LeakGaurd helps identify common secrets before they are shared, while
               giving administrators a place to manage workspaces, users, and licenses.
             </p>
           </div>
@@ -266,7 +266,7 @@ export default function HomePage() {
                 number: '01',
                 icon: Download,
                 title: 'Download the app',
-                text: 'Get the LeadGaurd installer for a Windows 10 or 11, 64-bit computer.',
+                text: 'Get the LeakGaurd installer for a Windows 10 or 11, 64-bit computer.',
               },
               {
                 number: '02',
@@ -305,13 +305,13 @@ export default function HomePage() {
           <div>
             <div className="flex items-center gap-2 text-xs font-medium text-sky-300">
               <Laptop className="h-4 w-4" />
-              LEADGAURD DESKTOP + CHROME/EDGE EXTENSION
+              LEAKGAURD DESKTOP + CHROME/EDGE EXTENSION
             </div>
             <h2 className="mt-3 text-2xl font-semibold text-white sm:text-3xl">
-              Ready to try LeadGaurd?
+              Ready to try LeakGaurd?
             </h2>
             <p className="mt-3 max-w-xl text-sm leading-6 text-slate-400">
-              Download the available package below. Browser extension activation requires signing in to LeadGaurd Desktop first.
+              Download the available package below. Browser extension activation requires signing in to LeakGaurd Desktop first.
             </p>
           </div>
           <div className="flex w-full shrink-0 flex-col gap-3 sm:w-auto sm:flex-row">
@@ -361,7 +361,7 @@ export default function HomePage() {
               </a>
             ) : null}
             <a
-              href="/downloads/leadgaurd-browser-extension.zip"
+              href="/downloads/leakgaurd-browser-extension.zip"
               download
               className="inline-flex items-center justify-center gap-2 rounded-lg border border-sky-300/30 bg-sky-400/[0.08] px-5 py-3 text-sm font-semibold text-sky-100 transition hover:bg-sky-400/[0.14]"
             >
@@ -379,19 +379,19 @@ export default function HomePage() {
               iPhone and iPad · Keyboard prototype
             </p>
             <h3 className="mt-2 text-xl font-semibold text-white sm:text-2xl">
-              Try LeadGaurd Keyboard on iOS
+              Try LeakGaurd Keyboard on iOS
             </h3>
             <p className="mt-2 text-sm leading-6 text-slate-300">
               iPhone does not support installing this download directly. The ZIP contains the Xcode project source;
               you need a Mac with Xcode and Apple signing to build and install it.
             </p>
             <p className="mt-2 text-sm leading-6 text-slate-400">
-              After building, add LeadGaurd Keyboard in iPhone Settings → General → Keyboard → Keyboards.
-              The keyboard checks text entered through LeadGaurd Keyboard only.
+              After building, add LeakGaurd Keyboard in iPhone Settings → General → Keyboard → Keyboards.
+              The keyboard checks text entered through LeakGaurd Keyboard only.
             </p>
           </div>
           <a
-            href="/downloads/LeadGaurd-iOS-0.1.0-project.zip"
+            href="/downloads/LeakGaurd-iOS-0.1.0-project.zip"
             download
             className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-violet-300 px-5 py-3 text-sm font-semibold text-slate-950 transition hover:bg-violet-200"
           >

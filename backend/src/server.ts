@@ -12,7 +12,7 @@ async function bootstrap() {
     const server = http.createServer(app);
 
     server.listen(config.port, () => {
-      console.log(`[Server] LeadGaurd API Server running on port ${config.port} in ${config.nodeEnv} mode`);
+      console.log(`[Server] LeakGaurd API Server running on port ${config.port} in ${config.nodeEnv} mode`);
       console.log(`[Server] Health check: http://localhost:${config.port}/api/public/health`);
     });
 

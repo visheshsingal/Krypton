@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace "com.leadgaurdsecurity.mobile"
+    namespace "com.leakgaurdsecurity.mobile"
     compileSdk 35
 
     buildFeatures {
@@ -11,7 +11,7 @@ android {
     }
 
     defaultConfig {
-        applicationId "com.leadgaurdsecurity.mobile"
+        applicationId "com.leakgaurdsecurity.mobile"
         minSdk 26
         targetSdk 34
         versionCode 7

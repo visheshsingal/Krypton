@@ -5,7 +5,7 @@ import {
   isProtectedAiSite,
   isRiskAtLeast,
 } from './protected-browser-policy';
-import { PromptScanResult } from '@leadgaurd/shared';
+import { PromptScanResult } from '@leakgaurd/shared';
 
 const blockedResult: PromptScanResult = {
   hasRisk: true,
@@ -37,7 +37,7 @@ describe('Windows protected browser policy helpers', () => {
   test('creates an incident payload with sanitized prompt and without raw secret', () => {
     const event = createBlockedPromptEvent(blockedResult, 'chatgpt.com', '2026-10-28T00:00:00.000Z');
     expect(event).toMatchObject({
-      targetApp: 'chatgpt.com (LeadGaurd Managed Browser)',
+      targetApp: 'chatgpt.com (LeakGaurd Managed Browser)',
       actionTaken: 'block',
       redactedPreview: 'Prompt with [REDACTED: API_KEY_OPENAI]',
       timestamp: '2026-10-28T00:00:00.000Z',

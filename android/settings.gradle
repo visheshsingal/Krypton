@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "LeadGaurdAndroid"
+rootProject.name = "LeakGaurdAndroid"
 include(":app")

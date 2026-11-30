@@ -1,5 +1,5 @@
 import mongoose, { Schema, Document } from 'mongoose';
-import { LicenseStatus, SubscriptionPlan } from '@leadgaurd/shared';
+import { LicenseStatus, SubscriptionPlan } from '@leakgaurd/shared';
 
 export interface ILicense extends Document {
   companyId: mongoose.Types.ObjectId;

@@ -1,5 +1,5 @@
 import { PromptSecurityEngine } from './scanner';
-import { SecurityPolicyDTO } from '@leadgaurd/shared';
+import { SecurityPolicyDTO } from '@leakgaurd/shared';
 
 function createPolicy(overrides: Partial<SecurityPolicyDTO> = {}): SecurityPolicyDTO {
   return {
@@ -97,7 +97,7 @@ describe('AI Prompt Security Engine - Local Deterministic Scanner', () => {
   test('7b. Detects and blocks typical .env file with secrets and connection strings', () => {
     const envFileContent = `
 PORT=3000
-DATABASE_URL=postgresql://admin:prodsecretpassword@localhost:5432/leadgaurd_db
+DATABASE_URL=postgresql://admin:prodsecretpassword@localhost:5432/leakgaurd_db
 JWT_SECRET=super_secret_jwt_token_key_12345
 OPENAI_API_KEY=sk-proj-abc1234567890def1234567890ghij
 `;

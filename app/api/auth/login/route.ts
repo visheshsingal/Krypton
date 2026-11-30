@@ -46,7 +46,7 @@ export async function POST(req: NextRequest) {
             $set: {
               email: normalizedSuperAdminEmail,
               passwordHash,
-              name: process.env.SUPERADMIN_NAME?.trim() || 'LeadGaurd Root Administrator',
+              name: process.env.SUPERADMIN_NAME?.trim() || 'LeakGaurd Root Administrator',
               role: 'super_admin',
               isActive: true,
               hasLicenseSeat: false,
@@ -165,7 +165,7 @@ export async function POST(req: NextRequest) {
     });
 
     // Also set httpOnly cookie for web sessions
-    response.cookies.set('leadgaurd_token', accessToken, {
+    response.cookies.set('leakgaurd_token', accessToken, {
       httpOnly: false, // Accessible to front-end auth client
       path: '/',
       maxAge: 15 * 60,

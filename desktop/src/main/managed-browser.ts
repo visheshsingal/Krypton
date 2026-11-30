@@ -3,7 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import WebSocket from 'ws';
 import { PromptSecurityEngine } from '../engine/scanner';
-import { PromptScanResult } from '@leadgaurd/shared';
+import { PromptScanResult } from '@leakgaurd/shared';
 
 export type ManagedBrowserKind = 'chrome' | 'edge';
 
@@ -210,7 +210,7 @@ class CdpConnection {
     socket.on('close', () => {
       for (const pending of this.pending.values()) {
         clearTimeout(pending.timeout);
-        pending.reject(new Error('The managed browser disconnected from LeadGaurd.'));
+        pending.reject(new Error('The managed browser disconnected from LeakGaurd.'));
       }
       this.pending.clear();
       for (const handler of this.closeHandlers) handler();
@@ -300,7 +300,7 @@ export class ManagedBrowserSession {
 
     const executable = findManagedBrowserExecutable(options.browser);
     if (!executable) {
-      throw new Error(`Install ${options.browser === 'chrome' ? 'Google Chrome' : 'Microsoft Edge'} to connect it to LeadGaurd.`);
+      throw new Error(`Install ${options.browser === 'chrome' ? 'Google Chrome' : 'Microsoft Edge'} to connect it to LeakGaurd.`);
     }
 
     const profilePath = path.join(options.profileRoot, options.browser);
@@ -363,7 +363,7 @@ export class ManagedBrowserSession {
           if (requestId) {
             await connection.send('Fetch.failRequest', { requestId, errorReason: 'BlockedByClient' }, message.sessionId).catch(() => undefined);
           }
-          await this.showProtectionNotice(message.sessionId!, 'LeadGaurd could not safely inspect this AI submission, so it was stopped.');
+          await this.showProtectionNotice(message.sessionId!, 'LeakGaurd could not safely inspect this AI submission, so it was stopped.');
         });
       }
     });
@@ -439,7 +439,7 @@ export class ManagedBrowserSession {
         postData = result.postData;
       } catch {
         await connection.send('Fetch.failRequest', { requestId, errorReason: 'BlockedByClient' }, sessionId).catch(() => undefined);
-        await this.showProtectionNotice(sessionId, 'LeadGaurd could not inspect this AI submission, so it was stopped.');
+        await this.showProtectionNotice(sessionId, 'LeakGaurd could not inspect this AI submission, so it was stopped.');
         return;
       }
     }
@@ -450,7 +450,7 @@ export class ManagedBrowserSession {
     }
     if (Buffer.byteLength(postData, 'utf8') > MAX_SCANNED_REQUEST_BYTES) {
       await connection.send('Fetch.failRequest', { requestId, errorReason: 'BlockedByClient' }, sessionId).catch(() => undefined);
-      await this.showProtectionNotice(sessionId, 'LeadGaurd could not safely scan this large AI submission, so it was stopped.');
+      await this.showProtectionNotice(sessionId, 'LeakGaurd could not safely scan this large AI submission, so it was stopped.');
       return;
     }
 
@@ -466,7 +466,7 @@ export class ManagedBrowserSession {
       const { dialog } = await import('electron');
       const response = await dialog.showMessageBox({
         type: 'warning',
-        title: 'LeadGaurd detected sensitive content',
+        title: 'LeakGaurd detected sensitive content',
         message: 'This AI submission may contain sensitive information.',
         detail: result.matches.slice(0, 5).map((match) => match.ruleName).join('\n'),
         buttons: ['Block', 'Allow once'],
@@ -480,7 +480,7 @@ export class ManagedBrowserSession {
       } else {
         await connection.send('Fetch.failRequest', { requestId, errorReason: 'BlockedByClient' }, sessionId).catch(() => undefined);
         await this.reportSubmission(result, request.url, 'block', 'dismissed');
-        await this.showProtectionNotice(sessionId, 'LeadGaurd stopped this submission after your confirmation.');
+        await this.showProtectionNotice(sessionId, 'LeakGaurd stopped this submission after your confirmation.');
       }
       return;
     }
@@ -495,8 +495,8 @@ export class ManagedBrowserSession {
     await this.showProtectionNotice(
       sessionId,
       result.action === 'warn'
-        ? 'LeadGaurd stopped this submission because company policy does not allow continuing after a warning.'
-        : `LeadGaurd blocked this submission: ${result.matches.slice(0, 3).map((match) => match.ruleName).join(', ')}`,
+        ? 'LeakGaurd stopped this submission because company policy does not allow continuing after a warning.'
+        : `LeakGaurd blocked this submission: ${result.matches.slice(0, 3).map((match) => match.ruleName).join(', ')}`,
     );
   }
 
@@ -515,7 +515,7 @@ export class ManagedBrowserSession {
 
   private async showProtectionNotice(sessionId: string, message: string): Promise<void> {
     const expression = `(() => {
-      const id = 'leadgaurd-protection-notice';
+      const id = 'leakgaurd-protection-notice';
       let notice = document.getElementById(id);
       if (!notice) {
         notice = document.createElement('div');
@@ -525,10 +525,10 @@ export class ManagedBrowserSession {
         (document.body || document.documentElement).appendChild(notice);
       }
       notice.textContent = ${JSON.stringify(message)};
-      if (notice._leadgaurdDismissTimer) clearTimeout(notice._leadgaurdDismissTimer);
-      notice._leadgaurdDismissTimer = setTimeout(() => {
+      if (notice._leakgaurdDismissTimer) clearTimeout(notice._leakgaurdDismissTimer);
+      notice._leakgaurdDismissTimer = setTimeout(() => {
         notice.remove();
-        notice._leadgaurdDismissTimer = null;
+        notice._leakgaurdDismissTimer = null;
       }, 3000);
     })()`;
     await this.requireConnection().send('Runtime.evaluate', { expression }, sessionId).catch(() => undefined);
@@ -541,7 +541,7 @@ export class ManagedBrowserSession {
       if (target) return target;
       await new Promise((resolve) => setTimeout(resolve, 25));
     }
-    throw new Error('LeadGaurd could not attach to the managed browser tab.');
+    throw new Error('LeakGaurd could not attach to the managed browser tab.');
   }
 
   private async readExistingEndpoint(): Promise<string | null> {
@@ -571,7 +571,7 @@ export class ManagedBrowserSession {
     const deadline = Date.now() + 20_000;
     while (Date.now() < deadline) {
       if (child.exitCode !== null) {
-        throw new Error('The selected browser closed before LeadGaurd could connect.');
+        throw new Error('The selected browser closed before LeakGaurd could connect.');
       }
       try {
         const [portLine] = (await fs.promises.readFile(activePortPath, 'utf8')).split(/\r?\n/);
@@ -583,7 +583,7 @@ export class ManagedBrowserSession {
         await new Promise((resolve) => setTimeout(resolve, 100));
       }
     }
-    throw new Error('LeadGaurd could not connect to the selected browser. Close it and try again.');
+    throw new Error('LeakGaurd could not connect to the selected browser. Close it and try again.');
   }
 
   private async getBrowserWebSocketUrl(port: number): Promise<string> {

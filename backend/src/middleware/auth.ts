@@ -3,7 +3,7 @@ import jwt from 'jsonwebtoken';
 import { config } from '../config/env';
 import { User } from '../models/User';
 import { Company } from '../models/Company';
-import { UserRole } from '@leadgaurd/shared';
+import { UserRole } from '@leakgaurd/shared';
 import mongoose from 'mongoose';
 
 export interface AuthenticatedUser {

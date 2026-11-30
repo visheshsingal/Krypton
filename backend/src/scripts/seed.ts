@@ -21,7 +21,7 @@ export async function seedDatabase() {
     throw new Error('Set ADMIN_PASSWORD or SUPERADMIN_PASSWORD to a unique password with at least 12 characters.');
   }
 
-  console.log('[Seed] Starting LeadGaurd platform database seeding...');
+  console.log('[Seed] Starting LeakGaurd platform database seeding...');
   await connectDatabase();
 
   // 1. Seed Global Built-in Detection Rules
@@ -158,9 +158,9 @@ export async function seedDatabase() {
   console.log(`[Seed] Seeded ${builtInRules.length} global built-in detection rules.`);
 
   // 2. Bootstrap Super Admin Account
-  const superAdminEmail = 'admin@leadgaurdsecurity.com';
+  const superAdminEmail = 'admin@leakgaurdsecurity.com';
   let superAdmin = await User.findOne({
-    $or: [{ email: superAdminEmail }, { email: 'superadmin@leadgaurdsecurity.com' }],
+    $or: [{ email: superAdminEmail }, { email: 'superadmin@leakgaurdsecurity.com' }],
   });
   const superAdminPasswordHash = await bcrypt.hash(config.superAdmin.password, 12);
 
@@ -423,7 +423,7 @@ export async function seedDatabase() {
       userName: demoAdmin.name,
       deviceId: device1Id,
       deviceName: "Alex's ThinkPad X1 Carbon",
-      targetApp: 'LeadGaurd Demonstration Sandbox',
+      targetApp: 'LeakGaurd Demonstration Sandbox',
       riskLevel: 'HIGH',
       ruleCode: 'PII_CREDIT_CARD',
       ruleName: 'Payment Card Number (PCI-DSS)',

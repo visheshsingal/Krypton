@@ -9,7 +9,7 @@ const releaseDir = path.join(desktopRoot, 'release');
 const downloadsDir = path.resolve(desktopRoot, '../public/downloads');
 const manifestPath = path.join(downloadsDir, 'windows-release.json');
 const backendManifestPath = path.resolve(desktopRoot, '../backend/src/config/windows-release.json');
-const githubLfsDownloadsBaseUrl = 'https://media.githubusercontent.com/media/visheshsingal/LeadGaurd/main/public/downloads';
+const githubLfsDownloadsBaseUrl = 'https://media.githubusercontent.com/media/visheshsingal/LeakGaurd/main/public/downloads';
 const buildResourcesDir = path.join(desktopRoot, 'build-resources');
 const sidebarPath = path.join(buildResourcesDir, 'windows-installer-sidebar.bmp');
 const iconPath = path.join(buildResourcesDir, 'windows-icon.ico');
@@ -179,10 +179,10 @@ function getSignatureStatus(installerPath) {
 }
 
 async function createWindowsPackage(installerPath, installerName, installerChecksum) {
-  const packageName = `LeadGaurd-Windows-x64-${packageJson.version}.zip`;
+  const packageName = `LeakGaurd-Windows-x64-${packageJson.version}.zip`;
   const packagePath = path.join(releaseDir, packageName);
   const instructions = [
-    'LEADGAURD AI SECURITY - WINDOWS INSTALLER',
+    'LEAKGAURD AI SECURITY - WINDOWS INSTALLER',
     '',
     `Version: ${packageJson.version} (64-bit)`,
     'Supported OS: Windows 10 and Windows 11',
@@ -190,24 +190,24 @@ async function createWindowsPackage(installerPath, installerName, installerCheck
     'INSTALL',
     '1. Extract this ZIP to a folder on your PC.',
     `2. Run ${installerName}.`,
-    '3. Wait for the one-click installer to finish. LeadGaurd installs for your Windows user and does not require administrator access.',
-    '4. Launch LeadGaurd from the Start menu or desktop shortcut and activate with your company credentials.',
-    'If LeadGaurd is already installed for this Windows user, run this same setup file to update it in place. Do not uninstall the existing version first; your settings and sign-in data are kept.',
+    '3. Wait for the one-click installer to finish. LeakGaurd installs for your Windows user and does not require administrator access.',
+    '4. Launch LeakGaurd from the Start menu or desktop shortcut and activate with your company credentials.',
+    'If LeakGaurd is already installed for this Windows user, run this same setup file to update it in place. Do not uninstall the existing version first; your settings and sign-in data are kept.',
     '',
     'UNINSTALL',
-    'Open Settings > Apps > Installed apps, select LeadGaurd AI Security, and choose Uninstall.',
+    'Open Settings > Apps > Installed apps, select LeakGaurd AI Security, and choose Uninstall.',
     'The uninstaller is created and registered by the setup wizard.',
     '',
     'SECURITY',
-    'LeadGaurd does not disable Windows Security, SmartScreen, or other system protections.',
+    'LeakGaurd does not disable Windows Security, SmartScreen, or other system protections.',
     'Windows may show a publisher warning until the installer is signed with a trusted code-signing certificate.',
     'Verify the installer SHA-256 using SHA256SUMS.txt before running it.',
     '',
     'SCOPE',
-    'Prompt scanning is performed in supported LeadGaurd-managed Chrome/Edge profiles only.',
+    'Prompt scanning is performed in supported LeakGaurd-managed Chrome/Edge profiles only.',
     'Optional USB monitoring is Windows-only and off by default; employees must enable it in the desktop app.',
     'It records removable-drive and destination-file metadata only, never file contents; source paths and copy completion are not reliably available.',
-    'See the LeadGaurd website for current product scope and privacy information.',
+    'See the LeakGaurd website for current product scope and privacy information.',
     '',
   ].join('\r\n');
 
@@ -240,7 +240,7 @@ async function createWindowsPackage(installerPath, installerName, installerCheck
 
 async function main() {
   const buildOnly = process.argv.includes('--build-only');
-  if (process.env.LEADGAURD_REQUIRE_CODE_SIGNING === 'true' &&
+  if (process.env.LEAKGAURD_REQUIRE_CODE_SIGNING === 'true' &&
       !process.env.CSC_LINK && !process.env.CSC_NAME) {
     throw new Error('Code signing was required, but no CSC_LINK or CSC_NAME certificate is configured.');
   }
@@ -251,7 +251,7 @@ async function main() {
     throw new Error('Managed-browser protection was not compiled; refusing to publish an incomplete installer.');
   }
   const mainBundle = fs.readFileSync(path.join(desktopRoot, 'dist-electron/main/main.js'), 'utf8');
-  if (!mainBundle.includes('https://leadgaurd-ten-theta.vercel.app/api')) {
+  if (!mainBundle.includes('https://leakgaurd-ten-theta.vercel.app/api')) {
     throw new Error('Production Vercel API endpoint was not embedded in the desktop app.');
   }
 
@@ -271,7 +271,7 @@ async function main() {
       'electron-builder.yml',
     ]);
 
-    const installerName = `LeadGaurd-Security-Setup-${packageJson.version}.exe`;
+    const installerName = `LeakGaurd-Security-Setup-${packageJson.version}.exe`;
     const installerPath = path.join(releaseDir, installerName);
     const appBundle = path.join(releaseDir, 'win-unpacked/resources/app.asar');
     if (!fs.existsSync(installerPath) || !isWindowsExecutable(installerPath)) {
@@ -284,7 +284,7 @@ async function main() {
     const installerContents = fs.readFileSync(installerPath);
     const installerChecksum = crypto.createHash('sha256').update(installerContents).digest('hex');
     const signatureStatus = getSignatureStatus(installerPath);
-    if (process.env.LEADGAURD_REQUIRE_CODE_SIGNING === 'true' && signatureStatus !== 'signed') {
+    if (process.env.LEAKGAURD_REQUIRE_CODE_SIGNING === 'true' && signatureStatus !== 'signed') {
       throw new Error(`Code signing is required, but the installer signature status is ${signatureStatus}.`);
     }
 
@@ -324,7 +324,7 @@ async function main() {
       installerSha256Checksum: installerChecksum,
       signatureStatus,
       installationScope: 'per-user',
-      protectionScope: 'Prompt scanning: LeadGaurd-managed Chrome/Edge profiles only. Optional Windows USB activity monitoring is employee opt-in, metadata-only; source paths and copy completion are not reliably available.',
+      protectionScope: 'Prompt scanning: LeakGaurd-managed Chrome/Edge profiles only. Optional Windows USB activity monitoring is employee opt-in, metadata-only; source paths and copy completion are not reliably available.',
     };
     fs.writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
     fs.writeFileSync(backendManifestPath, `${JSON.stringify(manifest, null, 2)}\n`);

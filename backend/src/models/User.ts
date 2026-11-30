@@ -1,6 +1,6 @@
 import mongoose, { Schema, Document } from 'mongoose';
 import bcrypt from 'bcryptjs';
-import { UserRole } from '@leadgaurd/shared';
+import { UserRole } from '@leakgaurd/shared';
 
 export interface IRefreshToken {
   tokenHash: string;

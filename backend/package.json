@@ -1,7 +1,7 @@
 {
-  "name": "@leadgaurd/backend",
+  "name": "@leakgaurd/backend",
   "version": "1.0.0",
-  "description": "Backend API and Security Engine for LeadGaurd AI Security Platform",
+  "description": "Backend API and Security Engine for LeakGaurd AI Security Platform",
   "main": "dist/server.js",
   "scripts": {
     "dev": "ts-node-dev --respawn --transpile-only src/server.ts",
@@ -11,7 +11,7 @@
     "test": "jest --runInBand --detectOpenHandles"
   },
   "dependencies": {
-    "@leadgaurd/shared": "file:../shared",
+    "@leakgaurd/shared": "file:../shared",
     "bcryptjs": "^2.4.3",
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",

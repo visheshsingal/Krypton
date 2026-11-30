@@ -7,7 +7,7 @@ import {
 } from '../controllers/authController';
 import { authenticateToken } from '../middleware/auth';
 import { validateBody } from '../middleware/validate';
-import { LoginSchema, RefreshTokenSchema } from '@leadgaurd/shared';
+import { LoginSchema, RefreshTokenSchema } from '@leakgaurd/shared';
 
 const router = Router();
 

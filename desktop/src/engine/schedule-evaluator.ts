@@ -1,4 +1,4 @@
-import { DeviceOwnership, DeviceScheduleConfig } from '@leadgaurd/shared';
+import { DeviceOwnership, DeviceScheduleConfig } from '@leakgaurd/shared';
 
 export interface TimeSyncAnchor {
   serverBaseTime: number; // Server epoch ms

@@ -23,8 +23,8 @@ public/downloads/*.exe
 public/downloads/*.dmg
 public/downloads/*.tar.xz
 public/downloads/*.blockmap
-!public/downloads/LeadGaurd-Security-Setup-*.exe
-!public/downloads/LeadGaurd-macOS-*.dmg
+!public/downloads/LeakGaurd-Security-Setup-*.exe
+!public/downloads/LeakGaurd-macOS-*.dmg
 
 # Generated files
 *.tsbuildinfo

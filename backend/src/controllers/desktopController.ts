@@ -175,7 +175,7 @@ export async function reportSecurityEvent(req: Request, res: Response): Promise<
   const user = req.user!;
   const {
     deviceId,
-    targetApp = 'LeadGaurd Demonstration Sandbox',
+    targetApp = 'LeakGaurd Demonstration Sandbox',
     riskLevel,
     ruleCode,
     ruleName,

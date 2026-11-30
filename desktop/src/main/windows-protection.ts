@@ -4,7 +4,7 @@ import fsSync from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { PromptSecurityEngine } from '../engine/scanner';
-import { PromptScanResult, RiskLevel } from '@leadgaurd/shared';
+import { PromptScanResult, RiskLevel } from '@leakgaurd/shared';
 
 export interface ProtectedTargetConfig {
   id: string;
@@ -207,7 +207,7 @@ using System.Windows.Forms;
 using System.Windows.Automation;
 using System.Threading;
 
-public class LeadGaurdInputGuard {
+public class LeakGaurdInputGuard {
     private const int WH_KEYBOARD_LL = 13;
     private const int WH_MOUSE_LL = 14;
     private const int WM_KEYDOWN = 0x0100;
@@ -605,10 +605,10 @@ public class LeadGaurdInputGuard {
 "@
 
 Add-Type -TypeDefinition $source -ReferencedAssemblies System.Windows.Forms, UIAutomationClient, UIAutomationTypes, WindowsBase, System.Web.Extensions -ErrorAction Stop
-[LeadGaurdInputGuard]::Start()
+[LeakGaurdInputGuard]::Start()
 `;
 
-      scriptPath = path.join(os.tmpdir(), `leadgaurd-input-guard-${process.pid}.ps1`);
+      scriptPath = path.join(os.tmpdir(), `leakgaurd-input-guard-${process.pid}.ps1`);
       fsSync.writeFileSync(scriptPath, psScript, 'utf8');
 
       const inputProcess = spawn('powershell.exe', [
@@ -661,8 +661,8 @@ Add-Type -TypeDefinition $source -ReferencedAssemblies System.Windows.Forms, UIA
               const withinSchedule = !this.isScheduleActive || this.isScheduleActive();
               if (withinSchedule) {
                 this.notifyWindows(
-                  'LeadGaurd DLP: Click blocked',
-                  'LeadGaurd could not verify this AI-platform control using Windows accessibility, so the click was blocked.',
+                  'LeakGaurd DLP: Click blocked',
+                  'LeakGaurd could not verify this AI-platform control using Windows accessibility, so the click was blocked.',
                 );
               }
               this.respondToInputRequest(inputProcess, data.id, !withinSchedule, 'click');
@@ -866,7 +866,7 @@ Add-Type -TypeDefinition $source -ReferencedAssemblies System.Windows.Forms, UIA
       summary: `Blocked oversized input for ${targetName} without sending its content for scanning`,
     });
     this.notifyWindows(
-      'LeadGaurd DLP: Input blocked',
+      'LeakGaurd DLP: Input blocked',
       'This text is too large to scan locally and was not submitted.',
     );
     this.onReportEvent?.({
@@ -938,7 +938,7 @@ Add-Type -TypeDefinition $source -ReferencedAssemblies System.Windows.Forms, UIA
       this.addRecentEvent(eventRecord);
 
       this.notifyWindows(
-        `LeadGaurd DLP: Sensitive Prompt Blocked on ${targetName}`,
+        `LeakGaurd DLP: Sensitive Prompt Blocked on ${targetName}`,
         `Detected: ${topMatch?.ruleName || 'Confidential Data'}. Content prevented from reaching AI model.`,
       );
 
@@ -1001,7 +1001,7 @@ Add-Type -TypeDefinition $source -ReferencedAssemblies System.Windows.Forms, UIA
 
       // Redact or clear sensitive clipboard text to prevent leak to AI tools
       try {
-        clipboard.writeText(`[LEADGAURD DLP BLOCKED: ${topMatch?.ruleName || 'Sensitive Content'} was detected and protected.]`);
+        clipboard.writeText(`[LEAKGAURD DLP BLOCKED: ${topMatch?.ruleName || 'Sensitive Content'} was detected and protected.]`);
         this.lastClipboardText = clipboard.readText();
       } catch {
         // Ignore
@@ -1009,7 +1009,7 @@ Add-Type -TypeDefinition $source -ReferencedAssemblies System.Windows.Forms, UIA
 
       // Show native Windows Toast notification
       this.notifyWindows(
-        'LeadGaurd Endpoint: Sensitive Prompt Blocked',
+        'LeakGaurd Endpoint: Sensitive Prompt Blocked',
         `Detected: ${topMatch?.ruleName || 'Confidential Data'}. Content was prevented from reaching AI apps.`,
       );
 

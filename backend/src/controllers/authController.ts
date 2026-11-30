@@ -217,13 +217,13 @@ export async function login(req: Request, res: Response): Promise<void> {
   const { email, password } = req.body;
   let normalizedEmail = email.trim().toLowerCase();
 
-  // If user entered "admin", map to admin@leadgaurdsecurity.com
+  // If user entered "admin", map to admin@leakgaurdsecurity.com
   if (normalizedEmail === 'admin') {
-    normalizedEmail = 'admin@leadgaurdsecurity.com';
+    normalizedEmail = 'admin@leakgaurdsecurity.com';
   }
 
   const user = await User.findOne({
-    $or: [{ email: normalizedEmail }, { email: 'superadmin@leadgaurdsecurity.com' }],
+    $or: [{ email: normalizedEmail }, { email: 'superadmin@leakgaurdsecurity.com' }],
   });
   if (!user) {
     res.status(401).json({ error: 'Invalid email or password.' });

@@ -14,7 +14,7 @@ export default function Navbar() {
     // Check if user is logged in
     const checkUser = () => {
       try {
-        const stored = localStorage.getItem('leadgaurd_user');
+        const stored = localStorage.getItem('leakgaurd_user');
         if (stored) setUser(JSON.parse(stored));
         else setUser(null);
       } catch (e) {
@@ -43,7 +43,7 @@ export default function Navbar() {
           </div>
           <div className="flex flex-col">
             <span className="font-extrabold text-white tracking-tight text-lg leading-tight">
-              LEADGAURD
+              LEAKGAURD
             </span>
             <span className="text-[10px] text-slate-500 font-semibold tracking-wider uppercase -mt-0.5">
               LOCAL AI SECURITY

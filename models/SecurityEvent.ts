@@ -51,7 +51,7 @@ const SecurityEventSchema = new Schema<ISecurityEvent>(
     userName: { type: String, required: true, trim: true },
     deviceId: { type: String, required: true, index: true },
     deviceName: { type: String, required: true },
-    targetApp: { type: String, default: 'LeadGaurd Demonstration Sandbox' },
+    targetApp: { type: String, default: 'LeakGaurd Demonstration Sandbox' },
     riskLevel: {
       type: String,
       enum: ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'],

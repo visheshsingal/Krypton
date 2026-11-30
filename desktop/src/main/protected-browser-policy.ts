@@ -1,4 +1,4 @@
-import { PromptScanResult } from '@leadgaurd/shared';
+import { PromptScanResult } from '@leakgaurd/shared';
 
 export const PROTECTED_AI_SITES = {
   chatgpt: { name: 'ChatGPT', url: 'https://chatgpt.com/' },
@@ -37,7 +37,7 @@ export function createBlockedPromptEvent(
   if (!allowedCategories.has(primaryMatch.category)) return null;
 
   return {
-    targetApp: `${hostname} (LeadGaurd Managed Browser)`.slice(0, 100),
+    targetApp: `${hostname} (LeakGaurd Managed Browser)`.slice(0, 100),
     riskLevel: result.highestRisk,
     ruleCode: primaryMatch.ruleCode.slice(0, 100),
     ruleName: primaryMatch.ruleName.slice(0, 200),
@@ -74,7 +74,7 @@ export function createPromptSubmissionEvent(
 
   return {
     ...(blockedEvent || {
-      targetApp: `${hostname} (LeadGaurd Managed Browser)`.slice(0, 100),
+      targetApp: `${hostname} (LeakGaurd Managed Browser)`.slice(0, 100),
       riskLevel: result.highestRisk,
       ruleCode: 'PROMPT_SUBMISSION',
       ruleName: 'AI submission',

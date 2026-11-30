@@ -1,4 +1,4 @@
-import { DetectionRuleDTO } from '@leadgaurd/shared';
+import { DetectionRuleDTO } from '@leakgaurd/shared';
 
 export const BUILT_IN_RULES: DetectionRuleDTO[] = [
   {

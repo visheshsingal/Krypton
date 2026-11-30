@@ -1,5 +1,5 @@
 import mongoose, { Schema, Document } from 'mongoose';
-import { DetectionCategory, EnforcementAction, RiskLevel } from '@leadgaurd/shared';
+import { DetectionCategory, EnforcementAction, RiskLevel } from '@leakgaurd/shared';
 
 export interface ISecurityEvent extends Document {
   companyId: mongoose.Types.ObjectId;
@@ -42,7 +42,7 @@ const SecurityEventSchema = new Schema<ISecurityEvent>(
     userName: { type: String, required: true, trim: true },
     deviceId: { type: String, required: true, index: true },
     deviceName: { type: String, required: true },
-    targetApp: { type: String, default: 'LeadGaurd Demonstration Sandbox' },
+    targetApp: { type: String, default: 'LeakGaurd Demonstration Sandbox' },
     riskLevel: {
       type: String,
       enum: ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'],

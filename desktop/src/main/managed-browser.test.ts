@@ -2,19 +2,19 @@ import { createManagedBrowserArgs, extractRequestText, isAiPromptRequestUrl } fr
 import { PromptSecurityEngine } from '../engine/scanner';
 
 describe('managed browser request inspection', () => {
-  test('loads the prepared extension only in the isolated LeadGaurd browser profile', () => {
-    expect(createManagedBrowserArgs('C:\\LeadGaurd\\profile', 'C:\\LeadGaurd\\extension')).toEqual([
+  test('loads the prepared extension only in the isolated LeakGaurd browser profile', () => {
+    expect(createManagedBrowserArgs('C:\\LeakGaurd\\profile', 'C:\\LeakGaurd\\extension')).toEqual([
       '--remote-debugging-address=127.0.0.1',
       '--remote-debugging-port=0',
-      '--user-data-dir=C:\\LeadGaurd\\profile',
+      '--user-data-dir=C:\\LeakGaurd\\profile',
       '--proxy-server=direct://',
       '--proxy-bypass-list=<-loopback>',
-      '--load-extension=C:\\LeadGaurd\\extension',
+      '--load-extension=C:\\LeakGaurd\\extension',
       '--no-first-run',
       '--no-default-browser-check',
       'about:blank',
     ]);
-    expect(createManagedBrowserArgs('/LeadGaurd/profile')).not.toContain(
+    expect(createManagedBrowserArgs('/LeakGaurd/profile')).not.toContain(
       '--load-extension=undefined',
     );
   });

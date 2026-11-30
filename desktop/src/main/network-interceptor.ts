@@ -2,7 +2,7 @@ import * as http from 'http';
 import * as net from 'net';
 import * as stream from 'stream';
 import { PromptSecurityEngine } from '../engine/scanner';
-import { PromptScanResult } from '@leadgaurd/shared';
+import { PromptScanResult } from '@leakgaurd/shared';
 import { Notification } from 'electron';
 import { isAiPromptRequestUrl, extractRequestText } from './managed-browser';
 
@@ -132,7 +132,7 @@ export class LocalNetworkInterceptor {
       const topMatch = result.matches[0];
 
       this.notifyWindows(
-        'LeadGaurd DLP: Outgoing AI Prompt Blocked',
+        'LeakGaurd DLP: Outgoing AI Prompt Blocked',
         `Blocked ${topMatch?.ruleName || 'Sensitive Data'}. Prevented submission to AI service.`,
       );
 
@@ -180,8 +180,8 @@ export class LocalNetworkInterceptor {
         res.end(
           JSON.stringify({
             error: {
-              message: 'Blocked by LeadGaurd Endpoint DLP: Sensitive data was detected in this prompt.',
-              type: 'leadgaurd_dlp_blocked',
+              message: 'Blocked by LeakGaurd Endpoint DLP: Sensitive data was detected in this prompt.',
+              type: 'leakgaurd_dlp_blocked',
               code: 'SECURITY_VIOLATION',
             },
           }),
@@ -231,7 +231,7 @@ export class LocalNetworkInterceptor {
     const serverSocket = net.connect(targetPort, targetHost, () => {
       clientSocket.write(
         'HTTP/1.1 200 Connection Established\r\n' +
-          'Proxy-agent: LeadGaurd-DLP-Agent\r\n\r\n',
+          'Proxy-agent: LeakGaurd-DLP-Agent\r\n\r\n',
       );
       serverSocket.write(head);
       serverSocket.pipe(clientSocket);

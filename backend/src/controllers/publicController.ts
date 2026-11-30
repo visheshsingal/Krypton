@@ -17,9 +17,9 @@ export async function submitContact(req: Request, res: Response): Promise<void> 
       });
 
       await transporter.sendMail({
-        from: `"${name} via LeadGaurd Demo" <${config.smtp.from}>`,
+        from: `"${name} via LeakGaurd Demo" <${config.smtp.from}>`,
         to: config.smtp.to,
-        subject: `[LeadGaurd Lead] Demo Request: ${company} (${seatsNeeded} seats)`,
+        subject: `[LeakGaurd Lead] Demo Request: ${company} (${seatsNeeded} seats)`,
         text: `Name: ${name}\nEmail: ${email}\nCompany: ${company}\nSeats: ${seatsNeeded}\n\nMessage:\n${message}`,
       });
     } catch (e: any) {
@@ -28,7 +28,7 @@ export async function submitContact(req: Request, res: Response): Promise<void> 
   }
 
   res.status(200).json({
-    message: 'Thank you for reaching out! A LeadGaurd AI security specialist will contact you shortly.',
+    message: 'Thank you for reaching out! A LeakGaurd AI security specialist will contact you shortly.',
   });
 }
 
@@ -60,13 +60,13 @@ export async function getDownloadInfo(req: Request, res: Response): Promise<void
         architectures: {
           appleSilicon: {
             architecture: 'arm64',
-            installerName: 'LeadGaurd-macOS-1.0.0-arm64.dmg',
-            downloadUrl: '/downloads/LeadGaurd-macOS-1.0.0-arm64.dmg',
+            installerName: 'LeakGaurd-macOS-1.0.0-arm64.dmg',
+            downloadUrl: '/downloads/LeakGaurd-macOS-1.0.0-arm64.dmg',
           },
           intel: {
             architecture: 'x64',
-            installerName: 'LeadGaurd-macOS-1.0.0-x64.dmg',
-            downloadUrl: '/downloads/LeadGaurd-macOS-1.0.0-x64.dmg',
+            installerName: 'LeakGaurd-macOS-1.0.0-x64.dmg',
+            downloadUrl: '/downloads/LeakGaurd-macOS-1.0.0-x64.dmg',
           },
         },
       },
@@ -78,7 +78,7 @@ export async function getDownloadInfo(req: Request, res: Response): Promise<void
 export async function healthCheck(req: Request, res: Response): Promise<void> {
   res.json({
     status: 'healthy',
-    service: 'LeadGaurd AI Security SaaS API',
+    service: 'LeakGaurd AI Security SaaS API',
     version: '1.0.0',
     timestamp: new Date().toISOString(),
   });

@@ -84,7 +84,7 @@ export class EndpointEnforcementService {
     scheduleActive: boolean;
     platform: NodeJS.Platform;
   }): EndpointEnforcementStatus {
-    const coverage = 'Windows 10/11 x64; ordinary installed Google Chrome and Microsoft Edge via user PAC; listed admin AI hostnames only. Managed Chrome/Edge launched by LeadGaurd Guard bypass the PAC with --proxy-server=direct://.';
+    const coverage = 'Windows 10/11 x64; ordinary installed Google Chrome and Microsoft Edge via user PAC; listed admin AI hostnames only. Managed Chrome/Edge launched by LeakGaurd Guard bypass the PAC with --proxy-server=direct://.';
     if (options.platform !== 'win32') {
       return this.status('enforcement_unavailable', false, 'Regular-browser AI site blocking is implemented for Windows only.', coverage);
     }
@@ -112,7 +112,7 @@ export class EndpointEnforcementService {
     return this.status(
       'protected',
       true,
-      'Configured AI sites are blocked in ordinary Chrome/Edge. Use LeadGaurd Guard to open the isolated protected profile.',
+      'Configured AI sites are blocked in ordinary Chrome/Edge. Use LeakGaurd Guard to open the isolated protected profile.',
       coverage,
     );
   }
@@ -413,6 +413,6 @@ function hostFromProxyRequest(req: http.IncomingMessage): string {
 export function describeFailClosedPromptAction(): { action: 'block'; explanation: string } {
   return {
     action: 'block',
-    explanation: 'LeadGaurd is not in a validated protected state. Prompt submission is blocked until policy is valid and enforcement is ready.',
+    explanation: 'LeakGaurd is not in a validated protected state. Prompt submission is blocked until policy is valid and enforcement is ready.',
   };
 }

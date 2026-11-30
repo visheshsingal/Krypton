@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">LeadGaurd</string>
-    <string name="ime_service_label">LeadGaurd protected keyboard</string>
+    <string name="app_name">LeakGaurd</string>
+    <string name="ime_service_label">LeakGaurd protected keyboard</string>
     <string name="ime_subtype_english">English (US)</string>
 </resources>

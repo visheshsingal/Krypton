@@ -1,8 +1,8 @@
 {
-  "name": "leadgaurd-platform",
+  "name": "leakgaurd-platform",
   "version": "1.0.0",
   "private": true,
-  "description": "LeadGaurd - Enterprise AI Security & Data Governance SaaS Platform (Vercel Serverless Architecture)",
+  "description": "LeakGaurd - Enterprise AI Security & Data Governance SaaS Platform (Vercel Serverless Architecture)",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

@@ -64,7 +64,7 @@ export const HeartbeatSchema = z.object({
 
 export const SubmitSecurityEventSchema = z.object({
   deviceId: z.string().min(4),
-  targetApp: z.string().default('LeadGaurd Demonstration Sandbox'),
+  targetApp: z.string().default('LeakGaurd Demonstration Sandbox'),
   riskLevel: z.enum(['LOW', 'MEDIUM', 'HIGH', 'CRITICAL']),
   ruleCode: z.string().min(1),
   ruleName: z.string().min(1),

@@ -10,10 +10,10 @@ export async function POST(req: NextRequest) {
     }
 
     console.log(`[Demo Contact Request] Inbound from ${name} (${email}) at ${company} - Seats: ${seatsNeeded}`);
-    await sendLeadNotification(name, email, company, seatsNeeded, message || 'Interested in LeadGaurd DLP Enterprise demo');
+    await sendLeadNotification(name, email, company, seatsNeeded, message || 'Interested in LeakGaurd DLP Enterprise demo');
 
     return NextResponse.json({
-      message: 'Thank you for reaching out! A LeadGaurd AI security specialist will contact you shortly.',
+      message: 'Thank you for reaching out! A LeakGaurd AI security specialist will contact you shortly.',
     });
   } catch (err: any) {
     return NextResponse.json({ error: err.message }, { status: 500 });

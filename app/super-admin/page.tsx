@@ -58,8 +58,8 @@ export default function SuperAdminDashboard() {
   });
 
   useEffect(() => {
-    const token = localStorage.getItem('leadgaurd_token');
-    const userStr = localStorage.getItem('leadgaurd_user');
+    const token = localStorage.getItem('leakgaurd_token');
+    const userStr = localStorage.getItem('leakgaurd_user');
 
     if (!token || !userStr) {
       router.push('/superadmin/login');
@@ -110,7 +110,7 @@ export default function SuperAdminDashboard() {
 
   const handleCreateLicense = async (e: React.FormEvent) => {
     e.preventDefault();
-    const token = localStorage.getItem('leadgaurd_token');
+    const token = localStorage.getItem('leakgaurd_token');
     if (!token || !selectedCompanyId) return;
 
     setModalLoading(true);
@@ -145,7 +145,7 @@ export default function SuperAdminDashboard() {
 
   const handleCreateAdmin = async (e: React.FormEvent) => {
     e.preventDefault();
-    const token = localStorage.getItem('leadgaurd_token');
+    const token = localStorage.getItem('leakgaurd_token');
     if (!token) {
       setAdminCreateError('Your session has expired. Sign in again to continue.');
       return;
@@ -189,7 +189,7 @@ export default function SuperAdminDashboard() {
   };
 
   const handleRenewLicense = async (licenseId: string) => {
-    const token = localStorage.getItem('leadgaurd_token');
+    const token = localStorage.getItem('leakgaurd_token');
     if (!token) return;
 
     try {
@@ -215,7 +215,7 @@ export default function SuperAdminDashboard() {
   };
 
   const handleToggleLicenseStatus = async (licenseId: string, currentStatus: string) => {
-    const token = localStorage.getItem('leadgaurd_token');
+    const token = localStorage.getItem('leakgaurd_token');
     if (!token) return;
 
     const nextStatus = currentStatus === 'active' ? 'suspended' : 'active';
@@ -243,7 +243,7 @@ export default function SuperAdminDashboard() {
     companyId: string,
     updates: { status?: 'active' | 'suspended'; seatLimit?: number }
   ) => {
-    const token = localStorage.getItem('leadgaurd_token');
+    const token = localStorage.getItem('leakgaurd_token');
     if (!token) return;
 
     const res = await fetch(`/api/super-admin/companies/${companyId}`, {
@@ -268,7 +268,7 @@ export default function SuperAdminDashboard() {
       return;
     }
 
-    const token = localStorage.getItem('leadgaurd_token');
+    const token = localStorage.getItem('leakgaurd_token');
     if (!token) return;
     const res = await fetch(`/api/super-admin/companies/${company.id}`, {
       method: 'DELETE',
@@ -344,7 +344,7 @@ export default function SuperAdminDashboard() {
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <span className="truncate text-sm font-semibold tracking-tight text-white">LeadGaurd</span>
+              <span className="truncate text-sm font-semibold tracking-tight text-white">LeakGaurd</span>
               <span className="rounded-md border border-sky-300/20 bg-sky-300/10 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-sky-200">
                 Platform admin
               </span>

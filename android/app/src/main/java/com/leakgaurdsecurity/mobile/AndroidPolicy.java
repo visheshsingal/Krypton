@@ -1,4 +1,4 @@
-package com.leadgaurdsecurity.mobile;
+package com.leakgaurdsecurity.mobile;
 
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -13,7 +13,7 @@ import java.time.ZoneId;
 import java.time.ZonedDateTime;
 
 final class AndroidPolicy {
-    private static final String PREFS = "leadgaurd_android";
+    private static final String PREFS = "leakgaurd_android";
     private static final long HOUR_MS = 60L * 60L * 1000L;
 
     private AndroidPolicy() {}
@@ -123,7 +123,7 @@ final class AndroidPolicy {
             return "Company policy has not been synced. Connect to the internet to validate.";
         }
         if (prefs.getLong("bootCount", -1) != currentBootCount(context)) {
-            return "Phone restarted. Reopen LeadGaurd online to revalidate policy.";
+            return "Phone restarted. Reopen LeakGaurd online to revalidate policy.";
         }
         if ("company".equals(prefs.getString("ownership", "company"))) {
             return "Company-owned device · policy is active 24/7 while validation is current.";

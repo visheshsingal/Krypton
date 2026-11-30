@@ -146,7 +146,7 @@ export default function CompanyDashboard() {
     setScheduleSuccess(null);
 
     try {
-      const token = localStorage.getItem('leadgaurd_token');
+      const token = localStorage.getItem('leakgaurd_token');
       const res = await fetch(`/api/company/devices/${scheduleModalDevice.id}`, {
         method: 'PATCH',
         headers: {
@@ -212,8 +212,8 @@ export default function CompanyDashboard() {
   };
 
   useEffect(() => {
-    const token = localStorage.getItem('leadgaurd_token');
-    const userStr = localStorage.getItem('leadgaurd_user');
+    const token = localStorage.getItem('leakgaurd_token');
+    const userStr = localStorage.getItem('leakgaurd_user');
 
     if (!token || !userStr) {
       router.push('/login');
@@ -242,7 +242,7 @@ export default function CompanyDashboard() {
       setAiStatsError(null);
       return;
     }
-    const token = localStorage.getItem('leadgaurd_token');
+    const token = localStorage.getItem('leakgaurd_token');
     if (!token) {
       setAiStatsError('Your session expired. Sign in again to view statistics.');
       return;
@@ -364,7 +364,7 @@ export default function CompanyDashboard() {
     setAnalytics(null);
     setAiSafety(null);
     setAiStats(null);
-    const token = localStorage.getItem('leadgaurd_token');
+    const token = localStorage.getItem('leakgaurd_token');
     if (token) void fetchCompanyData(token);
   };
 
@@ -430,7 +430,7 @@ export default function CompanyDashboard() {
     ];
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, 'Employee Data');
-    XLSX.writeFile(workbook, 'leadgaurd_employee_data_template.xlsx');
+    XLSX.writeFile(workbook, 'leakgaurd_employee_data_template.xlsx');
   };
 
   const exportEmployeesToExcel = () => {
@@ -453,7 +453,7 @@ export default function CompanyDashboard() {
     const worksheet = XLSX.utils.json_to_sheet(exportData);
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, 'Employees');
-    XLSX.writeFile(workbook, `leadgaurd_employee_directory_${new Date().toISOString().slice(0, 10)}.xlsx`);
+    XLSX.writeFile(workbook, `leakgaurd_employee_directory_${new Date().toISOString().slice(0, 10)}.xlsx`);
   };
 
   const handleExcelFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -519,7 +519,7 @@ export default function CompanyDashboard() {
   const handleExecuteImport = async () => {
     if (preventDemoWrite()) return;
     if (importPreviewRows.length === 0) return;
-    const token = localStorage.getItem('leadgaurd_token');
+    const token = localStorage.getItem('leakgaurd_token');
     if (!token) return;
 
     const validRows = importPreviewRows.filter((r) => r.isValid);
@@ -588,7 +588,7 @@ export default function CompanyDashboard() {
       }
     }
 
-    const token = localStorage.getItem('leadgaurd_token');
+    const token = localStorage.getItem('leakgaurd_token');
     if (!token) return;
 
     try {
@@ -628,7 +628,7 @@ export default function CompanyDashboard() {
       return;
     }
 
-    const token = localStorage.getItem('leadgaurd_token');
+    const token = localStorage.getItem('leakgaurd_token');
     if (!token) {
       setSeatAssignmentError('Please sign in again before enabling employee access.');
       return;
@@ -678,7 +678,7 @@ export default function CompanyDashboard() {
     e.preventDefault();
     if (preventDemoWrite()) return;
     if (!editingEmployee) return;
-    const token = localStorage.getItem('leadgaurd_token');
+    const token = localStorage.getItem('leakgaurd_token');
     if (!token) return;
 
     setEditLoading(true);
@@ -716,7 +716,7 @@ export default function CompanyDashboard() {
   const handleInviteEmployee = async (e: React.FormEvent) => {
     e.preventDefault();
     if (preventDemoWrite()) return;
-    const token = localStorage.getItem('leadgaurd_token');
+    const token = localStorage.getItem('leakgaurd_token');
     if (!token) return;
 
     setInviteLoading(true);
@@ -764,7 +764,7 @@ export default function CompanyDashboard() {
 
   const handleToggleEmployeeActive = async (userId: string, currentActive: boolean) => {
     if (preventDemoWrite()) return;
-    const token = localStorage.getItem('leadgaurd_token');
+    const token = localStorage.getItem('leakgaurd_token');
     if (!token) return;
 
     try {
@@ -787,7 +787,7 @@ export default function CompanyDashboard() {
     if (!confirm('Remove this employee? Their sign-in will be disabled and paired devices revoked.')) {
       return;
     }
-    const token = localStorage.getItem('leadgaurd_token');
+    const token = localStorage.getItem('leakgaurd_token');
     if (!token) return;
 
     try {
@@ -806,7 +806,7 @@ export default function CompanyDashboard() {
     if (!confirm('Revoke this device? The workstation will be barred from validating prompts.')) {
       return;
     }
-    const token = localStorage.getItem('leadgaurd_token');
+    const token = localStorage.getItem('leakgaurd_token');
     if (!token) return;
 
     try {
@@ -823,7 +823,7 @@ export default function CompanyDashboard() {
   const handleRevokeExtension = async (deviceId: string) => {
     if (preventDemoWrite()) return;
     if (!confirm('Disable this browser extension? Only a company administrator can re-enable it.')) return;
-    const token = localStorage.getItem('leadgaurd_token');
+    const token = localStorage.getItem('leakgaurd_token');
     if (!token) return;
     try {
       const response = await fetch('/api/desktop/extension/session', {
@@ -842,14 +842,14 @@ export default function CompanyDashboard() {
       await fetchCompanyData(token);
     } catch (error) {
       console.error('Could not disable browser extension:', error);
-      window.alert('Could not reach LeadGaurd. The browser extension was not disabled.');
+      window.alert('Could not reach LeakGaurd. The browser extension was not disabled.');
     }
   };
 
   const handleReauthorizeExtension = async (deviceId: string) => {
     if (preventDemoWrite()) return;
     if (!confirm('Allow this browser extension to register again? The browser user must activate it again.')) return;
-    const token = localStorage.getItem('leadgaurd_token');
+    const token = localStorage.getItem('leakgaurd_token');
     if (!token) return;
     try {
       const response = await fetch('/api/desktop/extension/session', {
@@ -868,13 +868,13 @@ export default function CompanyDashboard() {
       await fetchCompanyData(token);
     } catch (error) {
       console.error('Could not re-enable browser extension:', error);
-      window.alert('Could not reach LeadGaurd. Browser registration was not re-enabled.');
+      window.alert('Could not reach LeakGaurd. Browser registration was not re-enabled.');
     }
   };
 
   const handleTogglePolicy = async (field: string, currentVal: boolean) => {
     if (preventDemoWrite()) return;
-    const token = localStorage.getItem('leadgaurd_token');
+    const token = localStorage.getItem('leakgaurd_token');
     if (!token || !policy) return;
 
     const updated = { ...policy, [field]: !currentVal };
@@ -900,7 +900,7 @@ export default function CompanyDashboard() {
   const handleAddCustomRule = async (e: React.FormEvent) => {
     e.preventDefault();
     if (preventDemoWrite()) return;
-    const token = localStorage.getItem('leadgaurd_token');
+    const token = localStorage.getItem('leakgaurd_token');
     if (!token || !policy) return;
 
     const newRule = {
@@ -959,7 +959,7 @@ export default function CompanyDashboard() {
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement('a');
     link.setAttribute('href', encodedUri);
-    link.setAttribute('download', `leadgaurd_security_events_${new Date().toISOString().slice(0, 10)}.csv`);
+    link.setAttribute('download', `leakgaurd_security_events_${new Date().toISOString().slice(0, 10)}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -1902,7 +1902,7 @@ export default function CompanyDashboard() {
                   <div>
                     <h2 className="text-xs font-semibold text-slate-200">How the score works</h2>
                     <p className="mt-1.5 max-w-4xl text-xs leading-5 text-slate-400">
-                      Scores reward safe AI use and consistent activity, add credit when a dismissed warning is followed by a clean submission on the same device within 15 minutes, and deduct points for proceeding after warnings or attempting highly sensitive data submissions. Counts cover supported LeadGaurd browser integrations only, not every AI app or unprotected browser. Employees with no recorded activity are not ranked. This is a coaching indicator, not a performance or access-control decision. Only event metadata is used for scoring; clean prompt text is not collected. Redacted preview storage remains controlled by your Activity privacy setting.
+                      Scores reward safe AI use and consistent activity, add credit when a dismissed warning is followed by a clean submission on the same device within 15 minutes, and deduct points for proceeding after warnings or attempting highly sensitive data submissions. Counts cover supported LeakGaurd browser integrations only, not every AI app or unprotected browser. Employees with no recorded activity are not ranked. This is a coaching indicator, not a performance or access-control decision. Only event metadata is used for scoring; clean prompt text is not collected. Redacted preview storage remains controlled by your Activity privacy setting.
                     </p>
                   </div>
                 </div>
@@ -2144,7 +2144,7 @@ export default function CompanyDashboard() {
                         <td className="p-4 text-slate-300">{dev.user?.name || dev.user?.email || 'N/A'}</td>
                         <td className="p-4 text-[11px]">
                           {dev.platform === 'android'
-                            ? <span className="text-sky-200">LeadGaurd Android {dev.appVersion || ''}</span>
+                            ? <span className="text-sky-200">LeakGaurd Android {dev.appVersion || ''}</span>
                             : <>
                               <span className={dev.extension?.protectionActive ? 'text-emerald-300' : 'text-slate-500'}>
                                 {dev.extension?.status || 'Not Installed'}
@@ -2578,7 +2578,7 @@ export default function CompanyDashboard() {
               </div>
 
               <div className="rounded-xl border border-amber-400/15 bg-amber-400/[0.04] p-4 text-xs leading-5 text-amber-100/80">
-                LeadGaurd records metadata only; it never reads or uploads file contents. A file-write event means a change was observed on the USB destination.
+                LeakGaurd records metadata only; it never reads or uploads file contents. A file-write event means a change was observed on the USB destination.
                 Standard Windows user-mode notifications do not reliably provide the source path or confirm that a copy completed.
               </div>
 
@@ -2587,7 +2587,7 @@ export default function CompanyDashboard() {
                   <h2 className="text-sm font-semibold text-slate-200">Device monitoring consent</h2>
                   <span className="text-[11px] text-slate-500">{usbMonitoredDevices.length} registered device(s)</span>
                 </div>
-                <p className="text-[11px] text-slate-500">Consent is recorded by the server; it does not prove that the local watcher is currently running. Activity rows represent events successfully received by LeadGaurd.</p>
+                <p className="text-[11px] text-slate-500">Consent is recorded by the server; it does not prove that the local watcher is currently running. Activity rows represent events successfully received by LeakGaurd.</p>
                 <div className="grid gap-3 md:grid-cols-2">
                   {usbMonitoredDevices.map((device) => (
                     <div key={device.deviceId} className="flex items-center justify-between gap-4 rounded-xl border border-slate-800/80 bg-[#0b1220] p-4">
@@ -3535,7 +3535,7 @@ export default function CompanyDashboard() {
 
             {/* Anti-tamper guarantee banner */}
             <div className="rounded-xl border border-sky-500/20 bg-sky-950/30 p-3 text-[11px] leading-5 text-sky-200">
-              🛡️ <strong>Tamper-Proof Guarantee:</strong> The LeadGaurd agent evaluates schedules strictly against <strong>authoritative server time</strong>. Manually altering phone or computer clocks will not bypass or disable monitoring.
+              🛡️ <strong>Tamper-Proof Guarantee:</strong> The LeakGaurd agent evaluates schedules strictly against <strong>authoritative server time</strong>. Manually altering phone or computer clocks will not bypass or disable monitoring.
             </div>
 
             {scheduleError && (

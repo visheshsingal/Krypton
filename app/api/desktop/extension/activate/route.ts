@@ -12,14 +12,14 @@ export async function POST(req: NextRequest) {
     await connectDB();
     const value: unknown = await req.json().catch(() => null);
     if (!value || typeof value !== 'object' || Array.isArray(value)) {
-      return NextResponse.json({ error: 'Enter the valid one-time code shown in LeadGaurd Desktop.' }, { status: 400 });
+      return NextResponse.json({ error: 'Enter the valid one-time code shown in LeakGaurd Desktop.' }, { status: 400 });
     }
     const body = value as Record<string, unknown>;
     const pairingCode = normalizePairingCode(body.pairingCode);
     const installationId = typeof body.installationId === 'string' ? body.installationId : '';
     const browser = body.browser === 'edge' ? 'edge' : body.browser === 'chrome' ? 'chrome' : null;
     if (!pairingCode || !/^[0-9a-f-]{36}$/i.test(installationId) || !browser) {
-      return NextResponse.json({ error: 'Enter the valid one-time code shown in LeadGaurd Desktop.' }, { status: 400 });
+      return NextResponse.json({ error: 'Enter the valid one-time code shown in LeakGaurd Desktop.' }, { status: 400 });
     }
 
     const now = new Date();
@@ -94,7 +94,7 @@ export async function POST(req: NextRequest) {
       { new: true }
     );
     if (!activated) {
-      return NextResponse.json({ error: 'Pairing code was already used. Generate a new code in LeadGaurd Desktop.' }, { status: 409 });
+      return NextResponse.json({ error: 'Pairing code was already used. Generate a new code in LeakGaurd Desktop.' }, { status: 409 });
     }
 
     const policy = await SecurityPolicy.findOne({ companyId: entitlement.companyId });

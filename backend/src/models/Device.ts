@@ -1,5 +1,5 @@
 import mongoose, { Schema, Document } from 'mongoose';
-import { DeviceStatus } from '@leadgaurd/shared';
+import { DeviceStatus } from '@leakgaurd/shared';
 
 export interface IDevice extends Document {
   companyId: mongoose.Types.ObjectId;

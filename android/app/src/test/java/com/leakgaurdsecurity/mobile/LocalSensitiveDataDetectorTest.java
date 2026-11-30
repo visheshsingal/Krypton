@@ -1,4 +1,4 @@
-package com.leadgaurdsecurity.mobile;
+package com.leakgaurdsecurity.mobile;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;

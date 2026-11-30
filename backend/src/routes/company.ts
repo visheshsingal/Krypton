@@ -21,7 +21,7 @@ import {
   InviteEmployeeSchema,
   UpdateEmployeeStatusSchema,
   UpdatePolicySchema,
-} from '@leadgaurd/shared';
+} from '@leakgaurd/shared';
 
 const router = Router();
 

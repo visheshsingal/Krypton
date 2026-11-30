@@ -16,13 +16,13 @@ function showState(state) {
   } else if (state.status === 'license_invalid' || state.status === 'revoked') {
     status.textContent = isMacBrowser
       ? 'License invalid or browser disabled. Contact your company administrator.'
-      : 'License invalid or device revoked. Sign in again in LeadGaurd Desktop and generate a new code.';
+      : 'License invalid or device revoked. Sign in again in LeakGaurd Desktop and generate a new code.';
     form.hidden = isMacBrowser;
     accountForm.hidden = !isMacBrowser;
   } else {
     status.textContent = isMacBrowser
       ? 'Enter your company license key to register this browser.'
-      : 'Not connected. Activate using LeadGaurd Desktop.';
+      : 'Not connected. Activate using LeakGaurd Desktop.';
     form.hidden = isMacBrowser;
     accountForm.hidden = !isMacBrowser;
   }

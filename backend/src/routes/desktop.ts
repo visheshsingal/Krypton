@@ -11,7 +11,7 @@ import {
   DesktopActivationSchema,
   HeartbeatSchema,
   SubmitSecurityEventSchema,
-} from '@leadgaurd/shared';
+} from '@leakgaurd/shared';
 
 const router = Router();
 

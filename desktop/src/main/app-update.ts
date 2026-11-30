@@ -9,7 +9,7 @@ export type WindowsReleaseManifest = {
 };
 
 export function getWindowsInstallerDownloadUrl(version: string): string {
-  return `https://media.githubusercontent.com/media/visheshsingal/LeadGaurd/main/public/downloads/LeadGaurd-Security-Setup-${version}.exe`;
+  return `https://media.githubusercontent.com/media/visheshsingal/LeakGaurd/main/public/downloads/LeakGaurd-Security-Setup-${version}.exe`;
 }
 
 export function compareAppVersions(currentVersion: string, latestVersion: string): number {
@@ -35,7 +35,7 @@ export function parseWindowsReleaseManifest(value: unknown): WindowsReleaseManif
   }
   const manifest = value as Record<string, unknown>;
   const version = typeof manifest.version === 'string' ? manifest.version : '';
-  const installerName = `LeadGaurd-Security-Setup-${version}.exe`;
+  const installerName = `LeakGaurd-Security-Setup-${version}.exe`;
   const installerDownloadUrl = typeof manifest.installerDownloadUrl === 'string'
     ? manifest.installerDownloadUrl
     : '';

@@ -1,6 +1,6 @@
 import { PromptSecurityEngine } from '../../src/engine/scanner';
 import { scanFileLocally, ScannedFileResult } from '../../src/engine/file-scanner';
-import { SecurityPolicyDTO } from '@leadgaurd/shared';
+import { SecurityPolicyDTO } from '@leakgaurd/shared';
 
 type ExtensionState = {
   authorized: boolean;
@@ -78,7 +78,7 @@ function findEditor(target: EventTarget | null): HTMLElement | null {
 
 function showBanner(
   ruleNames: string[],
-  title = 'LeadGaurd blocked this submission',
+  title = 'LeakGaurd blocked this submission',
   description = 'Sensitive content was detected locally. Remove it before submitting.',
   dismissAfterMs = 3_000,
 ): void {
@@ -92,7 +92,7 @@ function showBanner(
     const heading = document.createElement('strong');
     heading.textContent = title;
     const descriptionElement = document.createElement('p');
-    descriptionElement.dataset.leadgaurdDescription = 'true';
+    descriptionElement.dataset.leakgaurdDescription = 'true';
     descriptionElement.textContent = description;
     descriptionElement.style.marginBottom = '0';
     const list = document.createElement('ul');
@@ -102,7 +102,7 @@ function showBanner(
   const list = banner.querySelector('ul');
   if (!list) return;
   const heading = banner.querySelector('strong');
-  const message = banner.querySelector<HTMLElement>('[data-leadgaurd-description]');
+  const message = banner.querySelector<HTMLElement>('[data-leakgaurd-description]');
   if (heading) heading.textContent = title;
   if (message) message.textContent = description;
   list.replaceChildren(...ruleNames.map((name) => {
@@ -229,7 +229,7 @@ async function handleSelectedFiles(
   isCurrent: () => boolean = () => true,
 ): Promise<void> {
   dismissBanner();
-  showBanner([], 'Scanning selected files', 'Files are being checked locally on this device. Their contents are not uploaded to LeadGaurd.', 0);
+  showBanner([], 'Scanning selected files', 'Files are being checked locally on this device. Their contents are not uploaded to LeakGaurd.', 0);
   try {
     const result = await inspectFiles(files);
     if (!isCurrent()) return;
@@ -238,7 +238,7 @@ async function handleSelectedFiles(
       reportFileSubmission(result, files, 'block');
       showBanner(
         result.matches.map((match) => match.ruleName),
-        'LeadGaurd blocked this file upload',
+        'LeakGaurd blocked this file upload',
         'Sensitive content was detected locally. Remove or replace it before uploading.',
       );
       return;
@@ -250,13 +250,13 @@ async function handleSelectedFiles(
         reportFileSubmission(result, files, 'block');
         showBanner(
           result.matches.map((match) => match.ruleName),
-          'LeadGaurd blocked this file upload',
+          'LeakGaurd blocked this file upload',
           'Company policy does not allow continuing after this warning.',
         );
         return;
       }
       const proceed = window.confirm(
-        `LeadGaurd found information that may be sensitive in the selected file(s):\n${result.matches.slice(0, 5).map((match) => match.ruleName).join('\n')}\n\nContinue with this upload?`,
+        `LeakGaurd found information that may be sensitive in the selected file(s):\n${result.matches.slice(0, 5).map((match) => match.ruleName).join('\n')}\n\nContinue with this upload?`,
       );
       reportFileSubmission(result, files, proceed ? 'warn' : 'block', proceed ? 'proceeded' : 'dismissed');
       if (!proceed) {
@@ -278,7 +278,7 @@ async function handleSelectedFiles(
     clear();
     showBanner(
       [],
-      'LeadGaurd could not scan this file',
+      'LeakGaurd could not scan this file',
       error instanceof Error ? `${error.message} The upload was stopped.` : 'The upload was stopped because scanning failed.',
     );
   }
@@ -378,7 +378,7 @@ function inspect(event: Event, editor: HTMLElement | null): void {
       reportSubmission(result, prompt, 'block', 'dismissed');
       showBanner(
         Array.from(new Set(result.matches.map((match) => match.ruleName))).slice(0, 5),
-        'LeadGaurd blocked this submission',
+        'LeakGaurd blocked this submission',
         'Company policy does not allow continuing after this warning.',
       );
       return;
@@ -389,7 +389,7 @@ function inspect(event: Event, editor: HTMLElement | null): void {
     }
     confirmationOpen = true;
     const proceed = window.confirm(
-      `LeadGaurd detected sensitive content:\n${result.matches.slice(0, 5).map((match) => match.ruleName).join('\n')}\n\nSubmit anyway?`,
+      `LeakGaurd detected sensitive content:\n${result.matches.slice(0, 5).map((match) => match.ruleName).join('\n')}\n\nSubmit anyway?`,
     );
     confirmationOpen = false;
     if (proceed) {

@@ -1,7 +1,7 @@
 {
-  "name": "@leadgaurd/shared",
+  "name": "@leakgaurd/shared",
   "version": "1.0.0",
-  "description": "Shared types and schemas for LeadGaurd AI Security Platform",
+  "description": "Shared types and schemas for LeakGaurd AI Security Platform",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "scripts": {

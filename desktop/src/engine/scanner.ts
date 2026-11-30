@@ -6,7 +6,7 @@ import {
   PromptScanResult,
   RiskLevel,
   SecurityPolicyDTO,
-} from '@leadgaurd/shared';
+} from '@leakgaurd/shared';
 import { BUILT_IN_RULES } from './rules';
 
 export class PromptSecurityEngine {

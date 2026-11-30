@@ -21,5 +21,5 @@ export ANDROID_SDK_ROOT="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
 node "$ANDROID_ROOT/scripts/publish-debug-apk.cjs"
 
 APK_VERSION=$(node -p "require('$ANDROID_ROOT/app/build/outputs/apk/debug/output-metadata.json').elements[0].versionName")
-printf '\nAPK version %s published to the existing download URL: /downloads/LeadGaurd-Android-0.1.0-test.apk\n' "$APK_VERSION"
+printf '\nAPK version %s published to the existing download URL: /downloads/LeakGaurd-Android-0.1.0-test.apk\n' "$APK_VERSION"
 printf 'Install the APK on a test phone and allow installation from this source when Android prompts.\n'

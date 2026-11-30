@@ -1,5 +1,5 @@
 import mongoose, { Schema, Document } from 'mongoose';
-import { SubscriptionPlan } from '@leadgaurd/shared';
+import { SubscriptionPlan } from '@leakgaurd/shared';
 
 export interface ICompany extends Document {
   name: string;

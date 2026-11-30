@@ -1,5 +1,5 @@
 import mongoose, { Schema, Document } from 'mongoose';
-import { DetectionCategory, EnforcementAction, RiskLevel } from '@leadgaurd/shared';
+import { DetectionCategory, EnforcementAction, RiskLevel } from '@leakgaurd/shared';
 
 export interface IDetectionRule extends Document {
   ruleCode: string;

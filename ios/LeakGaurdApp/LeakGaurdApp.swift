@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main
-struct LeadGaurdApp: App {
+struct LeakGaurdApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()

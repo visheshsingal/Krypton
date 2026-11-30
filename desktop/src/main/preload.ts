@@ -1,7 +1,7 @@
 import { contextBridge, ipcRenderer } from 'electron';
 import type { UsbMonitorStatus } from './usb-dlp-monitor';
 
-export interface LeadGaurdDesktopBridge {
+export interface LeakGaurdDesktopBridge {
   getDeviceInfo: () => Promise<any>;
   getStoredState: () => Promise<any>;
   getWebsiteProtectionAvailability: () => Promise<{
@@ -50,7 +50,7 @@ export interface LeadGaurdDesktopBridge {
   inspectTypedPrompt: (text: string, target?: string) => Promise<any>;
 }
 
-const bridge: LeadGaurdDesktopBridge = {
+const bridge: LeakGaurdDesktopBridge = {
   getDeviceInfo: () => ipcRenderer.invoke('desktop:get-device-info'),
   getStoredState: () => ipcRenderer.invoke('desktop:get-stored-state'),
   getWebsiteProtectionAvailability: () => ipcRenderer.invoke('desktop:get-website-protection-availability'),
@@ -77,4 +77,4 @@ const bridge: LeadGaurdDesktopBridge = {
   inspectTypedPrompt: (text, target) => ipcRenderer.invoke('desktop:inspect-typed-prompt', text, target),
 };
 
-contextBridge.exposeInMainWorld('leadgaurdDesktop', bridge);
+contextBridge.exposeInMainWorld('leakgaurdDesktop', bridge);

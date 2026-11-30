@@ -3,14 +3,14 @@
   "version": "0.4.0",
   "versionCode": 7,
   "releaseStatus": "debug-test-build",
-  "packageName": "LeadGaurd-Android-0.4.0-test.apk",
-  "downloadUrl": "/downloads/LeadGaurd-Android-0.4.0-test.apk",
+  "packageName": "LeakGaurd-Android-0.4.0-test.apk",
+  "downloadUrl": "/downloads/LeakGaurd-Android-0.4.0-test.apk",
   "fileSizeBytes": 62849,
   "sha256Checksum": "883682360fbd673875b3a22d23a3d26c50be0bded6a9570be233ee6e197407c9",
   "signatureStatus": "debug-keystore",
   "limitations": [
     "Test build only; not signed with a production release key.",
-    "The user must enable and select LeadGaurd as the keyboard; this is not device-wide enforcement.",
+    "The user must enable and select LeakGaurd as the keyboard; this is not device-wide enforcement.",
     "Text entered using another keyboard, paste, dictation, or app-specific editors may bypass checks.",
     "Recognized text is checked locally and can be allowed once only when administrator policy permits.",
     "Text is not stored or transmitted by this app."

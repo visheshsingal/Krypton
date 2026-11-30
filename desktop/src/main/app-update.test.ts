@@ -23,8 +23,8 @@ describe('parseWindowsReleaseManifest', () => {
     available: true,
     version: '1.2.3',
     architecture: 'x64',
-    installerName: 'LeadGaurd-Security-Setup-1.2.3.exe',
-    installerDownloadUrl: 'https://media.githubusercontent.com/media/visheshsingal/LeadGaurd/main/public/downloads/LeadGaurd-Security-Setup-1.2.3.exe',
+    installerName: 'LeakGaurd-Security-Setup-1.2.3.exe',
+    installerDownloadUrl: 'https://media.githubusercontent.com/media/visheshsingal/LeakGaurd/main/public/downloads/LeakGaurd-Security-Setup-1.2.3.exe',
     installerSha256Checksum: 'a'.repeat(64),
     signatureStatus: 'unsigned',
   };
@@ -35,7 +35,7 @@ describe('parseWindowsReleaseManifest', () => {
 
   it('rejects untrusted URLs, path traversal, and invalid checksums', () => {
     expect(() => parseWindowsReleaseManifest({ ...manifest, installerDownloadUrl: 'https://other.example/setup.exe' })).toThrow();
-    expect(() => parseWindowsReleaseManifest({ ...manifest, installerDownloadUrl: 'https://media.githubusercontent.com/media/visheshsingal/LeadGaurd/main/public/downloads/other.exe' })).toThrow();
+    expect(() => parseWindowsReleaseManifest({ ...manifest, installerDownloadUrl: 'https://media.githubusercontent.com/media/visheshsingal/LeakGaurd/main/public/downloads/other.exe' })).toThrow();
     expect(() => parseWindowsReleaseManifest({ ...manifest, installerName: '../setup.exe' })).toThrow();
     expect(() => parseWindowsReleaseManifest({ ...manifest, installerSha256Checksum: 'invalid' })).toThrow();
   });

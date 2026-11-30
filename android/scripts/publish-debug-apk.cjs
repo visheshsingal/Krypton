@@ -21,7 +21,7 @@ if (!output?.versionName || !Number.isInteger(output.versionCode)) {
   throw new Error('Android build metadata does not contain a valid APK version.');
 }
 
-const apkName = `LeadGaurd-Android-${output.versionName}-test.apk`;
+const apkName = `LeakGaurd-Android-${output.versionName}-test.apk`;
 const destination = path.join(downloadsDir, apkName);
 
 fs.mkdirSync(downloadsDir, { recursive: true });
@@ -45,7 +45,7 @@ fs.writeFileSync(
     signatureStatus: 'debug-keystore',
     limitations: [
       'Test build only; not signed with a production release key.',
-      'The user must enable and select LeadGaurd as the keyboard; this is not device-wide enforcement.',
+      'The user must enable and select LeakGaurd as the keyboard; this is not device-wide enforcement.',
       'Text entered using another keyboard, paste, dictation, or app-specific editors may bypass checks.',
       'Recognized text is checked locally and can be allowed once only when administrator policy permits.',
       'Text is not stored or transmitted by this app.',

@@ -13,7 +13,7 @@ export default function TermsPage() {
           <section className="space-y-2">
             <h2 className="text-lg font-bold text-slate-900">1. Acceptance & Licensing Terms</h2>
             <p>
-              By installing, running, or accessing the LeadGaurd AI Security & Data Governance platform, your enterprise agrees to be bound by these terms. Seat allocations and license keys are granted strictly for authorized company employees.
+              By installing, running, or accessing the LeakGaurd AI Security & Data Governance platform, your enterprise agrees to be bound by these terms. Seat allocations and license keys are granted strictly for authorized company employees.
             </p>
           </section>
 
@@ -27,7 +27,7 @@ export default function TermsPage() {
           <section className="space-y-2">
             <h2 className="text-lg font-bold text-slate-900">3. Integration Scope & Limitations</h2>
             <p>
-              LeadGaurd endpoint agents operate strictly within supported application boundaries and demonstration workflows. LeadGaurd makes no warranty regarding interception of arbitrary, unintegrated third-party software outside documented configurations.
+              LeakGaurd endpoint agents operate strictly within supported application boundaries and demonstration workflows. LeakGaurd makes no warranty regarding interception of arbitrary, unintegrated third-party software outside documented configurations.
             </p>
           </section>
         </div>

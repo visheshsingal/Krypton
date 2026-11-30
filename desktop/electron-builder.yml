@@ -1,6 +1,6 @@
-appId: com.leadgaurdsecurity.sentinel
-productName: LeadGaurd Sentinel
-copyright: Copyright © 2026 LeadGaurd Security Inc.
+appId: com.leakgaurdsecurity.sentinel
+productName: LeakGaurd Sentinel
+copyright: Copyright © 2026 LeakGaurd Security Inc.
 
 directories:
   output: release
@@ -13,19 +13,19 @@ files:
 
 compression: maximum
 
-artifactName: LeadGaurd-${os}-${version}-${arch}.${ext}
+artifactName: LeakGaurd-${os}-${version}-${arch}.${ext}
 
 win:
   icon: build-resources/windows-icon.ico
-  artifactName: LeadGaurd-Security-Setup-${version}.${ext}
+  artifactName: LeakGaurd-Security-Setup-${version}.${ext}
   target:
     - target: nsis
       arch:
         - x64
-  legalTrademarks: LeadGaurd AI Data Loss Prevention Platform
+  legalTrademarks: LeakGaurd AI Data Loss Prevention Platform
 
 mac:
-  artifactName: LeadGaurd-macOS-${version}-${arch}.${ext}
+  artifactName: LeakGaurd-macOS-${version}-${arch}.${ext}
   category: public.app-category.utilities
   hardenedRuntime: true
   gatekeeperAssess: true
@@ -37,7 +37,7 @@ mac:
   target: dmg
 
 dmg:
-  title: LeadGaurd AI Security
+  title: LeakGaurd AI Security
   format: ULFO
 
 nsis:
@@ -48,8 +48,8 @@ nsis:
   deleteAppDataOnUninstall: false
   createDesktopShortcut: always
   createStartMenuShortcut: true
-  shortcutName: LeadGaurd Sentinel
-  uninstallDisplayName: LeadGaurd Sentinel
+  shortcutName: LeakGaurd Sentinel
+  uninstallDisplayName: LeakGaurd Sentinel
   installerSidebar: build-resources/windows-installer-sidebar.bmp
   uninstallerSidebar: build-resources/windows-installer-sidebar.bmp
   installerIcon: build-resources/windows-icon.ico

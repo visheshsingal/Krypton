@@ -29,11 +29,11 @@ export async function sendInvitationEmail(
   const html = `
     <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #e2e8f0; border-radius: 8px; background: #ffffff;">
       <div style="border-bottom: 2px solid #10b981; padding-bottom: 16px; margin-bottom: 24px;">
-        <h2 style="color: #0f172a; margin: 0; font-size: 20px;">LeadGaurd AI Data Loss Prevention</h2>
+        <h2 style="color: #0f172a; margin: 0; font-size: 20px;">LeakGaurd AI Data Loss Prevention</h2>
       </div>
       <p style="color: #334155; font-size: 15px;">Hello ${inviteeName},</p>
       <p style="color: #334155; font-size: 15px;">
-        You have been invited by <strong>${companyName}</strong> to join their AI Data Governance & Security workspace on LeadGaurd.
+        You have been invited by <strong>${companyName}</strong> to join their AI Data Governance & Security workspace on LeakGaurd.
       </p>
       
       <div style="background: #f8fafc; border: 1px solid #e2e8f0; padding: 16px; border-radius: 6px; margin: 20px 0;">
@@ -56,9 +56,9 @@ export async function sendInvitationEmail(
     const t = getTransporter();
     if (t) {
       await t.sendMail({
-        from: `"${companyName} via LeadGaurd" <${config.smtp.from}>`,
+        from: `"${companyName} via LeakGaurd" <${config.smtp.from}>`,
         to: toEmail,
-        subject: `[LeadGaurd] Invitation to join ${companyName} AI Security Workspace`,
+        subject: `[LeakGaurd] Invitation to join ${companyName} AI Security Workspace`,
         html,
       });
       console.log(`[EmailService] Invitation email successfully dispatched to ${toEmail}`);
