@@ -88,6 +88,7 @@ export async function POST(req: NextRequest) {
         endTime: '18:00',
         timezone: 'Asia/Kolkata',
       },
+      aiSiteBlock: device.aiSiteBlock || null,
       offlineGraceHours: license.offlineGraceHours || 72,
       nextCheckInMinutes: 60,
     });

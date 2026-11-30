@@ -109,6 +109,7 @@ export async function POST(req: NextRequest) {
           endTime: '18:00',
           timezone: 'Asia/Kolkata',
         },
+        aiSiteBlock: result.device.aiSiteBlock || null,
         activatedAt: result.device.activatedAt.toISOString(),
       },
       serverTime: new Date().toISOString(),
@@ -120,6 +121,7 @@ export async function POST(req: NextRequest) {
         endTime: '18:00',
         timezone: 'Asia/Kolkata',
       },
+      aiSiteBlock: result.device.aiSiteBlock || null,
       policy: result.policy,
     });
   } catch (err: any) {

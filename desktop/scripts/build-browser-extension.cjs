@@ -77,7 +77,7 @@ async function buildExtension() {
     path.join(stageDir, 'background.js'),
     localBuild
       ? background.replace(
-          "const API_BASE = 'https://leakgaurd-ten-theta.vercel.app/api/desktop/extension';",
+          "const API_BASE = 'https://krypton-ten-theta.vercel.app/api/desktop/extension';",
           "const API_BASE = 'http://localhost:3000/api/desktop/extension';",
         )
       : background,

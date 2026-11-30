@@ -38,9 +38,18 @@ import {
   ExternalLink,
   Clock,
   Calendar,
+  Ban,
 } from 'lucide-react';
 import * as XLSX from 'xlsx';
 import { createDashboardDemoData } from './demo-data';
+
+const AI_SITE_OPTIONS = [
+  { name: 'ChatGPT', domain: 'chatgpt.com' },
+  { name: 'Claude', domain: 'claude.ai' },
+  { name: 'Gemini', domain: 'gemini.google.com' },
+  { name: 'Microsoft Copilot', domain: 'copilot.microsoft.com' },
+  { name: 'Perplexity', domain: 'perplexity.ai' },
+] as const;
 
 function isUnavailablePromptPreview(preview: unknown): boolean {
   return typeof preview !== 'string'
@@ -73,7 +82,7 @@ export default function CompanyDashboard() {
   const [aiStats, setAiStats] = useState<any>(null);
   const [aiStatsLoading, setAiStatsLoading] = useState(false);
   const [aiStatsError, setAiStatsError] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<'overview' | 'employees' | 'ai-safety' | 'license' | 'devices' | 'android' | 'android-activity' | 'incidents' | 'usb'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'employees' | 'ai-safety' | 'license' | 'devices' | 'android' | 'android-activity' | 'incidents' | 'usb' | 'block-ai-sites'>('overview');
   const [policySaveError, setPolicySaveError] = useState<string | null>(null);
 
   // Filter state for incidents
@@ -128,6 +137,74 @@ export default function CompanyDashboard() {
   const [scheduleLoading, setScheduleLoading] = useState(false);
   const [scheduleError, setScheduleError] = useState<string | null>(null);
   const [scheduleSuccess, setScheduleSuccess] = useState<string | null>(null);
+  const [selectedAiDevices, setSelectedAiDevices] = useState<string[]>([]);
+  const [selectedAiDomains, setSelectedAiDomains] = useState<string[]>([]);
+  const [aiBlockScheduleEnabled, setAiBlockScheduleEnabled] = useState(true);
+  const [aiBlockWorkDays, setAiBlockWorkDays] = useState<number[]>([1, 2, 3, 4, 5]);
+  const [aiBlockStartTime, setAiBlockStartTime] = useState('09:00');
+  const [aiBlockEndTime, setAiBlockEndTime] = useState('18:00');
+  const [aiBlockTimezone, setAiBlockTimezone] = useState('Asia/Kolkata');
+  const [aiBlockSaving, setAiBlockSaving] = useState(false);
+  const [aiBlockMessage, setAiBlockMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+
+  const openAiSiteBlockTab = () => {
+    const configuredDevices = devices.filter((device) =>
+      device.aiSiteBlock?.enabled && ['win32', 'windows'].includes(device.platform),
+    );
+    const existing = configuredDevices[0]?.aiSiteBlock;
+    setSelectedAiDevices(configuredDevices.map((device) => String(device.id)));
+    setSelectedAiDomains(Array.from(new Set(configuredDevices.flatMap((device) => device.aiSiteBlock.domains || []))));
+    setAiBlockScheduleEnabled(existing?.schedule?.enabled ?? true);
+    setAiBlockWorkDays(existing?.schedule?.workDays || [1, 2, 3, 4, 5]);
+    setAiBlockStartTime(existing?.schedule?.startTime || '09:00');
+    setAiBlockEndTime(existing?.schedule?.endTime || '18:00');
+    setAiBlockTimezone(existing?.schedule?.timezone || 'Asia/Kolkata');
+    setAiBlockMessage(null);
+    setActiveTab('block-ai-sites');
+  };
+
+  const handleSaveAiSiteBlock = async () => {
+    if (preventDemoWrite()) return;
+    const token = localStorage.getItem('leakgaurd_token');
+    if (!token) {
+      setAiBlockMessage({ type: 'error', text: 'Sign in again before saving this policy.' });
+      return;
+    }
+
+    setAiBlockSaving(true);
+    setAiBlockMessage(null);
+    try {
+      const response = await fetch('/api/company/ai-site-blocks', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          deviceIds: selectedAiDevices,
+          domains: selectedAiDomains,
+          schedule: {
+            enabled: aiBlockScheduleEnabled,
+            workDays: aiBlockWorkDays,
+            startTime: aiBlockStartTime,
+            endTime: aiBlockEndTime,
+            timezone: aiBlockTimezone,
+          },
+        }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'Could not save AI site block policy.');
+      setAiBlockMessage({ type: 'success', text: 'AI site block policy saved for selected devices.' });
+      await fetchCompanyData(token);
+    } catch (error) {
+      setAiBlockMessage({
+        type: 'error',
+        text: error instanceof Error ? error.message : 'Could not save AI site block policy.',
+      });
+    } finally {
+      setAiBlockSaving(false);
+    }
+  };
 
   const openScheduleModal = (dev: any) => {
     setScheduleModalDevice(dev);
@@ -1164,6 +1241,7 @@ export default function CompanyDashboard() {
               { id: 'overview', label: 'Overview', icon: Shield },
               { id: 'employees', label: 'Employee Directory', icon: Users },
               { id: 'ai-safety', label: 'AI safety scores', icon: Award },
+              { id: 'block-ai-sites', label: 'Block AI sites', icon: Ban },
               { id: 'devices', label: 'Devices', icon: Laptop },
               { id: 'android', label: 'Android devices', icon: Laptop },
               { id: 'android-activity', label: 'Android activity', icon: Activity },
@@ -1172,7 +1250,7 @@ export default function CompanyDashboard() {
             ] as const).map(({ id, label, icon: Icon }) => (
               <button
                 key={id}
-                onClick={() => setActiveTab(id)}
+                onClick={() => id === 'block-ai-sites' ? openAiSiteBlockTab() : setActiveTab(id)}
                 aria-current={activeTab === id ? 'page' : undefined}
                 className={`group relative flex shrink-0 items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-medium transition md:w-full ${
                   activeTab === id
@@ -2398,6 +2476,184 @@ export default function CompanyDashboard() {
                     ))}
                   </div>
                 )}
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'block-ai-sites' && (
+            <div className="mx-auto max-w-5xl space-y-6">
+              <div>
+                <div className="flex items-center gap-2">
+                  <Ban className="h-5 w-5 text-rose-300" />
+                  <h1 className="text-2xl font-semibold tracking-tight text-white">Block AI sites</h1>
+                </div>
+                <p className="mt-1 text-sm text-slate-400">
+                  Choose AI sites, configured Windows devices, and when regular-browser access should be blocked.
+                </p>
+              </div>
+
+              <div className="rounded-xl border border-amber-400/25 bg-amber-400/[0.06] p-4 text-xs leading-5 text-amber-100">
+                Blocks selected hostnames in ordinary installed Chrome and Edge while the schedule is active. The employee can open supported AI sites from LeakGaurd in its separate protected browser profile. This uses the Windows user proxy setting; VPNs, other browsers/apps, or a local administrator may bypass it. It is not system-wide or tamper-proof enforcement.
+              </div>
+
+              <section className="rounded-2xl border border-slate-800 bg-[#0b1220] p-5">
+                <h2 className="text-sm font-semibold text-white">1. Choose AI sites</h2>
+                <p className="mt-1 text-xs text-slate-500">The selected sites are blocked in regular Chrome/Edge on selected devices.</p>
+                <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  {AI_SITE_OPTIONS.map((site) => {
+                    const checked = selectedAiDomains.includes(site.domain);
+                    return (
+                      <label key={site.domain} className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3 hover:border-sky-400/40">
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() => setSelectedAiDomains((current) =>
+                            checked
+                              ? current.filter((domain) => domain !== site.domain)
+                              : [...current, site.domain],
+                          )}
+                          className="mt-0.5 accent-sky-400"
+                        />
+                        <span>
+                          <span className="block text-xs font-semibold text-slate-100">{site.name}</span>
+                          <span className="mt-1 block font-mono text-[10px] text-slate-500">{site.domain}</span>
+                        </span>
+                      </label>
+                    );
+                  })}
+                </div>
+              </section>
+
+              <section className="rounded-2xl border border-slate-800 bg-[#0b1220] p-5">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h2 className="text-sm font-semibold text-white">2. Select configured Windows devices</h2>
+                    <p className="mt-1 text-xs text-slate-500">Saving replaces this company&apos;s current AI-site device selection.</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const availableIds = devices
+                        .filter((device) => device.status === 'active' && ['win32', 'windows'].includes(device.platform))
+                        .map((device) => String(device.id));
+                      setSelectedAiDevices((current) =>
+                        current.length === availableIds.length && availableIds.every((id) => current.includes(id))
+                          ? []
+                          : availableIds,
+                      );
+                    }}
+                    className="rounded-lg border border-slate-700 px-3 py-1.5 text-xs text-slate-300 hover:bg-slate-800"
+                  >
+                    {selectedAiDevices.length === devices.filter((device) =>
+                      device.status === 'active' && ['win32', 'windows'].includes(device.platform),
+                    ).length ? 'Clear selection' : 'Select all'}
+                  </button>
+                </div>
+                <div className="mt-4 divide-y divide-slate-800/80">
+                  {devices.filter((device) => ['win32', 'windows'].includes(device.platform)).map((device) => {
+                    const checked = selectedAiDevices.includes(String(device.id));
+                    const isActive = device.status === 'active';
+                    return (
+                      <label key={device.id} className={`flex items-center gap-3 py-3 ${isActive ? 'cursor-pointer' : 'cursor-not-allowed opacity-50'}`}>
+                        <input
+                          type="checkbox"
+                          disabled={!isActive}
+                          checked={checked}
+                          onChange={() => setSelectedAiDevices((current) =>
+                            checked
+                              ? current.filter((id) => id !== String(device.id))
+                              : [...current, String(device.id)],
+                          )}
+                          className="accent-sky-400"
+                        />
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-xs font-semibold text-slate-100">{device.deviceName}</span>
+                          <span className="block truncate text-[10px] text-slate-500">
+                            {device.user?.name || device.user?.email || 'Unassigned'} · {device.platform} · {device.status}
+                          </span>
+                        </span>
+                        {device.aiSiteBlock?.enabled && (
+                          <span className="rounded-full bg-rose-400/10 px-2 py-1 text-[10px] font-medium text-rose-200">Currently targeted</span>
+                        )}
+                      </label>
+                    );
+                  })}
+                  {devices.filter((device) => ['win32', 'windows'].includes(device.platform)).length === 0 && (
+                    <p className="py-5 text-xs text-slate-500">No configured Windows devices are enrolled yet.</p>
+                  )}
+                </div>
+              </section>
+
+              <section className="rounded-2xl border border-slate-800 bg-[#0b1220] p-5">
+                <h2 className="text-sm font-semibold text-white">3. Set blocking hours</h2>
+                <label className="mt-4 flex items-center gap-2 text-xs text-slate-300">
+                  <input
+                    type="checkbox"
+                    checked={aiBlockScheduleEnabled}
+                    onChange={(event) => setAiBlockScheduleEnabled(event.target.checked)}
+                    className="accent-sky-400"
+                  />
+                  Use a schedule (when off, selected AI sites are blocked 24/7)
+                </label>
+                {aiBlockScheduleEnabled && (
+                  <div className="mt-4 space-y-4">
+                    <div className="flex flex-wrap gap-2">
+                      {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day, index) => {
+                        const dayNumber = index + 1;
+                        const checked = aiBlockWorkDays.includes(dayNumber);
+                        return (
+                          <label key={day} className={`rounded-lg border px-3 py-2 text-xs ${checked ? 'border-sky-400/40 bg-sky-400/10 text-sky-100' : 'border-slate-800 text-slate-500'}`}>
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={() => setAiBlockWorkDays((current) =>
+                                checked
+                                  ? current.filter((value) => value !== dayNumber)
+                                  : [...current, dayNumber].sort(),
+                              )}
+                              className="sr-only"
+                            />
+                            {day}
+                          </label>
+                        );
+                      })}
+                    </div>
+                    <div className="grid gap-3 sm:grid-cols-3">
+                      <label className="text-xs text-slate-400">
+                        Start time
+                        <input type="time" value={aiBlockStartTime} onChange={(event) => setAiBlockStartTime(event.target.value)} className="mt-1 block w-full rounded-lg border border-slate-700 bg-slate-950 p-2 text-slate-100" />
+                      </label>
+                      <label className="text-xs text-slate-400">
+                        End time
+                        <input type="time" value={aiBlockEndTime} onChange={(event) => setAiBlockEndTime(event.target.value)} className="mt-1 block w-full rounded-lg border border-slate-700 bg-slate-950 p-2 text-slate-100" />
+                      </label>
+                      <label className="text-xs text-slate-400">
+                        Timezone
+                        <input value={aiBlockTimezone} onChange={(event) => setAiBlockTimezone(event.target.value)} placeholder="Asia/Kolkata" className="mt-1 block w-full rounded-lg border border-slate-700 bg-slate-950 p-2 text-slate-100" />
+                      </label>
+                    </div>
+                  </div>
+                )}
+              </section>
+
+              {aiBlockMessage && (
+                <p role="status" className={`rounded-lg px-3 py-2 text-xs ${aiBlockMessage.type === 'success' ? 'bg-emerald-400/10 text-emerald-200' : 'bg-red-400/10 text-red-200'}`}>
+                  {aiBlockMessage.text}
+                </p>
+              )}
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <p className="text-xs text-slate-500">
+                  Selected devices: {selectedAiDevices.length} · Sites: {selectedAiDomains.length} · Empty selection clears this company&apos;s rule · Updates arrive on next check-in (~5 min).
+                </p>
+                <button
+                  type="button"
+                  onClick={handleSaveAiSiteBlock}
+                  disabled={aiBlockSaving}
+                  className="inline-flex items-center gap-2 rounded-lg bg-sky-400 px-4 py-2.5 text-xs font-semibold text-slate-950 transition hover:bg-sky-300 disabled:cursor-wait disabled:opacity-60"
+                >
+                  {aiBlockSaving ? <RefreshCw className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
+                  {aiBlockSaving ? 'Saving policy…' : 'Save AI site policy'}
+                </button>
               </div>
             </div>
           )}

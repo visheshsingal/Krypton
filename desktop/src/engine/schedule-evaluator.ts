@@ -5,6 +5,48 @@ export interface TimeSyncAnchor {
   monotonicUptimeAtSync: number; // process.uptime() * 1000 at the moment of sync
 }
 
+export function isScheduleActiveAt(schedule: DeviceScheduleConfig, date: Date): boolean {
+  if (!schedule.enabled) return true;
+  try {
+    const formatter = new Intl.DateTimeFormat('en-US', {
+      timeZone: schedule.timezone || 'Asia/Kolkata',
+      weekday: 'short',
+      hour: 'numeric',
+      minute: 'numeric',
+      hourCycle: 'h23',
+    });
+    const parts = formatter.formatToParts(date);
+    const weekday = parts.find((part) => part.type === 'weekday')?.value;
+    const hour = Number(parts.find((part) => part.type === 'hour')?.value);
+    const minute = Number(parts.find((part) => part.type === 'minute')?.value);
+    const weekdays: Record<string, number> = {
+      Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6, Sun: 7,
+    };
+    const day = weekday ? weekdays[weekday] : undefined;
+    const parseTime = (value: string) => {
+      const match = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(value);
+      if (!match) throw new Error('Invalid schedule time.');
+      return Number(match[1]) * 60 + Number(match[2]);
+    };
+    const currentMinutes = hour * 60 + minute;
+    const startMinutes = parseTime(schedule.startTime);
+    const endMinutes = parseTime(schedule.endTime);
+    if (!day || !Array.isArray(schedule.workDays)) return false;
+    const overnight = startMinutes > endMinutes;
+    const scheduleDay = overnight && currentMinutes < endMinutes
+      ? day === 1 ? 7 : day - 1
+      : day;
+    if (!schedule.workDays.includes(scheduleDay)) return false;
+    return startMinutes === endMinutes
+      ? false
+      : !overnight
+        ? currentMinutes >= startMinutes && currentMinutes < endMinutes
+        : currentMinutes >= startMinutes || currentMinutes < endMinutes;
+  } catch {
+    return false;
+  }
+}
+
 export class TamperProofScheduleEvaluator {
   private syncAnchor: TimeSyncAnchor | null = null;
   private ownership: DeviceOwnership = 'company';
@@ -40,6 +82,10 @@ export class TamperProofScheduleEvaluator {
       ownership: this.ownership,
       schedule: { ...this.schedule },
     };
+  }
+
+  public isScheduleActiveNow(schedule: DeviceScheduleConfig): boolean {
+    return isScheduleActiveAt(schedule, this.getAuthoritativeTime());
   }
 
   /**

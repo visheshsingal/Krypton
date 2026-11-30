@@ -8,6 +8,8 @@ LeakGaurd does **not** have a privileged operating-system DNS or network filter.
 
 The PAC setting is user-level and can be changed or bypassed. It is not a guarantee for other browsers, applications that ignore Windows proxy settings, VPNs, portable browsers, direct connections, or local administrators. Do not describe this as universal or tamper-proof protection. LeakGaurd attempts to detect PAC changes, reapply its setting, and restore the previous proxy configuration on logout or normal exit; a recovery marker is used after a crash.
 
+The company dashboard's **Block AI sites** tab stores a per-company device selection, supported AI hostnames, and a weekday/time/timezone schedule. The Windows app receives that device's policy through its authenticated heartbeat (normally within five minutes), blocks the selected sites in ordinary installed Chrome/Edge during the configured hours, and opens supported sites from LeakGaurd Guard in its isolated managed browser profile. This remains user-PAC enforcement, not an administrator-installed service or system-wide block; VPNs, other browsers/apps, direct connections, or local administrators may bypass it.
+
 LeakGaurd can also launch installed Chrome or Edge with a separate managed profile and local DevTools Protocol connection. The prompt scanner inspects selected AI-site HTTPS POST request bodies locally and cancels matching requests before they are sent when policy says to block. No browser extension is required.
 
 ## Existing components that can be reused

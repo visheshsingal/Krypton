@@ -83,6 +83,10 @@ const endpointEnforcement = new EndpointEnforcementService(
 );
 
 function getBlockedAiDomains(): string[] {
+  const aiSiteBlock = store.get('aiSiteBlock');
+  if (aiSiteBlock) {
+    return resolveProtectedAiDomains(aiSiteBlock.enabled ? aiSiteBlock.domains : []);
+  }
   const savedDomains = store.get('blockedAiDomains');
   const source = Array.isArray(savedDomains)
     ? savedDomains
@@ -131,8 +135,8 @@ const browserAccessEventTimes = new Map<string, number>();
 let shuttingDown = false;
 let policyClockValidatedThisProcess = false;
 let serverTimeSynchronizedThisProcess = false;
-const productionBackendUrl = 'https://leakgaurd-ten-theta.vercel.app/api';
-const productionWebsiteUrl = 'https://leakgaurd-ten-theta.vercel.app';
+const productionBackendUrl = 'https://krypton-ten-theta.vercel.app/api';
+const productionWebsiteUrl = 'https://krypton-ten-theta.vercel.app';
 const windowsReleaseManifestUrl = `${productionWebsiteUrl}/downloads/windows-release.json`;
 const extensionDownloadUrl = `${productionWebsiteUrl}/downloads/leakgaurd-browser-extension.zip`;
 const extensionMetadataUrl = `${productionWebsiteUrl}/downloads/browser-extension-release.json`;
@@ -380,11 +384,17 @@ async function syncEndpointProtection() {
   );
   const policyValid = getProtectionAvailabilityPolicyValid();
   const schedule = scheduleEvaluator.isProtectionActiveNow();
+  const aiSiteBlock = store.get('aiSiteBlock');
+  const configuredScheduleActive = aiSiteBlock
+    ? aiSiteBlock.enabled &&
+      aiSiteBlock.domains.length > 0 &&
+      scheduleEvaluator.isScheduleActiveNow(aiSiteBlock.schedule)
+    : schedule.active;
   const shouldBlockRegularBrowsers = Boolean(
     hasActiveLicense &&
     policyValid &&
     serverTimeSynchronizedThisProcess &&
-    schedule.active
+    configuredScheduleActive
   );
   const status = await endpointEnforcement.sync({
     shouldBlockRegularBrowsers,
@@ -1013,6 +1023,10 @@ function setupIpcHandlers() {
       if (data.ownership || data.schedule) {
         scheduleEvaluator.updateConfig(data.ownership, data.schedule);
       }
+      if (Object.prototype.hasOwnProperty.call(data, 'aiSiteBlock')) {
+        store.set('aiSiteBlock', data.aiSiteBlock || undefined);
+        endpointEnforcement.setDomains(getBlockedAiDomains());
+      }
 
       if (data.policy) {
         securityEngine.updatePolicy(data.policy);
@@ -1301,6 +1315,10 @@ async function performBackgroundHeartbeat() {
       }
       if (data.ownership || data.schedule) {
         scheduleEvaluator.updateConfig(data.ownership, data.schedule);
+      }
+      if (Object.prototype.hasOwnProperty.call(data, 'aiSiteBlock')) {
+        store.set('aiSiteBlock', data.aiSiteBlock || undefined);
+        endpointEnforcement.setDomains(getBlockedAiDomains());
       }
       if (data.policy) {
         store.set('policy', data.policy);

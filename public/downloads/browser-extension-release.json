@@ -3,8 +3,8 @@
   "version": "1.0.2",
   "packageName": "leakgaurd-browser-extension.zip",
   "downloadUrl": "/downloads/leakgaurd-browser-extension.zip",
-  "fileSizeBytes": 22677218,
-  "sha256Checksum": "f2ae725471d935ac56b91ee21caf57e6c8a16d585c0dbb9ae9bd23b2a1dad576",
+  "fileSizeBytes": 22677470,
+  "sha256Checksum": "d221298f237f1b7d35018fc1794a9d65c0f873b2b9677cab27d8db5ae14cc930",
   "distribution": "development-or-managed-installation",
   "storePublished": false
 }

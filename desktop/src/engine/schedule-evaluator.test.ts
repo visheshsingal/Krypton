@@ -1,10 +1,37 @@
-import { TamperProofScheduleEvaluator } from './schedule-evaluator';
+import { isScheduleActiveAt, TamperProofScheduleEvaluator } from './schedule-evaluator';
 
 describe('TamperProofScheduleEvaluator', () => {
   let evaluator: TamperProofScheduleEvaluator;
 
   beforeEach(() => {
     evaluator = new TamperProofScheduleEvaluator();
+  });
+
+  describe('isScheduleActiveAt', () => {
+    const weekdays = [1, 2, 3, 4, 5];
+    const weekdaySchedule = {
+      enabled: true,
+      workDays: weekdays,
+      startTime: '09:00',
+      endTime: '18:00',
+      timezone: 'Asia/Kolkata',
+    };
+
+    test('matches the configured device schedule independently of device ownership', () => {
+      expect(isScheduleActiveAt(weekdaySchedule, new Date('2025-01-06T03:30:00.000Z'))).toBe(true);
+      expect(isScheduleActiveAt(weekdaySchedule, new Date('2025-01-06T14:00:00.000Z'))).toBe(false);
+      expect(isScheduleActiveAt(weekdaySchedule, new Date('2025-01-05T05:00:00.000Z'))).toBe(false);
+    });
+
+    test('fails closed for an invalid timezone and supports overnight schedules', () => {
+      expect(isScheduleActiveAt({ ...weekdaySchedule, timezone: 'invalid/timezone' }, new Date())).toBe(false);
+      expect(isScheduleActiveAt({
+        ...weekdaySchedule,
+        workDays: [1],
+        startTime: '22:00',
+        endTime: '06:00',
+      }, new Date('2025-01-07T00:00:00.000Z'))).toBe(true);
+    });
   });
 
   test('Company devices are always active 24/7 regardless of time or day', () => {

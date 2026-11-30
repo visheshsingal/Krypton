@@ -251,7 +251,7 @@ async function main() {
     throw new Error('Managed-browser protection was not compiled; refusing to publish an incomplete installer.');
   }
   const mainBundle = fs.readFileSync(path.join(desktopRoot, 'dist-electron/main/main.js'), 'utf8');
-  if (!mainBundle.includes('https://leakgaurd-ten-theta.vercel.app/api')) {
+  if (!mainBundle.includes('https://krypton-ten-theta.vercel.app/api')) {
     throw new Error('Production Vercel API endpoint was not embedded in the desktop app.');
   }
 

@@ -1,4 +1,4 @@
-const API_BASE = 'https://leakgaurd-ten-theta.vercel.app/api/desktop/extension';
+const API_BASE = 'https://krypton-ten-theta.vercel.app/api/desktop/extension';
 const HEARTBEAT_ALARM = 'leakgaurd-extension-heartbeat';
 
 async function getState() {

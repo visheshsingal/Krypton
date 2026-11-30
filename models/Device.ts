@@ -17,6 +17,17 @@ export interface IDevice extends Document {
     endTime: string;
     timezone: string;
   };
+  aiSiteBlock?: {
+    enabled: boolean;
+    domains: string[];
+    schedule: {
+      enabled: boolean;
+      workDays: number[];
+      startTime: string;
+      endTime: string;
+      timezone: string;
+    };
+  };
   lastHeartbeatAt: Date;
   activatedAt: Date;
   revokedAt?: Date;
@@ -81,6 +92,10 @@ const DeviceSchema = new Schema<IDevice>(
       startTime: { type: String, default: '09:00' },
       endTime: { type: String, default: '18:00' },
       timezone: { type: String, default: 'Asia/Kolkata' },
+    },
+    aiSiteBlock: {
+      type: Schema.Types.Mixed,
+      default: undefined,
     },
     lastHeartbeatAt: {
       type: Date,

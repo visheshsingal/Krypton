@@ -68,6 +68,7 @@ export async function GET(req: NextRequest) {
             endTime: '18:00',
             timezone: 'Asia/Kolkata',
           },
+          aiSiteBlock: d.aiSiteBlock || null,
           lastHeartbeatAt: d.lastHeartbeatAt,
           activatedAt: d.activatedAt,
           extension: {

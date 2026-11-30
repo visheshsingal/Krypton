@@ -13,6 +13,17 @@ interface DesktopStoredData {
   license?: any;
   policy?: any;
   blockedAiDomains?: string[];
+  aiSiteBlock?: {
+    enabled: boolean;
+    domains: string[];
+    schedule: {
+      enabled: boolean;
+      workDays: number[];
+      startTime: string;
+      endTime: string;
+      timezone: string;
+    };
+  };
   protectedAiModes?: Record<string, 'allow' | 'low' | 'block'>;
   lastHeartbeatAt?: string;
   lastSuccessfulValidation?: string;

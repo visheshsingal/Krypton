@@ -94,6 +94,7 @@ export async function activateDesktop(req: Request, res: Response): Promise<void
         endTime: '18:00',
         timezone: 'Asia/Kolkata',
       },
+      aiSiteBlock: result.device.aiSiteBlock || null,
       activatedAt: result.device.activatedAt.toISOString(),
     },
     serverTime: new Date().toISOString(),
@@ -105,6 +106,7 @@ export async function activateDesktop(req: Request, res: Response): Promise<void
       endTime: '18:00',
       timezone: 'Asia/Kolkata',
     },
+    aiSiteBlock: result.device.aiSiteBlock || null,
     policy: result.policy,
   });
 }
@@ -166,6 +168,7 @@ export async function heartbeat(req: Request, res: Response): Promise<void> {
       endTime: '18:00',
       timezone: 'Asia/Kolkata',
     },
+    aiSiteBlock: device.aiSiteBlock || null,
     offlineGraceHours: license.offlineGraceHours || 72,
     nextCheckInMinutes: 60,
   });
