@@ -145,7 +145,7 @@ describe('endpoint enforcement', () => {
 
 describe('HTTPS CONNECT fail-closed', () => {
   test('rejects CONNECT tunnels to the local enforcement port', async () => {
-    const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'leadgaurd-guard-connect-'));
+    const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'leakgaurd-guard-connect-'));
     const blockedHosts: string[] = [];
     const service = new EndpointEnforcementService(tempRoot, {
       applyPac: async () => undefined,
