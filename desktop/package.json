@@ -1,8 +1,8 @@
 {
-  "name": "krypton-desktop",
+  "name": "leadgaurd-desktop",
   "version": "2.0.1",
-  "description": "Krypton AI Data Loss Prevention & Prompt Security Desktop Agent",
-  "author": "Krypton Security",
+  "description": "LeadGaurd AI Data Loss Prevention & Prompt Security Desktop Agent",
+  "author": "LeadGaurd Security",
   "main": "dist-electron/main/main.js",
   "scripts": {
     "dev": "vite",
@@ -15,7 +15,7 @@
     "test": "jest"
   },
   "dependencies": {
-    "@krypton/shared": "file:../shared",
+    "@leadgaurd/shared": "file:../shared",
     "@tesseract.js-data/eng": "^1.0.0",
     "clsx": "^2.1.1",
     "fflate": "^0.8.3",

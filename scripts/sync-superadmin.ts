@@ -10,7 +10,7 @@ import { User } from '../models/User';
 async function syncSuperAdmin() {
   const email = process.env.SUPERADMIN_EMAIL?.trim().toLowerCase();
   const password = process.env.SUPERADMIN_PASSWORD;
-  const name = process.env.SUPERADMIN_NAME?.trim() || 'Krypton Root Administrator';
+  const name = process.env.SUPERADMIN_NAME?.trim() || 'LeadGaurd Root Administrator';
 
   if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     throw new Error('SUPERADMIN_EMAIL must be a valid email address.');

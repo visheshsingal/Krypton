@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main
-struct KryptonApp: App {
+struct LeadGaurdApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()

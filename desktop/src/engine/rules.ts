@@ -1,4 +1,4 @@
-import { DetectionRuleDTO } from '@krypton/shared';
+import { DetectionRuleDTO } from '@leadgaurd/shared';
 
 export const BUILT_IN_RULES: DetectionRuleDTO[] = [
   {

@@ -7,7 +7,7 @@ import { Membership } from '../models/Membership';
 import { Company } from '../models/Company';
 import { SecurityPolicy } from '../models/SecurityPolicy';
 import { createAuditLog } from './auditService';
-import { UserRole } from '@krypton/shared';
+import { UserRole } from '@leadgaurd/shared';
 import {
   calculateCompanyDeviceSeats,
   getSeatsForDeviceCount,
@@ -166,7 +166,7 @@ export async function activateDesktopDevice(params: ActivationParams): Promise<A
       companyId: company!._id,
       userId: user!._id,
       deviceId: params.deviceId,
-      deviceName: params.deviceName || 'Krypton Workstation',
+      deviceName: params.deviceName || 'LeadGaurd Workstation',
       platform: params.platform || 'unknown',
       osVersion: params.osVersion || 'Unknown desktop OS',
       appVersion: params.appVersion || '1.0.0',

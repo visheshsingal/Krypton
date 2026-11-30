@@ -40,13 +40,13 @@ export default function PortalLogin({ role }: { role: PortalRole }) {
         );
       }
 
-      localStorage.setItem('krypton_token', data.accessToken);
-      localStorage.setItem('krypton_refresh_token', data.refreshToken);
-      localStorage.setItem('krypton_user', JSON.stringify(data.user));
+      localStorage.setItem('leadgaurd_token', data.accessToken);
+      localStorage.setItem('leadgaurd_refresh_token', data.refreshToken);
+      localStorage.setItem('leadgaurd_user', JSON.stringify(data.user));
       if (data.company) {
-        localStorage.setItem('krypton_company', JSON.stringify(data.company));
+        localStorage.setItem('leadgaurd_company', JSON.stringify(data.company));
       } else {
-        localStorage.removeItem('krypton_company');
+        localStorage.removeItem('leadgaurd_company');
       }
 
       router.push(isSuperAdmin ? '/superadmin' : '/dashboard');

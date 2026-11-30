@@ -6,7 +6,7 @@ import { EndpointEnforcementService } from './endpoint-enforcement';
 import { EMPTY_PROXY_SNAPSHOT } from './windows-proxy-settings';
 
 describe('endpoint enforcement', () => {
-  const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'krypton-guard-'));
+  const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'leadgaurd-guard-'));
   let appliedPac: string | null = null;
   let currentPac = '';
   let restored = false;
@@ -63,7 +63,7 @@ describe('endpoint enforcement', () => {
   });
 
   test('does not overwrite proxy settings changed by another app', async () => {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'krypton-guard-external-proxy-'));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'leadgaurd-guard-external-proxy-'));
     let activePac = '';
     let restoreCalled = false;
     const guarded = new EndpointEnforcementService(root, {
@@ -87,7 +87,7 @@ describe('endpoint enforcement', () => {
   });
 
   test('recovers the saved proxy snapshot after an unclean shutdown', async () => {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'krypton-guard-recovery-'));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'leadgaurd-guard-recovery-'));
     const markerPath = path.join(root, 'endpoint-enforcement-state.json');
     const snapshot = { ...EMPTY_PROXY_SNAPSHOT, proxyServer: 'proxy.example:8080', proxyEnable: '1' };
     fs.writeFileSync(markerPath, JSON.stringify({
@@ -145,7 +145,7 @@ describe('endpoint enforcement', () => {
 
 describe('HTTPS CONNECT fail-closed', () => {
   test('rejects CONNECT tunnels to the local enforcement port', async () => {
-    const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'krypton-guard-connect-'));
+    const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'leadgaurd-guard-connect-'));
     const service = new EndpointEnforcementService(tempRoot, {
       applyPac: async () => undefined,
       readProxy: async () => ({ autoConfigUrl: '' }),

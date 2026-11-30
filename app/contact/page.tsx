@@ -47,7 +47,7 @@ export default function ContactPage() {
           </div>
           <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">Request Architecture Demo</h1>
           <p className="text-xs text-slate-600">
-            Talk to a Krypton security architect about custom seat quotas, offline policies, and enterprise deployment.
+            Talk to a LeadGaurd security architect about custom seat quotas, offline policies, and enterprise deployment.
           </p>
         </div>
 

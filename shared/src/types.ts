@@ -125,7 +125,7 @@ export interface SecurityEventDTO {
   userName: string;
   deviceId: string;
   deviceName: string;
-  targetApp: string; // e.g. "Krypton Demonstration Sandbox", "ChatGPT", "Claude"
+  targetApp: string; // e.g. "LeadGaurd Demonstration Sandbox", "ChatGPT", "Claude"
   riskLevel: RiskLevel;
   ruleCode: string;
   ruleName: string;

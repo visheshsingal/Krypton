@@ -9,7 +9,7 @@ const packageJson = require(path.join(desktopRoot, 'package.json'));
 const releaseDir = path.join(desktopRoot, 'release');
 const downloadsDir = path.resolve(desktopRoot, '../public/downloads');
 const manifestPath = path.join(downloadsDir, 'macos-release.json');
-const appName = 'Krypton AI Security.app';
+const appName = 'LeadGaurd AI Security.app';
 const architectures = ['arm64', 'x64'];
 
 function run(command, args, options = {}) {
@@ -57,7 +57,7 @@ function requireReleaseCredentials() {
 
 function verifyDmg(dmgPath) {
   run('hdiutil', ['verify', dmgPath]);
-  const mountPath = fs.mkdtempSync(path.join(os.tmpdir(), 'krypton-macos-'));
+  const mountPath = fs.mkdtempSync(path.join(os.tmpdir(), 'leadgaurd-macos-'));
   let attached = false;
   try {
     run('hdiutil', ['attach', '-nobrowse', '-readonly', '-mountpoint', mountPath, dmgPath]);
@@ -76,7 +76,7 @@ function verifyDmg(dmgPath) {
 
 function main() {
   requireReleaseCredentials();
-  const nativeDnsProxy = path.join(desktopRoot, 'native/macos/KryptonDNSProxy.appex');
+  const nativeDnsProxy = path.join(desktopRoot, 'native/macos/LeadGaurdDNSProxy.appex');
   if (!fs.existsSync(nativeDnsProxy)) {
     throw new Error(
       'The macOS Network Extension DNS proxy is not implemented or embedded. Refusing to publish an installer that could imply website protection is active.'
@@ -97,7 +97,7 @@ function main() {
       'electron-builder.yml',
     ]);
 
-    const dmgName = `Krypton-macOS-${packageJson.version}-${architecture}.dmg`;
+    const dmgName = `LeadGaurd-macOS-${packageJson.version}-${architecture}.dmg`;
     const sourcePath = path.join(releaseDir, dmgName);
     if (!fs.existsSync(sourcePath)) throw new Error(`Expected build output was not created: ${sourcePath}`);
     verifyDmg(sourcePath);

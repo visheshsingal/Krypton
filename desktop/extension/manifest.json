@@ -1,16 +1,16 @@
 {
   "manifest_version": 3,
-  "name": "Krypton AI Security",
-  "description": "Locally detects sensitive data in AI prompts for authorized Krypton users.",
+  "name": "LeadGaurd AI Security",
+  "description": "Locally detects sensitive data in AI prompts for authorized LeadGaurd users.",
   "version": "1.0.2",
   "minimum_chrome_version": "116",
   "permissions": ["storage", "alarms"],
-  "host_permissions": ["https://krypton-ten-theta.vercel.app/*"],
+  "host_permissions": ["https://leadgaurd-ten-theta.vercel.app/*"],
   "background": {
     "service_worker": "background.js"
   },
   "action": {
-    "default_title": "Krypton AI Security",
+    "default_title": "LeadGaurd AI Security",
     "default_popup": "popup.html"
   },
   "content_scripts": [

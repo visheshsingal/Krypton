@@ -71,13 +71,13 @@ export async function notifyWinInetRefresh(): Promise<void> {
     'Add-Type -TypeDefinition @"',
     'using System;',
     'using System.Runtime.InteropServices;',
-    'public class KryptonWinINet {',
+    'public class LeadGaurdWinINet {',
     '  [DllImport("wininet.dll", SetLastError=true)]',
     '  public static extern bool InternetSetOption(IntPtr hInternet, int dwOption, IntPtr lpBuffer, int dwBufferLength);',
     '}',
     '"@',
-    '[void][KryptonWinINet]::InternetSetOption([IntPtr]::Zero, 39, [IntPtr]::Zero, 0)',
-    '[void][KryptonWinINet]::InternetSetOption([IntPtr]::Zero, 37, [IntPtr]::Zero, 0)',
+    '[void][LeadGaurdWinINet]::InternetSetOption([IntPtr]::Zero, 39, [IntPtr]::Zero, 0)',
+    '[void][LeadGaurdWinINet]::InternetSetOption([IntPtr]::Zero, 37, [IntPtr]::Zero, 0)',
   ].join('\n');
   try {
     await execFileAsync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', script], {

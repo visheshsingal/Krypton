@@ -133,7 +133,7 @@ export async function POST(req: NextRequest) {
     const recentEventCount = await SecurityEvent.countDocuments({
       companyId: session.companyId,
       deviceId: session.desktopDeviceId,
-      deviceName: 'Krypton Browser Extension',
+      deviceName: 'LeadGaurd Browser Extension',
       timestamp: { $gt: new Date(Date.now() - 60 * 1000) },
     });
     if (recentEventCount >= 60) {
@@ -162,8 +162,8 @@ export async function POST(req: NextRequest) {
       deviceId: session.desktopDeviceId,
       userEmail: user?.email || '',
       userName: user?.name || '',
-      deviceName: 'Krypton Browser Extension',
-      targetApp: `${safeHost} (Krypton Extension)`,
+      deviceName: 'LeadGaurd Browser Extension',
+      targetApp: `${safeHost} (LeadGaurd Extension)`,
       riskLevel: body.riskLevel,
       ruleCode: body.ruleCode.slice(0, 100),
       ruleName: body.ruleName.slice(0, 200),

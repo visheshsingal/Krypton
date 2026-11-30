@@ -51,7 +51,7 @@ interface ProtectionSummary {
 }
 
 export default function App() {
-  const bridge = (window as any).kryptonDesktop;
+  const bridge = (window as any).leadgaurdDesktop;
 
   // Activation & Auth
   const [isActivated, setIsActivated] = useState(false);
@@ -263,7 +263,7 @@ export default function App() {
     return (
       <div className="flex h-screen items-center justify-center bg-white text-slate-600">
         <RefreshCw className="h-5 w-5 animate-spin text-blue-600" />
-        <span className="ml-3 text-sm font-medium">Starting Krypton…</span>
+        <span className="ml-3 text-sm font-medium">Starting LeadGaurd…</span>
       </div>
     );
   }
@@ -276,18 +276,18 @@ export default function App() {
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600 text-white">
               <ShieldCheck className="h-5 w-5" />
             </div>
-            <span className="text-sm font-semibold tracking-tight">Krypton</span>
+            <span className="text-sm font-semibold tracking-tight">LeadGaurd</span>
           </header>
 
           <main className="grid flex-1 items-center gap-12 py-12 md:grid-cols-[1fr_420px]">
             <section className="max-w-lg">
               <p className="text-sm font-medium text-blue-700">Device protection</p>
-              <h1 className="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">Sign in to Krypton</h1>
+              <h1 className="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">Sign in to LeadGaurd</h1>
               <p className="mt-4 max-w-md text-sm leading-6 text-slate-600">
                 Use the license key and account credentials provided by your company to connect this device.
               </p>
               <div className="mt-8 border-t border-slate-200 pt-5 text-sm leading-6 text-slate-500">
-                Supported prompt inspection runs in the isolated Chrome or Edge profile opened by Krypton. Coverage does not extend to every browser or app.
+                Supported prompt inspection runs in the isolated Chrome or Edge profile opened by LeadGaurd. Coverage does not extend to every browser or app.
               </div>
             </section>
 
@@ -364,7 +364,7 @@ export default function App() {
               </p>
             </section>
           </main>
-          <footer className="border-t border-slate-200 pt-4 text-xs text-slate-500">Krypton · Device security</footer>
+          <footer className="border-t border-slate-200 pt-4 text-xs text-slate-500">LeadGaurd · Device security</footer>
         </div>
       </div>
     );
@@ -378,7 +378,7 @@ export default function App() {
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600 text-white">
               <ShieldCheck className="h-5 w-5" />
             </div>
-            <span className="text-sm font-semibold tracking-tight">Krypton</span>
+            <span className="text-sm font-semibold tracking-tight">LeadGaurd</span>
           </div>
           <div className="flex items-center gap-4">
             <span className="hidden text-sm text-slate-600 sm:inline">{storedState?.user?.email || 'Protected employee'}</span>
@@ -399,7 +399,7 @@ export default function App() {
             <p className="text-sm font-medium text-blue-700">Device overview</p>
             <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Protection status</h1>
             <p className="mt-2 max-w-xl text-sm leading-6 text-slate-600">
-              Company policy is applied on this device. Use Krypton’s managed browser profile for supported prompt inspection.
+              Company policy is applied on this device. Use LeadGaurd’s managed browser profile for supported prompt inspection.
             </p>
           </div>
           <div className={`inline-flex items-center gap-2 rounded-full border px-3 py-2 text-sm font-medium ${
@@ -421,7 +421,7 @@ export default function App() {
               <div>
                 <h2 className="text-lg font-semibold">Protected browsing</h2>
                 <p className="mt-1 text-sm leading-6 text-slate-600">
-                  Open an isolated browser profile connected to Krypton’s local policy scanner.
+                  Open an isolated browser profile connected to LeadGaurd’s local policy scanner.
                 </p>
               </div>
             </div>

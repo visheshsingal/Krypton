@@ -1,5 +1,5 @@
 import mongoose, { Schema, Document } from 'mongoose';
-import { UserRole } from '@krypton/shared';
+import { UserRole } from '@leadgaurd/shared';
 
 export interface IInvitation extends Document {
   companyId: mongoose.Types.ObjectId;

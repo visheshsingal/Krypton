@@ -2,19 +2,19 @@ import { createManagedBrowserArgs, extractRequestText, isAiPromptRequestUrl } fr
 import { PromptSecurityEngine } from '../engine/scanner';
 
 describe('managed browser request inspection', () => {
-  test('loads the prepared extension only in the isolated Krypton browser profile', () => {
-    expect(createManagedBrowserArgs('C:\\Krypton\\profile', 'C:\\Krypton\\extension')).toEqual([
+  test('loads the prepared extension only in the isolated LeadGaurd browser profile', () => {
+    expect(createManagedBrowserArgs('C:\\LeadGaurd\\profile', 'C:\\LeadGaurd\\extension')).toEqual([
       '--remote-debugging-address=127.0.0.1',
       '--remote-debugging-port=0',
-      '--user-data-dir=C:\\Krypton\\profile',
+      '--user-data-dir=C:\\LeadGaurd\\profile',
       '--proxy-server=direct://',
       '--proxy-bypass-list=<-loopback>',
-      '--load-extension=C:\\Krypton\\extension',
+      '--load-extension=C:\\LeadGaurd\\extension',
       '--no-first-run',
       '--no-default-browser-check',
       'about:blank',
     ]);
-    expect(createManagedBrowserArgs('/Krypton/profile')).not.toContain(
+    expect(createManagedBrowserArgs('/LeadGaurd/profile')).not.toContain(
       '--load-extension=undefined',
     );
   });

@@ -7,7 +7,7 @@ const desktopRoot = path.resolve(__dirname, '..');
 const extensionRoot = path.join(desktopRoot, 'extension');
 const stageDir = path.join(extensionRoot, '.build');
 const downloadsDir = path.resolve(desktopRoot, '../public/downloads');
-const zipPath = path.join(downloadsDir, 'krypton-browser-extension.zip');
+const zipPath = path.join(downloadsDir, 'leadgaurd-browser-extension.zip');
 const localBuild = process.argv.includes('--local');
 const localOutputDir = path.join(extensionRoot, '.local-build');
 const ocrCoreFiles = [
@@ -77,7 +77,7 @@ async function buildExtension() {
     path.join(stageDir, 'background.js'),
     localBuild
       ? background.replace(
-          "const API_BASE = 'https://krypton-ten-theta.vercel.app/api/desktop/extension';",
+          "const API_BASE = 'https://leadgaurd-ten-theta.vercel.app/api/desktop/extension';",
           "const API_BASE = 'http://localhost:3000/api/desktop/extension';",
         )
       : background,
@@ -131,8 +131,8 @@ async function buildExtension() {
     `${JSON.stringify({
       available: true,
       version: manifest.version,
-      packageName: 'krypton-browser-extension.zip',
-      downloadUrl: '/downloads/krypton-browser-extension.zip',
+      packageName: 'leadgaurd-browser-extension.zip',
+      downloadUrl: '/downloads/leadgaurd-browser-extension.zip',
       fileSizeBytes: contents.length,
       sha256Checksum: crypto.createHash('sha256').update(contents).digest('hex'),
       distribution: 'development-or-managed-installation',

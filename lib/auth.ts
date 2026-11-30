@@ -37,7 +37,7 @@ export function signAccessToken(payload: { id: string; email: string; role: stri
       role: payload.role,
       companyId: payload.companyId,
     },
-    getSigningSecret('JWT_SECRET', 'krypton_local_development_jwt_secret'),
+    getSigningSecret('JWT_SECRET', 'leadgaurd_local_development_jwt_secret'),
     { expiresIn: '15m' }
   );
 }
@@ -45,7 +45,7 @@ export function signAccessToken(payload: { id: string; email: string; role: stri
 export function signRefreshToken(payload: { id: string }): string {
   return jwt.sign(
     { sub: payload.id },
-    getSigningSecret('REFRESH_TOKEN_SECRET', 'krypton_local_development_refresh_secret'),
+    getSigningSecret('REFRESH_TOKEN_SECRET', 'leadgaurd_local_development_refresh_secret'),
     { expiresIn: '7d' }
   );
 }
@@ -60,7 +60,7 @@ export async function authenticateRequest(req: NextRequest): Promise<{ user?: Au
     token = authHeader.substring(7);
   } else {
     // Also check cookies
-    token = req.cookies.get('krypton_token')?.value || null;
+    token = req.cookies.get('leadgaurd_token')?.value || null;
   }
 
   if (!token) {
@@ -70,7 +70,7 @@ export async function authenticateRequest(req: NextRequest): Promise<{ user?: Au
   try {
     const decoded = jwt.verify(
       token,
-      getSigningSecret('JWT_SECRET', 'krypton_local_development_jwt_secret')
+      getSigningSecret('JWT_SECRET', 'leadgaurd_local_development_jwt_secret')
     ) as {
       sub: string;
       email: string;

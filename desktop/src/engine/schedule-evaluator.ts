@@ -1,4 +1,4 @@
-import { DeviceOwnership, DeviceScheduleConfig } from '@krypton/shared';
+import { DeviceOwnership, DeviceScheduleConfig } from '@leadgaurd/shared';
 
 export interface TimeSyncAnchor {
   serverBaseTime: number; // Server epoch ms

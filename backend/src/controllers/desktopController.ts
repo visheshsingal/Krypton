@@ -175,7 +175,7 @@ export async function reportSecurityEvent(req: Request, res: Response): Promise<
   const user = req.user!;
   const {
     deviceId,
-    targetApp = 'Krypton Demonstration Sandbox',
+    targetApp = 'LeadGaurd Demonstration Sandbox',
     riskLevel,
     ruleCode,
     ruleName,

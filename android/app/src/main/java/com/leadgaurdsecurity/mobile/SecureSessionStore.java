@@ -1,4 +1,4 @@
-package com.kryptonsecurity.mobile;
+package com.leadgaurdsecurity.mobile;
 
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -15,8 +15,8 @@ import javax.crypto.SecretKey;
 import javax.crypto.spec.GCMParameterSpec;
 
 final class SecureSessionStore {
-    private static final String PREFS = "krypton_android";
-    private static final String KEY_ALIAS = "krypton_android_session_v1";
+    private static final String PREFS = "leadgaurd_android";
+    private static final String KEY_ALIAS = "leadgaurd_android_session_v1";
     private static final String ACCESS_TOKEN = "encryptedAccessToken";
     private static final String REFRESH_TOKEN = "encryptedRefreshToken";
 

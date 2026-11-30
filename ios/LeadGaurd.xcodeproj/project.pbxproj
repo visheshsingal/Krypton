@@ -6,12 +6,12 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		A10000000000000000000001 /* KryptonApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000001 /* KryptonApp.swift */; };
+		A10000000000000000000001 /* LeadGaurdApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000001 /* LeadGaurdApp.swift */; };
 		A10000000000000000000002 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000002 /* ContentView.swift */; };
 		A10000000000000000000004 /* KeyboardViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000004 /* KeyboardViewController.swift */; };
 		A10000000000000000000005 /* SecretScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000005 /* SecretScanner.swift */; };
 		A10000000000000000000007 /* SecretScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000005 /* SecretScanner.swift */; };
-		A10000000000000000000008 /* KryptonKeyboard.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = B1000000000000000000000A /* KryptonKeyboard.appex */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		A10000000000000000000008 /* LeadGaurdKeyboard.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = B1000000000000000000000A /* LeadGaurdKeyboard.appex */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -20,7 +20,7 @@
 			containerPortal = D10000000000000000000001 /* Project object */;
 			proxyType = 1;
 			remoteGlobalIDString = E10000000000000000000002;
-			remoteInfo = KryptonKeyboard;
+			remoteInfo = LeadGaurdKeyboard;
 		};
 /* End PBXContainerItemProxy section */
 
@@ -30,22 +30,22 @@
 			buildActionMask = 2147483647;
 			dstPath = "";
 			dstSubfolderSpec = 13;
-			files = (A10000000000000000000008 /* KryptonKeyboard.appex in Embed App Extensions */, );
+			files = (A10000000000000000000008 /* LeadGaurdKeyboard.appex in Embed App Extensions */, );
 			name = "Embed App Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		B10000000000000000000001 /* KryptonApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KryptonApp.swift; sourceTree = "<group>"; };
+		B10000000000000000000001 /* LeadGaurdApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LeadGaurdApp.swift; sourceTree = "<group>"; };
 		B10000000000000000000002 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		B10000000000000000000004 /* KeyboardViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardViewController.swift; sourceTree = "<group>"; };
 		B10000000000000000000005 /* SecretScanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecretScanner.swift; sourceTree = "<group>"; };
 		B10000000000000000000006 /* KeyboardInfo.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = KeyboardInfo.plist; sourceTree = "<group>"; };
 		B10000000000000000000007 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
-		B1000000000000000000000A /* KryptonKeyboard.appex */ = {isa = PBXFileReference; explicitFileType = wrapper.app-extension; includeInIndex = 0; path = KryptonKeyboard.appex; sourceTree = BUILT_PRODUCTS_DIR; };
-		B1000000000000000000000B /* Krypton.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Krypton.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		B1000000000000000000000C /* KryptonAppInfo.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = KryptonAppInfo.plist; sourceTree = "<group>"; };
+		B1000000000000000000000A /* LeadGaurdKeyboard.appex */ = {isa = PBXFileReference; explicitFileType = wrapper.app-extension; includeInIndex = 0; path = LeadGaurdKeyboard.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		B1000000000000000000000B /* LeadGaurd.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = LeadGaurd.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B1000000000000000000000C /* LeadGaurdAppInfo.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = LeadGaurdAppInfo.plist; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -59,33 +59,33 @@
 			children = (610000000000000000000002 /* iOS App */, 610000000000000000000003 /* Shared */, 610000000000000000000004 /* Products */, B10000000000000000000007 /* README.md */, );
 			sourceTree = "<group>";
 		};
-		610000000000000000000002 /* iOS App */ = {isa = PBXGroup; children = (B10000000000000000000001 /* KryptonApp.swift */, B10000000000000000000002 /* ContentView.swift */, B1000000000000000000000C /* KryptonAppInfo.plist */, 610000000000000000000005 /* Keyboard Extension */, ); path = KryptonApp; sourceTree = "<group>"; };
+		610000000000000000000002 /* iOS App */ = {isa = PBXGroup; children = (B10000000000000000000001 /* LeadGaurdApp.swift */, B10000000000000000000002 /* ContentView.swift */, B1000000000000000000000C /* LeadGaurdAppInfo.plist */, 610000000000000000000005 /* Keyboard Extension */, ); path = LeadGaurdApp; sourceTree = "<group>"; };
 		610000000000000000000003 /* Shared */ = {isa = PBXGroup; children = (B10000000000000000000005 /* SecretScanner.swift */, ); path = Shared; sourceTree = "<group>"; };
-		610000000000000000000004 /* Products */ = {isa = PBXGroup; children = (B1000000000000000000000B /* Krypton.app */, B1000000000000000000000A /* KryptonKeyboard.appex */, ); name = Products; sourceTree = "<group>"; };
-		610000000000000000000005 /* Keyboard Extension */ = {isa = PBXGroup; children = (B10000000000000000000004 /* KeyboardViewController.swift */, B10000000000000000000006 /* KeyboardInfo.plist */, ); path = ../KryptonKeyboard; sourceTree = "<group>"; };
+		610000000000000000000004 /* Products */ = {isa = PBXGroup; children = (B1000000000000000000000B /* LeadGaurd.app */, B1000000000000000000000A /* LeadGaurdKeyboard.appex */, ); name = Products; sourceTree = "<group>"; };
+		610000000000000000000005 /* Keyboard Extension */ = {isa = PBXGroup; children = (B10000000000000000000004 /* KeyboardViewController.swift */, B10000000000000000000006 /* KeyboardInfo.plist */, ); path = ../LeadGaurdKeyboard; sourceTree = "<group>"; };
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		E10000000000000000000001 /* Krypton */ = {
+		E10000000000000000000001 /* LeadGaurd */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 620000000000000000000001;
 			buildPhases = (F10000000000000000000004 /* Sources */, F10000000000000000000002 /* Frameworks */, F10000000000000000000005 /* Resources */, F10000000000000000000001 /* Embed App Extensions */, );
 			buildRules = ();
 			dependencies = (630000000000000000000001 /* PBXTargetDependency */, );
-			name = Krypton;
-			productName = Krypton;
-			productReference = B1000000000000000000000B /* Krypton.app */;
+			name = LeadGaurd;
+			productName = LeadGaurd;
+			productReference = B1000000000000000000000B /* LeadGaurd.app */;
 			productType = "com.apple.product-type.application";
 		};
-		E10000000000000000000002 /* KryptonKeyboard */ = {
+		E10000000000000000000002 /* LeadGaurdKeyboard */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 620000000000000000000002;
 			buildPhases = (F10000000000000000000006 /* Sources */, F10000000000000000000003 /* Frameworks */, F10000000000000000000007 /* Resources */, );
 			buildRules = ();
 			dependencies = ();
-			name = KryptonKeyboard;
-			productName = KryptonKeyboard;
-			productReference = B1000000000000000000000A /* KryptonKeyboard.appex */;
+			name = LeadGaurdKeyboard;
+			productName = LeadGaurdKeyboard;
+			productReference = B1000000000000000000000A /* LeadGaurdKeyboard.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
@@ -103,7 +103,7 @@
 			productRefGroup = 610000000000000000000004;
 			projectDirPath = "";
 			projectRoot = "";
-			targets = (E10000000000000000000001 /* Krypton */, E10000000000000000000002 /* KryptonKeyboard */, );
+			targets = (E10000000000000000000001 /* LeadGaurd */, E10000000000000000000002 /* LeadGaurdKeyboard */, );
 		};
 /* End PBXProject section */
 
@@ -113,19 +113,19 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
-		F10000000000000000000004 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A10000000000000000000001 /* KryptonApp.swift in Sources */, A10000000000000000000002 /* ContentView.swift in Sources */, ); runOnlyForDeploymentPostprocessing = 0; };
+		F10000000000000000000004 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A10000000000000000000001 /* LeadGaurdApp.swift in Sources */, A10000000000000000000002 /* ContentView.swift in Sources */, ); runOnlyForDeploymentPostprocessing = 0; };
 		F10000000000000000000006 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A10000000000000000000004 /* KeyboardViewController.swift in Sources */, A10000000000000000000007 /* SecretScanner.swift in Sources */, ); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
-		630000000000000000000001 /* PBXTargetDependency */ = {isa = PBXTargetDependency; target = E10000000000000000000002 /* KryptonKeyboard */; targetProxy = C10000000000000000000001 /* PBXContainerItemProxy */; };
+		630000000000000000000001 /* PBXTargetDependency */ = {isa = PBXTargetDependency; target = E10000000000000000000002 /* LeadGaurdKeyboard */; targetProxy = C10000000000000000000001 /* PBXContainerItemProxy */; };
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
-		640000000000000000000001 /* Debug App */ = {isa = XCBuildConfiguration; buildSettings = {GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = KryptonApp/KryptonAppInfo.plist; IPHONEOS_DEPLOYMENT_TARGET = 16.0; LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", ); PRODUCT_BUNDLE_IDENTIFIER = com.kryptonsecurity.ios; PRODUCT_NAME = "$(TARGET_NAME)"; SDKROOT = iphoneos; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = "1,2"; }; name = Debug; };
-		640000000000000000000002 /* Release App */ = {isa = XCBuildConfiguration; buildSettings = {GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = KryptonApp/KryptonAppInfo.plist; IPHONEOS_DEPLOYMENT_TARGET = 16.0; LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", ); PRODUCT_BUNDLE_IDENTIFIER = com.kryptonsecurity.ios; PRODUCT_NAME = "$(TARGET_NAME)"; SDKROOT = iphoneos; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = "1,2"; }; name = Release; };
-		640000000000000000000003 /* Debug Keyboard */ = {isa = XCBuildConfiguration; buildSettings = {APPLICATION_EXTENSION_API_ONLY = YES; GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = KryptonKeyboard/KeyboardInfo.plist; IPHONEOS_DEPLOYMENT_TARGET = 16.0; LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/../../Frameworks", ); PRODUCT_BUNDLE_IDENTIFIER = com.kryptonsecurity.ios.keyboard; PRODUCT_NAME = "$(TARGET_NAME)"; SDKROOT = iphoneos; SKIP_INSTALL = YES; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = "1,2"; }; name = Debug; };
-		640000000000000000000004 /* Release Keyboard */ = {isa = XCBuildConfiguration; buildSettings = {APPLICATION_EXTENSION_API_ONLY = YES; GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = KryptonKeyboard/KeyboardInfo.plist; IPHONEOS_DEPLOYMENT_TARGET = 16.0; LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/../../Frameworks", ); PRODUCT_BUNDLE_IDENTIFIER = com.kryptonsecurity.ios.keyboard; PRODUCT_NAME = "$(TARGET_NAME)"; SDKROOT = iphoneos; SKIP_INSTALL = YES; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = "1,2"; }; name = Release; };
+		640000000000000000000001 /* Debug App */ = {isa = XCBuildConfiguration; buildSettings = {GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = LeadGaurdApp/LeadGaurdAppInfo.plist; IPHONEOS_DEPLOYMENT_TARGET = 16.0; LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", ); PRODUCT_BUNDLE_IDENTIFIER = com.leadgaurdsecurity.ios; PRODUCT_NAME = "$(TARGET_NAME)"; SDKROOT = iphoneos; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = "1,2"; }; name = Debug; };
+		640000000000000000000002 /* Release App */ = {isa = XCBuildConfiguration; buildSettings = {GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = LeadGaurdApp/LeadGaurdAppInfo.plist; IPHONEOS_DEPLOYMENT_TARGET = 16.0; LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", ); PRODUCT_BUNDLE_IDENTIFIER = com.leadgaurdsecurity.ios; PRODUCT_NAME = "$(TARGET_NAME)"; SDKROOT = iphoneos; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = "1,2"; }; name = Release; };
+		640000000000000000000003 /* Debug Keyboard */ = {isa = XCBuildConfiguration; buildSettings = {APPLICATION_EXTENSION_API_ONLY = YES; GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = LeadGaurdKeyboard/KeyboardInfo.plist; IPHONEOS_DEPLOYMENT_TARGET = 16.0; LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/../../Frameworks", ); PRODUCT_BUNDLE_IDENTIFIER = com.leadgaurdsecurity.ios.keyboard; PRODUCT_NAME = "$(TARGET_NAME)"; SDKROOT = iphoneos; SKIP_INSTALL = YES; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = "1,2"; }; name = Debug; };
+		640000000000000000000004 /* Release Keyboard */ = {isa = XCBuildConfiguration; buildSettings = {APPLICATION_EXTENSION_API_ONLY = YES; GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = LeadGaurdKeyboard/KeyboardInfo.plist; IPHONEOS_DEPLOYMENT_TARGET = 16.0; LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/../../Frameworks", ); PRODUCT_BUNDLE_IDENTIFIER = com.leadgaurdsecurity.ios.keyboard; PRODUCT_NAME = "$(TARGET_NAME)"; SDKROOT = iphoneos; SKIP_INSTALL = YES; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = "1,2"; }; name = Release; };
 		640000000000000000000005 /* Project Debug */ = {isa = XCBuildConfiguration; buildSettings = {ALWAYS_SEARCH_USER_PATHS = NO; CLANG_ENABLE_MODULES = YES; IPHONEOS_DEPLOYMENT_TARGET = 16.0; SDKROOT = iphoneos; SWIFT_VERSION = 5.0; }; name = Debug; };
 		640000000000000000000006 /* Project Release */ = {isa = XCBuildConfiguration; buildSettings = {ALWAYS_SEARCH_USER_PATHS = NO; CLANG_ENABLE_MODULES = YES; IPHONEOS_DEPLOYMENT_TARGET = 16.0; SDKROOT = iphoneos; SWIFT_VERSION = 5.0; }; name = Release; };
 /* End XCBuildConfiguration section */

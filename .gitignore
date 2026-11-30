@@ -23,8 +23,8 @@ public/downloads/*.exe
 public/downloads/*.dmg
 public/downloads/*.tar.xz
 public/downloads/*.blockmap
-!public/downloads/Krypton-Security-Setup-*.exe
-!public/downloads/Krypton-macOS-*.dmg
+!public/downloads/LeadGaurd-Security-Setup-*.exe
+!public/downloads/LeadGaurd-macOS-*.dmg
 
 # Generated files
 *.tsbuildinfo

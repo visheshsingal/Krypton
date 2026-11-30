@@ -1,5 +1,5 @@
-const API_BASE = 'https://krypton-ten-theta.vercel.app/api/desktop/extension';
-const HEARTBEAT_ALARM = 'krypton-extension-heartbeat';
+const API_BASE = 'https://leadgaurd-ten-theta.vercel.app/api/desktop/extension';
+const HEARTBEAT_ALARM = 'leadgaurd-extension-heartbeat';
 
 async function getState() {
   const state = await chrome.storage.local.get([
@@ -43,7 +43,7 @@ async function callApi(path, token, body) {
   });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
-    const error = new Error(data.error || 'Krypton could not validate the extension.');
+    const error = new Error(data.error || 'LeadGaurd could not validate the extension.');
     error.status = response.status;
     error.code = data.status;
     throw error;
@@ -227,7 +227,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       });
       sendResponse({ accepted: true });
     })().catch((error) => {
-      console.error('[Krypton Extension] Could not submit sanitized block event:', error);
+      console.error('[LeadGaurd Extension] Could not submit sanitized block event:', error);
       sendResponse({ accepted: false });
     });
     return true;

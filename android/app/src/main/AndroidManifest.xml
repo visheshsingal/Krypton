@@ -18,7 +18,7 @@
             </intent-filter>
         </activity>
         <service
-            android:name=".KryptonInputMethodService"
+            android:name=".LeadGaurdInputMethodService"
             android:exported="true"
             android:label="@string/ime_service_label"
             android:permission="android.permission.BIND_INPUT_METHOD">

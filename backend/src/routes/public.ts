@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { submitContact, getDownloadInfo, healthCheck } from '../controllers/publicController';
 import { validateBody } from '../middleware/validate';
-import { ContactDemoSchema } from '@krypton/shared';
+import { ContactDemoSchema } from '@leadgaurd/shared';
 
 const router = Router();
 

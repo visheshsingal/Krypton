@@ -222,7 +222,7 @@ async function extractOfficeMedia(contents: Unzipped, assets: FileScanAssets): P
     const bytes = contents[imagePath];
     if (!bytes) continue;
     if (!/\.(?:png|jpe?g|bmp|webp|tiff?)$/i.test(imagePath)) {
-      throw new Error('This Office document contains embedded media that Krypton cannot scan safely.');
+      throw new Error('This Office document contains embedded media that LeadGaurd cannot scan safely.');
     }
     if (bytes.byteLength > MAX_FILE_BYTES) {
       throw new Error('An embedded image exceeds the safe scanning limit.');

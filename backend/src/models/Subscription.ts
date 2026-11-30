@@ -1,5 +1,5 @@
 import mongoose, { Schema, Document } from 'mongoose';
-import { SubscriptionPlan, SubscriptionStatus } from '@krypton/shared';
+import { SubscriptionPlan, SubscriptionStatus } from '@leadgaurd/shared';
 
 export interface ISubscription extends Document {
   companyId: mongoose.Types.ObjectId;

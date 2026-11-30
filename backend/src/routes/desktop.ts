@@ -11,7 +11,7 @@ import {
   DesktopActivationSchema,
   HeartbeatSchema,
   SubmitSecurityEventSchema,
-} from '@krypton/shared';
+} from '@leadgaurd/shared';
 
 const router = Router();
 

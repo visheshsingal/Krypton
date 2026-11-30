@@ -20,14 +20,14 @@ export default function PrivacyPage() {
           <section className="space-y-2">
             <h2 className="text-lg font-bold text-slate-900">2. Zero Raw Secret Storage</h2>
             <p>
-              Krypton is designed not to retain values identified by its configured secret-detection rules. Incident metadata is retained for audit purposes. Redacted prompt previews can still contain text not detected by those rules, so they are disabled by default and should be enabled only with appropriate authorization and employee notice.
+              LeadGaurd is designed not to retain values identified by its configured secret-detection rules. Incident metadata is retained for audit purposes. Redacted prompt previews can still contain text not detected by those rules, so they are disabled by default and should be enabled only with appropriate authorization and employee notice.
             </p>
           </section>
 
           <section className="space-y-2">
             <h2 className="text-lg font-bold text-slate-900">3. Browser Extension</h2>
             <p>
-              When an authorized user activates the Krypton Chrome or Edge extension, supported AI-site prompts are scanned locally. By default, the extension sends the site hostname and bounded event metadata for blocked submissions without prompt text. A company administrator may opt in to logging redacted prompt previews for allowed and blocked submission attempts. Those previews are redacted locally and checked again on the server, but may still contain confidential text that the configured rules do not detect. The extension checks its license and company policy with Krypton periodically and may use the last valid policy during the account's configured offline grace period.
+              When an authorized user activates the LeadGaurd Chrome or Edge extension, supported AI-site prompts are scanned locally. By default, the extension sends the site hostname and bounded event metadata for blocked submissions without prompt text. A company administrator may opt in to logging redacted prompt previews for allowed and blocked submission attempts. Those previews are redacted locally and checked again on the server, but may still contain confidential text that the configured rules do not detect. The extension checks its license and company policy with LeadGaurd periodically and may use the last valid policy during the account's configured offline grace period.
             </p>
           </section>
 
@@ -48,7 +48,7 @@ export default function PrivacyPage() {
           <section className="space-y-2">
             <h2 className="text-lg font-bold text-slate-900">6. Optional USB Activity Metadata</h2>
             <p>
-              On supported Windows devices, employees may explicitly enable removable-drive monitoring in the desktop app. When enabled, Krypton may send drive connection changes and file names, extensions, sizes, timestamps, Windows account names, device identifiers, and destination paths to the employee’s company workspace. File contents are not read or uploaded. Windows user-mode notifications do not reliably identify the source path or verify copy completion, and events may be missed if the API is unreachable. Monitoring is off by default and can be disabled in the desktop app.
+              On supported Windows devices, employees may explicitly enable removable-drive monitoring in the desktop app. When enabled, LeadGaurd may send drive connection changes and file names, extensions, sizes, timestamps, Windows account names, device identifiers, and destination paths to the employee’s company workspace. File contents are not read or uploaded. Windows user-mode notifications do not reliably identify the source path or verify copy completion, and events may be missed if the API is unreachable. Monitoring is off by default and can be disabled in the desktop app.
             </p>
           </section>
         </div>

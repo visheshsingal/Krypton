@@ -7,7 +7,7 @@ import {
 } from '../controllers/authController';
 import { authenticateToken } from '../middleware/auth';
 import { validateBody } from '../middleware/validate';
-import { LoginSchema, RefreshTokenSchema } from '@krypton/shared';
+import { LoginSchema, RefreshTokenSchema } from '@leadgaurd/shared';
 
 const router = Router();
 

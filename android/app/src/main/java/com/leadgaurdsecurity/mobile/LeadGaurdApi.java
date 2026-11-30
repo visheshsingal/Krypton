@@ -1,4 +1,4 @@
-package com.kryptonsecurity.mobile;
+package com.leadgaurdsecurity.mobile;
 
 import android.content.Context;
 import android.os.Build;
@@ -14,11 +14,11 @@ import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 
-final class KryptonApi {
-    private static final String API_BASE = "https://krypton-ten-theta.vercel.app/api";
-    private static final String PREFS = "krypton_android";
+final class LeadGaurdApi {
+    private static final String API_BASE = "https://leadgaurd-ten-theta.vercel.app/api";
+    private static final String PREFS = "leadgaurd_android";
 
-    private KryptonApi() {}
+    private LeadGaurdApi() {}
 
     static JSONObject signInAndActivate(Context context, String email, String password) throws Exception {
         JSONObject credentials = new JSONObject();

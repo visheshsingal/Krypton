@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace "com.kryptonsecurity.mobile"
+    namespace "com.leadgaurdsecurity.mobile"
     compileSdk 35
 
     buildFeatures {
@@ -11,7 +11,7 @@ android {
     }
 
     defaultConfig {
-        applicationId "com.kryptonsecurity.mobile"
+        applicationId "com.leadgaurdsecurity.mobile"
         minSdk 26
         targetSdk 34
         versionCode 7

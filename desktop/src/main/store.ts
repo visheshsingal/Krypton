@@ -28,11 +28,11 @@ export class DesktopStore {
   private data: DesktopStoredData;
 
   constructor() {
-    const userDataPath = app ? app.getPath('userData') : path.resolve(__dirname, '../../.krypton-dev-data');
+    const userDataPath = app ? app.getPath('userData') : path.resolve(__dirname, '../../.leadgaurd-dev-data');
     if (!fs.existsSync(userDataPath)) {
       fs.mkdirSync(userDataPath, { recursive: true });
     }
-    this.filePath = path.join(userDataPath, 'krypton-agent-config.json');
+    this.filePath = path.join(userDataPath, 'leadgaurd-agent-config.json');
     this.data = this.load();
   }
 
@@ -50,7 +50,7 @@ export class DesktopStore {
     const deviceId = `${process.platform.toUpperCase()}-AGENT-${crypto.randomBytes(6).toString('hex').toUpperCase()}`;
     const defaultData: DesktopStoredData = {
       deviceId,
-      deviceName: process.env.COMPUTERNAME || process.env.HOSTNAME || 'Krypton Workstation',
+      deviceName: process.env.COMPUTERNAME || process.env.HOSTNAME || 'LeadGaurd Workstation',
       offlineGraceHours: 72,
       usbMonitoringEnabled: false,
     };

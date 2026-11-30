@@ -21,7 +21,7 @@ import {
   InviteEmployeeSchema,
   UpdateEmployeeStatusSchema,
   UpdatePolicySchema,
-} from '@krypton/shared';
+} from '@leadgaurd/shared';
 
 const router = Router();
 

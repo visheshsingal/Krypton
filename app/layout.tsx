@@ -4,9 +4,9 @@ import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 
 export const metadata: Metadata = {
-  title: 'Krypton | Local-first AI Security',
+  title: 'LeadGaurd | Local-first AI Security',
   description:
-    'Scan AI prompts locally for exposed secrets with Krypton for Windows. Manage your team and licenses from the admin portals.',
+    'Scan AI prompts locally for exposed secrets with LeadGaurd for Windows. Manage your team and licenses from the admin portals.',
 };
 
 export default function RootLayout({

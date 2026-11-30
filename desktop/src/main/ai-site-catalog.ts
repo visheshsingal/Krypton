@@ -70,7 +70,7 @@ export function buildRegularBrowserBlockPage(hostname: string, domains: readonly
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <title>Krypton blocked this site</title>
+  <title>LeadGaurd blocked this site</title>
   <style>
     body { font-family: system-ui, sans-serif; background: #0b1220; color: #e2e8f0; margin: 0; padding: 48px 24px; }
     main { max-width: 640px; margin: 0 auto; }
@@ -83,8 +83,8 @@ export function buildRegularBrowserBlockPage(hostname: string, domains: readonly
 <body>
   <main>
     <h1>This AI website is blocked in regular Chrome/Edge</h1>
-    <p><code>${host}</code> is on your company's protected AI domain list. During the administrator-configured protection hours, Krypton stops this site in ordinary Chrome and Edge.</p>
-    <p>Open the same site from <strong>Krypton Guard</strong> using <strong>Open protected Chrome</strong> or <strong>Open Edge</strong>. Prompt inspection runs only in that isolated Krypton profile.</p>
+    <p><code>${host}</code> is on your company's protected AI domain list. During the administrator-configured protection hours, LeadGaurd stops this site in ordinary Chrome and Edge.</p>
+    <p>Open the same site from <strong>LeadGaurd Guard</strong> using <strong>Open protected Chrome</strong> or <strong>Open Edge</strong>. Prompt inspection runs only in that isolated LeadGaurd profile.</p>
     <p>Configured domains:</p>
     <ul>${list}</ul>
     <p>This is not a universal web filter. Other browsers, VPNs, portable browsers, and local administrators can bypass user-level proxy settings.</p>

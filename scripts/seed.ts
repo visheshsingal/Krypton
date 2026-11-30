@@ -18,7 +18,7 @@ import { AuditLog } from '../models/AuditLog';
 async function seed() {
   const superAdminEmail = process.env.SUPERADMIN_EMAIL?.trim().toLowerCase();
   const superAdminPassword = process.env.SUPERADMIN_PASSWORD;
-  const superAdminName = process.env.SUPERADMIN_NAME?.trim() || 'Krypton Root Administrator';
+  const superAdminName = process.env.SUPERADMIN_NAME?.trim() || 'LeadGaurd Root Administrator';
 
   if (!superAdminEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(superAdminEmail)) {
     throw new Error('Set SUPERADMIN_EMAIL to the platform owner email before running the seed script.');
@@ -27,7 +27,7 @@ async function seed() {
     throw new Error('Set SUPERADMIN_PASSWORD to a unique password with at least 12 characters before running the seed script.');
   }
 
-  console.log('[Seed] Seeding Krypton database on MongoDB Atlas...');
+  console.log('[Seed] Seeding LeadGaurd database on MongoDB Atlas...');
   await connectDB();
 
   // 1. Seed Global Built-in Detection Rules
@@ -171,8 +171,8 @@ async function seed() {
   let superAdmin = await User.findOne({
     $or: [
       { email: superAdminEmail },
-      { email: 'admin@kryptonsecurity.com' },
-      { email: 'superadmin@kryptonsecurity.com' },
+      { email: 'admin@leadgaurdsecurity.com' },
+      { email: 'superadmin@leadgaurdsecurity.com' },
     ],
   });
 

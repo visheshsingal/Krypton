@@ -36,9 +36,9 @@ function AcceptInvitationForm() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed to accept invitation');
 
-      localStorage.setItem('krypton_token', data.accessToken);
-      localStorage.setItem('krypton_refresh_token', data.refreshToken);
-      localStorage.setItem('krypton_user', JSON.stringify(data.user));
+      localStorage.setItem('leadgaurd_token', data.accessToken);
+      localStorage.setItem('leadgaurd_refresh_token', data.refreshToken);
+      localStorage.setItem('leadgaurd_user', JSON.stringify(data.user));
 
       router.push('/dashboard');
     } catch (err: any) {
@@ -57,7 +57,7 @@ function AcceptInvitationForm() {
           </div>
           <div>
             <h1 className="text-xl font-bold text-white tracking-tight">Accept Workspace Invitation</h1>
-            <p className="text-xs text-slate-400">Set your password to join your company on Krypton</p>
+            <p className="text-xs text-slate-400">Set your password to join your company on LeadGaurd</p>
           </div>
         </div>
 

@@ -22,7 +22,7 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const {
       deviceId,
-      targetApp = 'Krypton Demonstration Sandbox',
+      targetApp = 'LeadGaurd Demonstration Sandbox',
       riskLevel,
       ruleCode,
       ruleName,

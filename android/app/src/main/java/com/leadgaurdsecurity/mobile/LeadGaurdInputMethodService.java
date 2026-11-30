@@ -1,4 +1,4 @@
-package com.kryptonsecurity.mobile;
+package com.leadgaurdsecurity.mobile;
 
 import android.inputmethodservice.InputMethodService;
 import android.os.Handler;
@@ -17,7 +17,7 @@ import android.widget.TextView;
 
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-public final class KryptonInputMethodService extends InputMethodService {
+public final class LeadGaurdInputMethodService extends InputMethodService {
     private static final int BLUE = 37;
     private static final int INK = 15;
     private static final int MUTED = 100;
@@ -54,7 +54,7 @@ public final class KryptonInputMethodService extends InputMethodService {
         header.setGravity(Gravity.CENTER_VERTICAL);
         header.setPadding(dp(8), 0, dp(8), 0);
         banner = new TextView(this);
-        banner.setText("KRYPTON  ·  ON-DEVICE CHECK");
+        banner.setText("LEADGAURD  ·  ON-DEVICE CHECK");
         banner.setTextSize(11);
         banner.setTypeface(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD);
         banner.setTextColor(color(MUTED));
@@ -294,7 +294,7 @@ public final class KryptonInputMethodService extends InputMethodService {
             banner.setText("PASSWORD FIELD · CHECKS PAUSED");
             banner.setTextColor(color(MUTED));
         } else if (ownAppField) {
-            banner.setText("KRYPTON SIGN-IN · CHECKS PAUSED");
+            banner.setText("LEADGAURD SIGN-IN · CHECKS PAUSED");
             banner.setTextColor(color(MUTED));
         } else if (AndroidPolicy.isActive(this)) {
             boolean secrets = AndroidPolicy.isSecretDetectionEnabled(this);
@@ -365,10 +365,10 @@ public final class KryptonInputMethodService extends InputMethodService {
         lastHeartbeatElapsed = now;
         networkExecutor.execute(() -> {
             try {
-                KryptonApi.refreshPolicy(this);
+                LeadGaurdApi.refreshPolicy(this);
                 handler.post(this::updateBanner);
             } catch (Exception error) {
-                android.util.Log.w("KryptonAndroid", "Keyboard policy refresh failed: " + error.getMessage());
+                android.util.Log.w("LeadGaurdAndroid", "Keyboard policy refresh failed: " + error.getMessage());
                 handler.post(this::updateBanner);
             }
         });

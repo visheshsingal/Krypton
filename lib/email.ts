@@ -33,11 +33,11 @@ export async function sendInvitationEmail(
   const html = `
     <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #e2e8f0; border-radius: 8px; background: #ffffff;">
       <div style="border-bottom: 2px solid #10b981; padding-bottom: 16px; margin-bottom: 24px;">
-        <h2 style="color: #0f172a; margin: 0; font-size: 20px;">Krypton AI Security & Data Governance</h2>
+        <h2 style="color: #0f172a; margin: 0; font-size: 20px;">LeadGaurd AI Security & Data Governance</h2>
       </div>
       <p style="color: #334155; font-size: 15px;">Hello ${inviteeName},</p>
       <p style="color: #334155; font-size: 15px;">
-        You have been invited by <strong>${companyName}</strong> to join their AI Data Governance & Security workspace on Krypton.
+        You have been invited by <strong>${companyName}</strong> to join their AI Data Governance & Security workspace on LeadGaurd.
       </p>
       
       <div style="background: #eff6ff; border: 1px solid #bfdbfe; padding: 16px; border-radius: 6px; margin: 20px 0;">
@@ -61,9 +61,9 @@ export async function sendInvitationEmail(
     const t = getTransporter();
     if (t) {
       await t.sendMail({
-        from: `"${companyName} via Krypton" <${EMAIL_FROM}>`,
+        from: `"${companyName} via LeadGaurd" <${EMAIL_FROM}>`,
         to: toEmail,
-        subject: `[Krypton] Invitation to join ${companyName} AI Security Workspace`,
+        subject: `[LeadGaurd] Invitation to join ${companyName} AI Security Workspace`,
         html,
       });
       console.log(`[Email] Invitation email sent to ${toEmail}`);
@@ -83,9 +83,9 @@ export async function sendLeadNotification(name: string, email: string, company:
     const t = getTransporter();
     if (t) {
       await t.sendMail({
-        from: `"${name} via Krypton Demo" <${EMAIL_FROM}>`,
+        from: `"${name} via LeadGaurd Demo" <${EMAIL_FROM}>`,
         to: TO_EMAIL,
-        subject: `[Krypton Lead] Demo Request: ${company} (${seats} seats)`,
+        subject: `[LeadGaurd Lead] Demo Request: ${company} (${seats} seats)`,
         text: `Name: ${name}\nEmail: ${email}\nCompany: ${company}\nSeats: ${seats}\n\nMessage:\n${message}`,
       });
     }

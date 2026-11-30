@@ -1,4 +1,4 @@
-package com.kryptonsecurity.mobile;
+package com.leadgaurdsecurity.mobile;
 
 import android.app.Activity;
 import android.content.ComponentName;
@@ -28,7 +28,7 @@ public final class MainActivity extends Activity {
     private static final int INK = Color.rgb(15, 23, 42);
     private static final int MUTED = Color.rgb(100, 116, 139);
     private static final int BORDER = Color.rgb(226, 232, 240);
-    private static final String PREFS = "krypton_android";
+    private static final String PREFS = "leadgaurd_android";
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
 
     private EditText emailField;
@@ -92,9 +92,9 @@ public final class MainActivity extends Activity {
 
         TextView eyebrow = text("ANDROID PROTECTION", 13, BLUE, true);
         content.addView(eyebrow, params(0, 0, 0, 8));
-        content.addView(text("Sign in to Krypton", 30, INK, true), params(0, 0, 0, 8));
+        content.addView(text("Sign in to LeadGaurd", 30, INK, true), params(0, 0, 0, 8));
         content.addView(text(
-                "Connect this phone to your company policy. Krypton scans text typed with its optional keyboard on this device.",
+                "Connect this phone to your company policy. LeadGaurd scans text typed with its optional keyboard on this device.",
                 15, MUTED, false), params(0, 0, 0, 24));
 
         LinearLayout card = card();
@@ -120,7 +120,7 @@ public final class MainActivity extends Activity {
         content.addView(card, new LinearLayout.LayoutParams(-1, -2));
 
         page.addView(content, contentParams);
-        TextView note = text("Your typed text is inspected locally and is not sent to Krypton.", 12, MUTED, false);
+        TextView note = text("Your typed text is inspected locally and is not sent to LeadGaurd.", 12, MUTED, false);
         page.addView(note, params(0, 28, 0, 0));
         scroll.addView(page);
         setContentView(scroll);
@@ -141,7 +141,7 @@ public final class MainActivity extends Activity {
         hero.addView(text("ANDROID DEVICE PROTECTION", 11, Color.rgb(147, 197, 253), true), params(0, 0, 0, 10));
         hero.addView(text("Keep sensitive data\nout of AI chats.", 27, Color.WHITE, true), params(0, 0, 0, 9));
         hero.addView(text(
-                "Krypton checks for recognizable secrets and personal data as you type with this keyboard.",
+                "LeadGaurd checks for recognizable secrets and personal data as you type with this keyboard.",
                 14, Color.rgb(203, 213, 225), false));
         page.addView(hero, params(0, 0, 0, 16));
 
@@ -163,14 +163,14 @@ public final class MainActivity extends Activity {
         setup.setBackground(rounded(Color.WHITE, 16, BORDER));
         setup.addView(text("Finish keyboard setup", 17, INK, true), params(0, 0, 0, 5));
         setup.addView(text(
-                "Android requires you to enable Krypton and then select it as your active keyboard.",
+                "Android requires you to enable LeadGaurd and then select it as your active keyboard.",
                 13, MUTED, false), params(0, 0, 0, 14));
 
         Button enable = button("Open keyboard settings", true);
         setup.addView(enable, params(0, 0, 0, 9));
         enable.setOnClickListener(view -> startActivity(new Intent(Settings.ACTION_INPUT_METHOD_SETTINGS)));
 
-        Button choose = button("Select Krypton keyboard", false);
+        Button choose = button("Select LeadGaurd keyboard", false);
         setup.addView(choose);
         choose.setOnClickListener(view -> {
             InputMethodManager manager = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
@@ -180,12 +180,12 @@ public final class MainActivity extends Activity {
 
         LinearLayout detection = card();
         detection.setBackground(rounded(Color.WHITE, 16, BORDER));
-        detection.addView(text("What Krypton checks", 17, INK, true), params(0, 0, 0, 7));
+        detection.addView(text("What LeadGaurd checks", 17, INK, true), params(0, 0, 0, 7));
         detection.addView(text(
                 "API keys, passwords and database credentials, plus recognizable emails, phone numbers, and selected government/payment ID formats.",
                 13, MUTED, false), params(0, 0, 0, 10));
         detection.addView(text(
-                "Ordinary questions are allowed. Krypton does not understand every prompt or identify all confidential context; only detected patterns are held for your choice.",
+                "Ordinary questions are allowed. LeadGaurd does not understand every prompt or identify all confidential context; only detected patterns are held for your choice.",
                 13, INK, false), params(0, 0, 0, 10));
         detection.addView(text(
                 "Checks happen on-device. Pasting, dictation, another keyboard, or app-specific editors may bypass them.",
@@ -196,7 +196,7 @@ public final class MainActivity extends Activity {
         test.setBackground(rounded(Color.rgb(239, 246, 255), 16, Color.rgb(191, 219, 254)));
         test.addView(text("TRY A SAFE TEST", 11, BLUE, true), params(0, 0, 0, 7));
         test.addView(text(
-                "With Krypton selected in a text field, type: My password is Demo-Pass-123!",
+                "With LeadGaurd selected in a text field, type: My password is Demo-Pass-123!",
                 13, INK, true), params(0, 0, 0, 6));
         test.addView(text(
                 "The sensitive value should be removed. Allow once appears only when company policy permits it; otherwise it stays blocked.",
@@ -224,7 +224,7 @@ public final class MainActivity extends Activity {
         setBusy(true);
         executor.execute(() -> {
             try {
-                JSONObject result = KryptonApi.signInAndActivate(this, email, password);
+                JSONObject result = LeadGaurdApi.signInAndActivate(this, email, password);
                 runOnUiThread(() -> {
                     if (message != null) message.setText("");
                     setBusy(false);
@@ -243,9 +243,9 @@ public final class MainActivity extends Activity {
         if (!hasSession()) return;
         executor.execute(() -> {
             try {
-                KryptonApi.refreshPolicy(this);
+                LeadGaurdApi.refreshPolicy(this);
             } catch (Exception error) {
-                android.util.Log.w("KryptonAndroid", "Policy refresh failed: " + error.getMessage());
+                android.util.Log.w("LeadGaurdAndroid", "Policy refresh failed: " + error.getMessage());
             }
             runOnUiThread(() -> {
                 if (hasSession()) updatePolicyStatus();
@@ -275,13 +275,13 @@ public final class MainActivity extends Activity {
         if (!(getWindow().getDecorView() instanceof android.view.ViewGroup root)) return;
         TextView status = root.findViewWithTag("keyboard-status");
         if (status == null) return;
-        boolean enabled = isKryptonKeyboardEnabled();
-        boolean selected = isKryptonKeyboardSelected();
+        boolean enabled = isLeadGaurdKeyboardEnabled();
+        boolean selected = isLeadGaurdKeyboardSelected();
         if (selected) {
-            status.setText("Krypton is selected · checks run while policy is active");
+            status.setText("LeadGaurd is selected · checks run while policy is active");
             status.setTextColor(Color.rgb(29, 78, 216));
         } else if (enabled) {
-            status.setText("Keyboard enabled · select Krypton to use it");
+            status.setText("Keyboard enabled · select LeadGaurd to use it");
             status.setTextColor(Color.rgb(180, 83, 9));
         } else {
             status.setText("Keyboard not enabled yet");
@@ -289,19 +289,19 @@ public final class MainActivity extends Activity {
         }
     }
 
-    private boolean isKryptonKeyboardEnabled() {
+    private boolean isLeadGaurdKeyboardEnabled() {
         InputMethodManager manager = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
         if (manager == null) return false;
-        String kryptonId = new ComponentName(this, KryptonInputMethodService.class).flattenToString();
+        String leadgaurdId = new ComponentName(this, LeadGaurdInputMethodService.class).flattenToString();
         for (InputMethodInfo method : manager.getEnabledInputMethodList()) {
-            if (kryptonId.equals(method.getId())) return true;
+            if (leadgaurdId.equals(method.getId())) return true;
         }
         return false;
     }
 
-    private boolean isKryptonKeyboardSelected() {
+    private boolean isLeadGaurdKeyboardSelected() {
         String selected = Settings.Secure.getString(getContentResolver(), Settings.Secure.DEFAULT_INPUT_METHOD);
-        return new ComponentName(this, KryptonInputMethodService.class).flattenToString().equals(selected);
+        return new ComponentName(this, LeadGaurdInputMethodService.class).flattenToString().equals(selected);
     }
 
     private void setBusy(boolean busy) {
@@ -327,7 +327,7 @@ public final class MainActivity extends Activity {
         TextView icon = text("K", 19, Color.WHITE, true);
         mark.addView(icon);
         brand.addView(mark, new LinearLayout.LayoutParams(dp(38), dp(38)));
-        TextView title = text("Krypton", 16, INK, true);
+        TextView title = text("LeadGaurd", 16, INK, true);
         LinearLayout.LayoutParams titleParams = new LinearLayout.LayoutParams(-2, -2);
         titleParams.leftMargin = dp(11);
         brand.addView(title, titleParams);

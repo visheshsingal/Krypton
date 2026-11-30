@@ -10,7 +10,7 @@ import {
 import { authenticateToken } from '../middleware/auth';
 import { requireRoles } from '../middleware/roles';
 import { validateBody } from '../middleware/validate';
-import { CreateLicenseSchema, UpdateLicenseSchema } from '@krypton/shared';
+import { CreateLicenseSchema, UpdateLicenseSchema } from '@leadgaurd/shared';
 
 const router = Router();
 

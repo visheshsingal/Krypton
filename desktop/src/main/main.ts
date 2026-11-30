@@ -14,7 +14,7 @@ import {
 } from './app-update';
 import { enumerateRemovableUsbVolumes, UsbActivityEvent, UsbDlpMonitor } from './usb-dlp-monitor';
 import { PromptSecurityEngine } from '../engine/scanner';
-import { SecurityPolicyDTO } from '@krypton/shared';
+import { SecurityPolicyDTO } from '@leadgaurd/shared';
 import { findManagedBrowserExecutable, isManagedBrowserKind, ManagedBrowserKind, ManagedBrowserSession } from './managed-browser';
 import { readVerifiedExtensionFiles } from './extension-package';
 import {
@@ -29,7 +29,7 @@ import { WindowsProtectionAgent } from './windows-protection';
 import { EndpointEnforcementService } from './endpoint-enforcement';
 import { TamperProofScheduleEvaluator } from '../engine/schedule-evaluator';
 
-const PRODUCT_NAME = 'Krypton Guard';
+const PRODUCT_NAME = 'LeadGaurd Guard';
 const isDev = process.env.NODE_ENV === 'development' || !app.isPackaged;
 if (app.isPackaged) {
   app.setName(PRODUCT_NAME);
@@ -52,7 +52,7 @@ const windowsAgent = new WindowsProtectionAgent(
     const canAllowOnce = securityEngine.allowsEmployeeWarningBypass();
     const options = {
       type: 'warning' as const,
-      title: 'Krypton DLP: Sensitive content detected',
+      title: 'LeadGaurd DLP: Sensitive content detected',
       message: `A ${riskLevel.toLowerCase()}-risk finding was detected before sending to ${targetName}.`,
       detail: `${ruleName}\n\n${canAllowOnce
         ? 'Choose whether to block this action or allow it once.'
@@ -69,7 +69,7 @@ const windowsAgent = new WindowsProtectionAgent(
   },
 );
 const endpointEnforcement = new EndpointEnforcementService(
-  app.isPackaged ? app.getPath('userData') : path.resolve(__dirname, '../../.krypton-dev-data'),
+  app.isPackaged ? app.getPath('userData') : path.resolve(__dirname, '../../.leadgaurd-dev-data'),
 );
 
 // Load cached policy if available
@@ -85,10 +85,10 @@ const browserEventTimes = new Map<ManagedBrowserKind, number[]>();
 let shuttingDown = false;
 let policyClockValidatedThisProcess = false;
 let serverTimeSynchronizedThisProcess = false;
-const productionBackendUrl = 'https://krypton-ten-theta.vercel.app/api';
-const productionWebsiteUrl = 'https://krypton-ten-theta.vercel.app';
+const productionBackendUrl = 'https://leadgaurd-ten-theta.vercel.app/api';
+const productionWebsiteUrl = 'https://leadgaurd-ten-theta.vercel.app';
 const windowsReleaseManifestUrl = `${productionWebsiteUrl}/downloads/windows-release.json`;
-const extensionDownloadUrl = `${productionWebsiteUrl}/downloads/krypton-browser-extension.zip`;
+const extensionDownloadUrl = `${productionWebsiteUrl}/downloads/leadgaurd-browser-extension.zip`;
 const extensionMetadataUrl = `${productionWebsiteUrl}/downloads/browser-extension-release.json`;
 const extensionFiles = [
   'background.js',
@@ -178,11 +178,11 @@ async function readLimitedResponse(response: Response, maxBytes: number): Promis
   return Buffer.concat(chunks, totalBytes);
 }
 
-const configuredBackendUrl = process.env.KRYPTON_API_URL || (isDev ? 'http://localhost:5000/api' : productionBackendUrl);
+const configuredBackendUrl = process.env.LEADGAURD_API_URL || (isDev ? 'http://localhost:5000/api' : productionBackendUrl);
 
 function getBackendUrl(): string {
   if (!configuredBackendUrl) {
-    throw new Error('Production API is not configured. Set KRYPTON_API_URL to the deployed HTTPS API URL.');
+    throw new Error('Production API is not configured. Set LEADGAURD_API_URL to the deployed HTTPS API URL.');
   }
 
   const url = new URL(configuredBackendUrl);
@@ -190,7 +190,7 @@ function getBackendUrl(): string {
     throw new Error('The desktop app requires HTTPS for API communication.');
   }
   if (url.username || url.password || url.search || url.hash) {
-    throw new Error('KRYPTON_API_URL must not contain credentials, a query string, or a fragment.');
+    throw new Error('LEADGAURD_API_URL must not contain credentials, a query string, or a fragment.');
   }
 
   return url.toString().replace(/\/+$/, '');
@@ -296,7 +296,7 @@ function getProtectionAvailability() {
     available: true,
     status: enforcement.ready ? 'protected' : enforcement.state,
     platform: process.platform,
-    scope: 'regular_chrome_edge_pac_plus_krypton_managed_profile',
+    scope: 'regular_chrome_edge_pac_plus_leadgaurd_managed_profile',
     browsers,
     enforcement,
     scheduleStatus,
@@ -392,12 +392,12 @@ async function openProtectedBrowser(browserValue: unknown, siteValue: unknown) {
 
   const heartbeat = await performBackgroundHeartbeat();
   if (!heartbeat.valid) {
-    return { success: false, error: 'Krypton could not validate this license. Reconnect and try again.' };
+    return { success: false, error: 'LeadGaurd could not validate this license. Reconnect and try again.' };
   }
 
   const availability = getProtectionAvailability();
   if (!availability.available) {
-    return { success: false, error: 'Activate a valid license and reconnect to Krypton before using protected browsing.' };
+    return { success: false, error: 'Activate a valid license and reconnect to LeadGaurd before using protected browsing.' };
   }
   if (availability.enforcement?.failClosed && availability.enforcement.state === 'policy_expired') {
     return { success: false, error: 'Cached policy is no longer valid. This device is Not Protected until it revalidates.' };
@@ -438,7 +438,7 @@ async function openProtectedBrowser(browserValue: unknown, siteValue: unknown) {
     await browserSession?.close();
     return {
       success: false,
-      error: error instanceof Error ? error.message : 'Could not connect Krypton to the selected browser.',
+      error: error instanceof Error ? error.message : 'Could not connect LeadGaurd to the selected browser.',
     };
   }
 }
@@ -628,7 +628,7 @@ function setupIpcHandlers() {
     }
     const token = store.get('token');
     const deviceId = store.get('deviceId');
-    if (!token || !deviceId) return { success: false, error: 'Sign in to Krypton Desktop first.' };
+    if (!token || !deviceId) return { success: false, error: 'Sign in to LeadGaurd Desktop first.' };
     try {
       const response = await fetch(`${getBackendUrl()}/desktop/extension/pair`, {
         method: 'POST',
@@ -644,7 +644,7 @@ function setupIpcHandlers() {
     } catch (error) {
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Could not connect to Krypton.',
+        error: error instanceof Error ? error.message : 'Could not connect to LeadGaurd.',
       };
     }
   });
@@ -667,7 +667,7 @@ function setupIpcHandlers() {
         installed: false,
         connected: false,
         protectionActive: false,
-        error: error instanceof Error ? error.message : 'Could not connect to Krypton.',
+        error: error instanceof Error ? error.message : 'Could not connect to LeadGaurd.',
       };
     }
   });
@@ -764,17 +764,17 @@ function setupIpcHandlers() {
     const currentVersion = app.getVersion();
     const release = await fetchWindowsRelease();
     if (compareAppVersions(currentVersion, release.version) >= 0) {
-      return { success: false, error: 'Krypton is already up to date.' };
+      return { success: false, error: 'LeadGaurd is already up to date.' };
     }
 
     const unsignedWarning = release.signatureStatus === 'unsigned'
-      ? '\n\nThis installer is not code-signed. Windows may show its normal publisher warning. Krypton will not bypass or disable Windows security.'
+      ? '\n\nThis installer is not code-signed. Windows may show its normal publisher warning. LeadGaurd will not bypass or disable Windows security.'
       : '';
     const confirmation = await dialog.showMessageBox({
       type: 'info',
-      title: 'Update Krypton',
-      message: `Install Krypton ${release.version}?`,
-      detail: `The update will be downloaded and verified, then Krypton will close and the setup wizard will update the existing installation. Your sign-in and settings are kept.${unsignedWarning}`,
+      title: 'Update LeadGaurd',
+      message: `Install LeadGaurd ${release.version}?`,
+      detail: `The update will be downloaded and verified, then LeadGaurd will close and the setup wizard will update the existing installation. Your sign-in and settings are kept.${unsignedWarning}`,
       buttons: ['Update now', 'Later'],
       defaultId: 0,
       cancelId: 1,
@@ -828,7 +828,7 @@ function setupIpcHandlers() {
       throw new Error('The downloaded update failed its integrity check. Nothing was installed.');
     }
 
-    const installerPath = path.join(os.tmpdir(), `Krypton-Security-Setup-${release.version}-${process.pid}.exe`);
+    const installerPath = path.join(os.tmpdir(), `LeadGaurd-Security-Setup-${release.version}-${process.pid}.exe`);
     await fs.writeFile(installerPath, Buffer.concat(chunks, totalBytes));
     const installer = spawn(installerPath, [], { detached: true, stdio: 'ignore', windowsHide: false });
     await new Promise<void>((resolve, reject) => {
@@ -1010,7 +1010,7 @@ function setupIpcHandlers() {
 async function setUsbMonitoringEnabled(enabled: boolean) {
   const token = store.get('token');
   const deviceId = store.get('deviceId');
-  if (!token || !deviceId) return { success: false, error: 'Activate Krypton before changing USB monitoring.' };
+  if (!token || !deviceId) return { success: false, error: 'Activate LeadGaurd before changing USB monitoring.' };
 
   if (!enabled) {
     await usbDlpMonitor.stop();
@@ -1040,7 +1040,7 @@ async function setUsbMonitoringEnabled(enabled: boolean) {
   }
   const heartbeat = await performBackgroundHeartbeat();
   if (!heartbeat.valid || heartbeat.offline) {
-    return { success: false, error: 'Connect to Krypton and validate an active license before enabling USB monitoring.' };
+    return { success: false, error: 'Connect to LeadGaurd and validate an active license before enabling USB monitoring.' };
   }
 
   try {
@@ -1078,7 +1078,7 @@ async function resumeUsbMonitoringIfConsented(heartbeat?: { valid: boolean; offl
   if (!validation.valid || validation.offline) {
     console.warn('[USBMonitoring] Monitoring remains off until the device can validate online.');
     if (store.get('usbMonitoringEnabled')) {
-      usbDlpMonitor.setUnavailable('Monitoring is paused until Krypton can validate online; USB events are not queued while offline.');
+      usbDlpMonitor.setUnavailable('Monitoring is paused until LeadGaurd can validate online; USB events are not queued while offline.');
     }
     return;
   }
@@ -1109,7 +1109,7 @@ async function reportDesktopUsbEvent(event: UsbActivityEvent): Promise<void> {
 
 function reportBrowserSubmission(
   browser: ManagedBrowserKind,
-  result: import('@krypton/shared').PromptScanResult,
+  result: import('@leadgaurd/shared').PromptScanResult,
   hostname: string,
   actionTaken: 'allow' | 'warn' | 'block',
   warningResponse?: 'proceeded' | 'dismissed',

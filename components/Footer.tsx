@@ -24,7 +24,7 @@ export default function Footer() {
             <div className="w-8 h-8 rounded-lg bg-sky-400/10 border border-sky-300/20 flex items-center justify-center text-sky-300">
               <Shield className="w-4 h-4" />
             </div>
-            <span className="font-bold text-white text-base tracking-tight">KRYPTON</span>
+            <span className="font-bold text-white text-base tracking-tight">LEADGAURD</span>
           </div>
           <p className="max-w-md text-xs leading-relaxed text-slate-500">
             Local-first prompt scanning to help teams identify sensitive data before sharing it with AI tools.
