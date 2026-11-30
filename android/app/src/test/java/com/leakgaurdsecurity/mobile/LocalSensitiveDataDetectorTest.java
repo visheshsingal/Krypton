@@ -19,6 +19,16 @@ public final class LocalSensitiveDataDetectorTest {
     }
 
     @Test
+    public void detectsAndRedactsNaturalLanguageDatabaseSecretKey() {
+        String prompt = "my database secret key is dberb2343";
+        LocalSensitiveDataDetector.Detection result = LocalSensitiveDataDetector.find(prompt, true, true);
+
+        assertEquals("dberb2343", result.matchedText);
+        assertEquals("my database secret key is [REDACTED: CREDENTIAL_OR_SECRET]",
+                LocalSensitiveDataDetector.redact(prompt, result));
+    }
+
+    @Test
     public void detectsApiTokens() {
         LocalSensitiveDataDetector.Detection result = LocalSensitiveDataDetector.find(
                 "sk-proj-ABCDEFGHIJKLMNOPQRSTUVWXYZ123456",

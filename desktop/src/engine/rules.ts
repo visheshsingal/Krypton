@@ -102,7 +102,7 @@ export const BUILT_IN_RULES: DetectionRuleDTO[] = [
     name: 'Hardcoded Password in Prompt',
     description: 'Detects explicit password or secret assignment syntax',
     category: 'password',
-    pattern: '(?:password|passwd|api_secret|client_secret|jwt_secret|secret_key|auth_secret|access_secret|db_pass|app_secret)\\s*[:=]\\s*["\']?[^\\s"\']{6,}',
+    pattern: '(?:password|passwd|api_secret|client_secret|jwt_secret|(?:database_?)?secret[_ ]key|auth_secret|access_secret|db_pass|app_secret)\\s*(?:(?:is|equals)\\s*|[:=]\\s*)["\']?[^\\s"\']{6,}',
     riskLevel: 'HIGH',
     action: 'block',
     isEnabled: true,

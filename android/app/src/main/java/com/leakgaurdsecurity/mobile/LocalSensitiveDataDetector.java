@@ -46,6 +46,14 @@ final class LocalSensitiveDataDetector {
         return null;
     }
 
+    static String redact(String text, Detection detection) {
+        if (text == null || detection == null || detection.matchedText.isEmpty()) return "";
+        return text.replace(
+                detection.matchedText,
+                "[REDACTED: " + detection.category.toUpperCase().replace(' ', '_') + "]"
+        );
+    }
+
     private static Detection findAtCursor(String text, Pattern[] patterns, String category) {
         for (Pattern pattern : patterns) {
             Matcher matcher = pattern.matcher(text);

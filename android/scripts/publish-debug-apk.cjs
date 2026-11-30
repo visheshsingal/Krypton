@@ -49,7 +49,7 @@ fs.writeFileSync(
       'The user must enable and select LeakGaurd as the keyboard; this is not device-wide enforcement.',
       'Text entered using another keyboard, paste, dictation, or app-specific editors may bypass checks.',
       'Recognized sensitive patterns are blocked locally without an allow-once option.',
-      'Prompt previews are uploaded only when the company enables redacted prompt logging and are redacted server-side before storage.',
+      'Redacted prompt previews are enabled by default unless company policy disables them; known sensitive values are redacted before storage.',
     ],
   }, null, 2)}\n`,
 );

@@ -227,7 +227,7 @@ public final class LeakGaurdInputMethodService extends InputMethodService {
         if (detection != null
                 && connection.deleteSurroundingText(detection.matchedText.length(), 0)) {
             showBlockedNotice(detection.category);
-            reportBlockedAttempt(detection.category);
+            reportBlockedAttempt(detection.category, before.toString(), detection);
             return true;
         }
         updateBanner();
@@ -301,7 +301,10 @@ public final class LeakGaurdInputMethodService extends InputMethodService {
         connection.sendKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_ENTER));
     }
 
-    private void reportBlockedAttempt(String category) {
+    private void reportBlockedAttempt(
+            String category,
+            String prompt,
+            LocalSensitiveDataDetector.Detection detection) {
         long now = SystemClock.elapsedRealtime();
         if (now - lastBlockedReportElapsed < 2_000) return;
         lastBlockedReportElapsed = now;
@@ -311,10 +314,13 @@ public final class LeakGaurdInputMethodService extends InputMethodService {
                 : info.packageName;
         String eventCategory = category.startsWith("Possible ")
                 || category.equals("Email address")
-                || category.equals("Phone number") ? "pii" : "api_key";
+                || category.equals("Phone number") ? "pii" : "password";
+        String redactedPreview = AndroidPolicy.isRedactedPromptLoggingEnabled(this)
+                ? LocalSensitiveDataDetector.redact(prompt, detection)
+                : null;
         networkExecutor.execute(() -> {
             try {
-                LeakGaurdApi.reportBlockedText(this, targetApp, eventCategory);
+                LeakGaurdApi.reportBlockedText(this, targetApp, eventCategory, redactedPreview);
             } catch (Exception error) {
                 android.util.Log.w("LeakGaurdAndroid", "Could not report a blocked-text event: " + error.getMessage());
             }

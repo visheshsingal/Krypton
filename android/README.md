@@ -1,6 +1,6 @@
 # LeakGaurd Android app
 
-LeakGaurd Protection is a separate Android app package; installing it does not update or replace an earlier LeakGaurd Android app. It uses a custom, user-enabled input method (keyboard) to check text as it is typed. The app signs in to the LeakGaurd service, activates the device, and refreshes the administrator policy and schedule. Recognized sensitive values are blocked locally without an allow-once option. Block events contain metadata only. Redacted prompt previews are enabled by default and can be disabled by the company administrator. Supported submitted text is sent over HTTPS and redacted server-side before it is stored for the dashboard; unknown confidential information may remain.
+LeakGaurd Protection is a separate Android app package; installing it does not update or replace an earlier LeakGaurd Android app. It uses a custom, user-enabled input method (keyboard) to check text as it is typed. The app signs in to the LeakGaurd service, activates the device, and refreshes the administrator policy and schedule. Recognized sensitive values are blocked locally without an allow-once option. Redacted prompt previews are enabled by default and can be disabled by the company administrator. When enabled, supported submitted prompts and blocked prompts are sent over HTTPS with matched values redacted on-device and checked again server-side before storage; other confidential information may remain.
 
 ## Set up the keyboard
 
@@ -19,7 +19,7 @@ Policy timing uses the administrator's schedule and server time. The app refresh
 
 This is not device-wide or tamper-proof enforcement. Android requires the user to enable and select LeakGaurd as the keyboard. Text entered with another keyboard, pasted from the clipboard, dictated, inserted by an app, or entered into a custom editor may not be inspected. The app does not block clipboard paste. Submission activity is reported only for supported keyboard submit actions, not every app-specific send button. Do not rely on this keyboard as the only control for protecting secrets.
 
-The app sends account, device, and policy requests to the LeakGaurd API. It does not send text as it is typed or the matched detection contents. If redacted prompt previews are enabled by company policy, text submitted through the keyboard is sent for server-side redaction before storage. Use synthetic values for testing, never real credentials.
+The app sends account, device, and policy requests to the LeakGaurd API. It does not send text as it is typed or raw matched secret values. If redacted prompt previews are enabled by company policy, supported submitted prompts and blocked prompts are sent as redacted previews. Use synthetic values for testing, never real credentials.
 
 ## Build a local debug APK
 

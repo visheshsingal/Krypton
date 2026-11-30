@@ -69,7 +69,11 @@ final class LeakGaurdApi {
         return heartbeat;
     }
 
-    static void reportBlockedText(Context context, String targetApp, String category) throws Exception {
+    static void reportBlockedText(
+            Context context,
+            String targetApp,
+            String category,
+            String redactedPreview) throws Exception {
         JSONObject body = new JSONObject();
         body.put("deviceId", deviceId(context));
         body.put("targetApp", targetApp);
@@ -80,6 +84,9 @@ final class LeakGaurdApi {
         body.put("category", category);
         body.put("actionTaken", "block");
         body.put("explanation", "LeakGaurd blocked a recognized sensitive value in the Android keyboard.");
+        if (redactedPreview != null && !redactedPreview.isEmpty()) {
+            body.put("redactedPreview", redactedPreview);
+        }
         authorizedPost(context, "/desktop/events", body);
     }
 

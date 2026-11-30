@@ -94,6 +94,15 @@ describe('AI Prompt Security Engine - Local Deterministic Scanner', () => {
     expect(result.redactedPrompt).toContain('[REDACTED: PASSWORD_IN_PROMPT]');
   });
 
+  test('blocks and redacts a natural-language database secret key', () => {
+    const result = engine.scan('my database secret key is dberb2343');
+
+    expect(result.action).toBe('block');
+    expect(result.matches.map((match) => match.ruleCode)).toContain('PASSWORD_IN_PROMPT');
+    expect(result.redactedPrompt).not.toContain('dberb2343');
+    expect(result.redactedPrompt).toContain('[REDACTED: PASSWORD_IN_PROMPT]');
+  });
+
   test('7b. Detects and blocks typical .env file with secrets and connection strings', () => {
     const envFileContent = `
 PORT=3000
