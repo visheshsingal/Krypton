@@ -27,7 +27,7 @@ export async function GET(req: NextRequest) {
     const limitParam = searchParams.get('limit');
     const pageParam = searchParams.get('page');
 
-    const filter: any = { companyId };
+    const filter: any = { companyId, sourcePlatform: { $ne: 'android' } };
     if (riskLevel) filter.riskLevel = riskLevel;
     if (actionTaken) filter.actionTaken = actionTaken;
     if (category) filter.category = category;

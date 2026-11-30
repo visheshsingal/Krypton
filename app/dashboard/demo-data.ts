@@ -73,7 +73,7 @@ export function createDashboardDemoData() {
       blockCriticalRisk: true,
       blockHighRisk: true,
       warnMediumRisk: true,
-      redactedPromptLoggingEnabled: false,
+      redactedPromptLoggingEnabled: true,
       customRules: [
         { ruleCode: 'NORTHSTAR_INTERNAL', name: 'Northstar confidential terms', pattern: 'NORTHSTAR-PRIVATE', riskLevel: 'HIGH', isEnabled: true, isBuiltIn: false },
         { ruleCode: 'PROJECT_ORBIT', name: 'Project Orbit identifier', pattern: 'PROJECT-ORBIT', riskLevel: 'MEDIUM', isEnabled: true, isBuiltIn: false },

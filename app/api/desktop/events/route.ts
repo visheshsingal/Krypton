@@ -91,7 +91,7 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    let redactedPreview = '[No prompt preview captured]';
+    let redactedPreview = '[Prompt preview unavailable]';
     if (isPromptSubmission || (typeof rawRedactedPreview === 'string' && rawRedactedPreview.trim().length > 0)) {
       const policy = await SecurityPolicy.findOne({ companyId: auth.user.companyId });
       if (policy?.redactedPromptLoggingEnabled === true && typeof rawRedactedPreview === 'string' && rawRedactedPreview.trim().length > 0) {

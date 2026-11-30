@@ -140,7 +140,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Extension event rate limit reached.' }, { status: 429 });
     }
 
-    let redactedPreview = '[No prompt content captured]';
+    let redactedPreview = '[Prompt preview unavailable]';
     if (promptPreview) {
       const companyRules = policy?.customRules.map((rule) => ({
         ruleCode: rule.ruleCode,

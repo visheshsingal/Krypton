@@ -42,6 +42,15 @@ import {
 import * as XLSX from 'xlsx';
 import { createDashboardDemoData } from './demo-data';
 
+function isUnavailablePromptPreview(preview: unknown): boolean {
+  return typeof preview !== 'string'
+    || !preview.trim()
+    || preview.startsWith('[Prompt preview')
+    || preview.startsWith('[No prompt')
+    || preview.startsWith('[Prompt text unavailable]')
+    || preview.startsWith('[Preview withheld');
+}
+
 export default function CompanyDashboard() {
   const router = useRouter();
   const [loading, setLoading] = useState(true);
@@ -1155,11 +1164,10 @@ export default function CompanyDashboard() {
               { id: 'overview', label: 'Overview', icon: Shield },
               { id: 'employees', label: 'Employee Directory', icon: Users },
               { id: 'ai-safety', label: 'AI safety scores', icon: Award },
-              { id: 'license', label: 'Company License', icon: Key },
               { id: 'devices', label: 'Devices', icon: Laptop },
               { id: 'android', label: 'Android devices', icon: Laptop },
               { id: 'android-activity', label: 'Android activity', icon: Activity },
-              { id: 'incidents', label: 'Activity', icon: AlertTriangle },
+              { id: 'incidents', label: 'PC activities', icon: AlertTriangle },
               { id: 'usb', label: 'USB activity', icon: HardDrive },
             ] as const).map(({ id, label, icon: Icon }) => (
               <button
@@ -1228,13 +1236,6 @@ export default function CompanyDashboard() {
                   </div>
 
                   <div className="shrink-0 flex sm:flex-col items-center sm:items-end justify-between border-t border-slate-800/80 pt-3 md:border-0 md:pt-0">
-                    <button
-                      onClick={() => setActiveTab('license')}
-                      className="flex items-center gap-1.5 rounded-xl bg-sky-400 px-4 py-2 text-xs font-semibold text-slate-950 transition hover:bg-sky-300"
-                    >
-                      <Key className="h-3.5 w-3.5" />
-                      <span>Manage License & Activation</span>
-                    </button>
                     {license?.expiresAt && (
                       <span className="mt-2 text-[11px] text-slate-500">
                         Renews / expires {new Date(license.expiresAt).toLocaleDateString()}
@@ -1333,7 +1334,7 @@ export default function CompanyDashboard() {
 
               <div className="rounded-2xl border border-slate-800/80 bg-[#0b1220] p-5 sm:p-6 space-y-4">
                 <div className="flex items-center justify-between">
-                  <h2 className="text-base font-semibold text-white">Recent activity</h2>
+                  <h2 className="text-base font-semibold text-white">Recent PC activity</h2>
                   <button
                     onClick={() => setActiveTab('incidents')}
                     className="text-xs font-medium text-sky-300 hover:text-sky-200"
@@ -1371,7 +1372,7 @@ export default function CompanyDashboard() {
                           </div>
                           <div className="truncate text-xs text-slate-400">
                             <span className="font-medium text-slate-300">{evt.ruleName}</span>
-                            {evt.redactedPreview && !evt.redactedPreview.startsWith('[Prompt withheld') && !evt.redactedPreview.startsWith('[Preview withheld') && (
+                            {!isUnavailablePromptPreview(evt.redactedPreview) && (
                               <span className="ml-1.5 font-mono text-sky-300/90">
                                 · &ldquo;{evt.redactedPreview.length > 90 ? evt.redactedPreview.slice(0, 90) + '…' : evt.redactedPreview}&rdquo;
                               </span>
@@ -2294,9 +2295,9 @@ export default function CompanyDashboard() {
                     <div>
                       <div className="font-semibold text-slate-200">Log redacted AI prompt previews</div>
                       <div className="max-w-2xl text-slate-500">
-                        When enabled, the dashboard records allowed and blocked submission attempts. Built-in and
+                        Enabled by default, this records allowed and blocked submission attempts. Built-in and
                         company-defined patterns are redacted locally and checked again by the server. Other prompt
-                        text may still contain confidential information. Off by default.
+                        text may still contain confidential information. Disable it to stop recording future previews.
                       </div>
                     </div>
                     <button
@@ -2411,7 +2412,7 @@ export default function CompanyDashboard() {
               </div>
 
               <div className="rounded-xl border border-sky-400/20 bg-sky-400/[0.05] p-4 text-xs leading-5 text-slate-300">
-                Prompt previews are stored only when <strong className="text-white">Redacted prompt previews</strong> are enabled in Activity settings.
+                Redacted prompt previews are enabled by default and can be disabled in PC activities settings.
                 Text is sent over HTTPS and redacted on the server before storage; unrecognized confidential text may remain.
                 Block events contain detection metadata only, never the matched secret.
               </div>
@@ -2464,9 +2465,15 @@ export default function CompanyDashboard() {
                               item.actionTaken === 'block' ? 'bg-red-500/20 text-red-300' : 'bg-emerald-500/10 text-emerald-300'
                             }`}>{item.actionTaken}</span>
                           )}
-                          {item.redactedPreview && !item.redactedPreview.startsWith('[Prompt withheld') && !item.redactedPreview.startsWith('[Preview withheld')
+                          {!isUnavailablePromptPreview(item.redactedPreview)
                             ? <div className="mt-1 whitespace-pre-wrap break-words font-mono text-[11px] text-slate-200">{item.redactedPreview}</div>
-                            : <span className="text-slate-500">{item.explanation || 'No prompt preview recorded'}</span>}
+                            : <span className="text-slate-500">
+                                {item.kind === 'prompt_submission'
+                                  ? policy?.redactedPromptLoggingEnabled
+                                    ? 'Prompt preview unavailable for this event.'
+                                    : 'Prompt previews are disabled. Enable them in PC activities to capture future submissions.'
+                                  : item.explanation || 'No prompt preview is recorded for this event.'}
+                              </span>}
                         </td>
                       </tr>
                     ))}
@@ -2481,9 +2488,9 @@ export default function CompanyDashboard() {
             <div className="mx-auto max-w-6xl space-y-6">
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div>
-                  <h1 className="text-2xl font-semibold tracking-tight text-white">Activity</h1>
+                  <h1 className="text-2xl font-semibold tracking-tight text-white">PC activities</h1>
                   <p className="mt-1 text-sm text-slate-400">
-                    Prompt and locally scanned file-submission attempts reported by connected browsers and devices.
+                    Prompt and locally scanned file-submission attempts reported by enrolled PCs and browser extensions. Android events are shown separately.
                   </p>
                 </div>
                 <button
@@ -2500,8 +2507,8 @@ export default function CompanyDashboard() {
                 <div>
                   <div className="text-sm font-medium text-slate-200">Redacted prompt previews</div>
                   <p className="mt-1 max-w-3xl text-xs leading-5 text-slate-500">
-                    Optional. When enabled, allowed and blocked attempts are logged with known sensitive values redacted.
-                    Unrecognized confidential text may remain. Off by default.
+                    When enabled, allowed and blocked prompt attempts are logged with known sensitive values redacted.
+                    Other confidential text may remain. On by default; disable this setting to stop future prompt previews.
                   </p>
                 </div>
                 <button
@@ -2626,7 +2633,7 @@ export default function CompanyDashboard() {
                           {evt.actionTaken}
                         </td>
                         <td className="p-4 font-mono text-[11px] text-slate-300 max-w-md">
-                          {evt.redactedPreview && !evt.redactedPreview.startsWith('[Prompt withheld') && !evt.redactedPreview.startsWith('[Preview withheld') ? (
+                          {!isUnavailablePromptPreview(evt.redactedPreview) ? (
                             <div className="space-y-1">
                               <div className="rounded border border-slate-800 bg-slate-950/80 p-2 text-slate-200 select-text line-clamp-3 whitespace-pre-wrap break-words">
                                 {evt.redactedPreview}
@@ -2641,7 +2648,11 @@ export default function CompanyDashboard() {
                               )}
                             </div>
                           ) : (
-                            <span className="text-slate-500 italic">{evt.redactedPreview || 'No prompt preview recorded'}</span>
+                            <span className="text-slate-500 italic">
+                              {policy?.redactedPromptLoggingEnabled
+                                ? 'Prompt preview was unavailable for this event.'
+                                : 'Prompt previews are disabled. Enable them to capture future submissions.'}
+                            </span>
                           )}
                         </td>
                       </tr>

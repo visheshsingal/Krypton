@@ -36,8 +36,8 @@ final class AndroidPolicy {
                 || securityPolicy.optBoolean("enableSecretDetection", true);
         boolean piiEnabled = securityPolicy == null
                 || securityPolicy.optBoolean("enablePiiDetection", true);
-        boolean promptLoggingEnabled = securityPolicy != null
-                && securityPolicy.optBoolean("redactedPromptLoggingEnabled", false);
+        boolean promptLoggingEnabled = securityPolicy == null
+                || securityPolicy.optBoolean("redactedPromptLoggingEnabled", true);
         String ownership = response.optString("ownership", "company");
         long graceHours = response.optLong("offlineGraceHours", 72);
         int bootCount = currentBootCount(context);

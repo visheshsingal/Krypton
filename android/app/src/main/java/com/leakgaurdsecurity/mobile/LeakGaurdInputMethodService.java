@@ -289,10 +289,13 @@ public final class LeakGaurdInputMethodService extends InputMethodService {
             int action = info.actionId != 0
                     ? info.actionId
                     : info.imeOptions & EditorInfo.IME_MASK_ACTION;
-            if (action != EditorInfo.IME_ACTION_NONE && action != EditorInfo.IME_ACTION_UNSPECIFIED) {
+            if (action == EditorInfo.IME_ACTION_SEND
+                    || action == EditorInfo.IME_ACTION_GO
+                    || action == EditorInfo.IME_ACTION_DONE) {
                 connection.performEditorAction(action);
                 return;
             }
+            if (action == EditorInfo.IME_ACTION_NEXT || action == EditorInfo.IME_ACTION_SEARCH) return;
         }
         connection.sendKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_ENTER));
         connection.sendKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_ENTER));
@@ -324,9 +327,7 @@ public final class LeakGaurdInputMethodService extends InputMethodService {
             int action = info.actionId != 0
                     ? info.actionId
                     : info.imeOptions & EditorInfo.IME_MASK_ACTION;
-            if (action != EditorInfo.IME_ACTION_SEND
-                    && action != EditorInfo.IME_ACTION_GO
-                    && action != EditorInfo.IME_ACTION_DONE) return;
+            if (action == EditorInfo.IME_ACTION_NEXT || action == EditorInfo.IME_ACTION_SEARCH) return;
         }
         CharSequence before = connection.getTextBeforeCursor(5000, 0);
         if (before == null || before.toString().trim().isEmpty()) return;

@@ -27,14 +27,14 @@ export default function PrivacyPage() {
           <section className="space-y-2">
             <h2 className="text-lg font-bold text-slate-900">3. Browser Extension</h2>
             <p>
-              When an authorized user activates the LeakGaurd Chrome or Edge extension, supported AI-site prompts are scanned locally. By default, the extension sends the site hostname and bounded event metadata for blocked submissions without prompt text. A company administrator may opt in to logging redacted prompt previews for allowed and blocked submission attempts. Those previews are redacted locally and checked again on the server, but may still contain confidential text that the configured rules do not detect. The extension checks its license and company policy with LeakGaurd periodically and may use the last valid policy during the account's configured offline grace period.
+              When an authorized user activates the LeakGaurd Chrome or Edge extension, supported AI-site prompts are scanned locally. Redacted prompt previews are enabled by default and can be disabled by a company administrator. Those previews are redacted locally and checked again on the server, but may still contain confidential text that the configured rules do not detect. The extension checks its license and company policy with LeakGaurd periodically and may use the last valid policy during the account's configured offline grace period.
             </p>
           </section>
 
           <section className="space-y-2">
             <h2 className="text-lg font-bold text-slate-900">4. Android App</h2>
             <p>
-              The optional LeakGaurd Android keyboard checks text typed through that keyboard on-device and skips password-entry fields. Recognized sensitive patterns are blocked locally. Other keyboards, pasted text, dictation, and app-specific editors may bypass checks. When a company administrator enables redacted prompt previews, text submitted through supported keyboard actions is sent over HTTPS and redacted on the server before storage; unrecognized confidential information may remain in a preview. Block events contain detection metadata, not the matched secret. In-app account switches are recorded with the employee and server timestamp.
+              The optional LeakGaurd Android keyboard checks text typed through that keyboard on-device and skips password-entry fields. Recognized sensitive patterns are blocked locally. Other keyboards, pasted text, dictation, and app-specific editors may bypass checks. Redacted prompt previews are enabled by default and can be disabled by a company administrator. Submitted text is sent over HTTPS and redacted on the server before storage; unrecognized confidential information may remain in a preview. Block events contain detection metadata, not the matched secret. In-app account switches are recorded with the employee and server timestamp.
             </p>
           </section>
 
