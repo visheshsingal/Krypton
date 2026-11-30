@@ -69,6 +69,50 @@ final class LeakGaurdApi {
         return heartbeat;
     }
 
+    static void reportBlockedText(Context context, String targetApp, String category) throws Exception {
+        JSONObject body = new JSONObject();
+        body.put("deviceId", deviceId(context));
+        body.put("targetApp", targetApp);
+        body.put("eventType", "security_detection");
+        body.put("riskLevel", "CRITICAL");
+        body.put("ruleCode", "ANDROID_SENSITIVE_TEXT_BLOCKED");
+        body.put("ruleName", "Sensitive text blocked on Android");
+        body.put("category", category);
+        body.put("actionTaken", "block");
+        body.put("explanation", "LeakGaurd blocked a recognized sensitive value in the Android keyboard.");
+        authorizedPost(context, "/desktop/events", body);
+    }
+
+    static void reportPromptSubmission(Context context, String targetApp, String prompt) throws Exception {
+        JSONObject body = new JSONObject();
+        body.put("deviceId", deviceId(context));
+        body.put("targetApp", targetApp);
+        body.put("eventType", "prompt_submission");
+        body.put("riskLevel", "LOW");
+        body.put("ruleCode", "ANDROID_TEXT_SUBMITTED");
+        body.put("ruleName", "Text submitted from Android keyboard");
+        body.put("actionTaken", "allow");
+        body.put("explanation", "Text was submitted through the LeakGaurd Android keyboard. The server stores only a redacted preview when company policy enables it.");
+        body.put("redactedPreview", prompt);
+        authorizedPost(context, "/desktop/events", body);
+    }
+
+    static void signOut(Context context) throws Exception {
+        JSONObject body = new JSONObject();
+        body.put("deviceId", deviceId(context));
+        String refreshToken = SecureSessionStore.refreshToken(context);
+        if (refreshToken != null) body.put("refreshToken", refreshToken);
+        authorizedPost(context, "/mobile/logout", body);
+        SecureSessionStore.clear(context);
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                .remove("userEmail")
+                .remove("policy")
+                .putBoolean("policyValidated", false)
+                .putBoolean("allowEmployeeBypassWarning", false)
+                .putBoolean("redactedPromptLoggingEnabled", false)
+                .apply();
+    }
+
     private static JSONObject authorizedPost(Context context, String path, JSONObject body) throws Exception {
         String token = SecureSessionStore.accessToken(context);
         if (token == null) throw new IllegalStateException("Sign in to connect this device.");
@@ -97,6 +141,9 @@ final class LeakGaurdApi {
             throw new IllegalStateException("Your sign-in expired. Sign in again.");
         }
         SecureSessionStore.save(context, newAccessToken, newRefreshToken);
+        if ("/mobile/logout".equals(path)) {
+            body.put("refreshToken", newRefreshToken);
+        }
         return parseAuthorizedResponse(context, request(path, body, newAccessToken));
     }
 
@@ -162,6 +209,11 @@ final class LeakGaurdApi {
                 .putBoolean("policyValidated", false)
                 .putBoolean("allowEmployeeBypassWarning", false)
                 .apply();
+    }
+
+    private static String deviceId(Context context) {
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getString("deviceId", "");
     }
 
     private static final class HttpResult {

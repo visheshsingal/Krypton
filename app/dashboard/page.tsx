@@ -52,6 +52,7 @@ export default function CompanyDashboard() {
   const [devices, setDevices] = useState<any[]>([]);
   const [policy, setPolicy] = useState<any>(null);
   const [events, setEvents] = useState<any[]>([]);
+  const [androidActivity, setAndroidActivity] = useState<any[]>([]);
   const [usbEvents, setUsbEvents] = useState<any[]>([]);
   const [usbMonitoredDevices, setUsbMonitoredDevices] = useState<any[]>([]);
   const [analytics, setAnalytics] = useState<any>(null);
@@ -63,7 +64,7 @@ export default function CompanyDashboard() {
   const [aiStats, setAiStats] = useState<any>(null);
   const [aiStatsLoading, setAiStatsLoading] = useState(false);
   const [aiStatsError, setAiStatsError] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<'overview' | 'employees' | 'ai-safety' | 'license' | 'devices' | 'android' | 'incidents' | 'usb'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'employees' | 'ai-safety' | 'license' | 'devices' | 'android' | 'android-activity' | 'incidents' | 'usb'>('overview');
   const [policySaveError, setPolicySaveError] = useState<string | null>(null);
 
   // Filter state for incidents
@@ -278,7 +279,7 @@ export default function CompanyDashboard() {
     try {
       const headers = { Authorization: `Bearer ${token}` };
 
-      const [resOverview, resEmp, resDev, resPol, resEvt, resAna, resUsb, resAiSafety] = await Promise.all([
+      const [resOverview, resEmp, resDev, resPol, resEvt, resAna, resUsb, resAiSafety, resAndroidActivity] = await Promise.all([
         fetch('/api/company/overview', { headers }),
         fetch('/api/company/employees', { headers }),
         fetch('/api/company/devices', { headers }),
@@ -287,6 +288,7 @@ export default function CompanyDashboard() {
         fetch('/api/company/analytics', { headers }),
         fetch('/api/company/usb-events', { headers }),
         fetch('/api/company/ai-safety', { headers }),
+        fetch('/api/company/android-activity', { headers }),
       ]);
 
       if (resOverview.ok) setCompanyData(await resOverview.json());
@@ -306,6 +308,10 @@ export default function CompanyDashboard() {
       if (resEvt.ok) {
         const d = await resEvt.json();
         setEvents(d.events || []);
+      }
+      if (resAndroidActivity.ok) {
+        const data = await resAndroidActivity.json();
+        setAndroidActivity(data.events || []);
       }
       if (resAna.ok) {
         setAnalytics(await resAna.json());
@@ -331,6 +337,7 @@ export default function CompanyDashboard() {
     setDevices(data.devices);
     setPolicy(data.policy);
     setEvents(data.events);
+    setAndroidActivity([]);
     setUsbEvents(data.usbEvents);
     setUsbMonitoredDevices(data.usbMonitoredDevices);
     setAnalytics(data.analytics);
@@ -359,6 +366,7 @@ export default function CompanyDashboard() {
     setDevices([]);
     setPolicy(null);
     setEvents([]);
+    setAndroidActivity([]);
     setUsbEvents([]);
     setUsbMonitoredDevices([]);
     setAnalytics(null);
@@ -1150,6 +1158,7 @@ export default function CompanyDashboard() {
               { id: 'license', label: 'Company License', icon: Key },
               { id: 'devices', label: 'Devices', icon: Laptop },
               { id: 'android', label: 'Android devices', icon: Laptop },
+              { id: 'android-activity', label: 'Android activity', icon: Activity },
               { id: 'incidents', label: 'Activity', icon: AlertTriangle },
               { id: 'usb', label: 'USB activity', icon: HardDrive },
             ] as const).map(({ id, label, icon: Icon }) => (
@@ -2104,7 +2113,7 @@ export default function CompanyDashboard() {
                 </h1>
                 <p className="mt-1 text-sm text-slate-400">
                   {activeTab === 'android'
-                    ? 'Android text checks are opt-in and run locally on each phone. This app does not enroll phones or report detections to this dashboard.'
+                    ? 'Manage enrolled Android phones. Sensitive-text blocks and account activity are available in the Android activity tab.'
                     : 'See connected devices and manage access.'}
                 </p>
               </div>
@@ -2388,6 +2397,81 @@ export default function CompanyDashboard() {
                     ))}
                   </div>
                 )}
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'android-activity' && (
+            <div className="mx-auto max-w-6xl space-y-6">
+              <div>
+                <h1 className="text-2xl font-semibold tracking-tight text-white">Android activity</h1>
+                <p className="mt-1 text-sm text-slate-400">
+                  Sensitive-text blocks, keyboard submissions, and in-app account changes from enrolled Android devices.
+                </p>
+              </div>
+
+              <div className="rounded-xl border border-sky-400/20 bg-sky-400/[0.05] p-4 text-xs leading-5 text-slate-300">
+                Prompt previews are stored only when <strong className="text-white">Redacted prompt previews</strong> are enabled in Activity settings.
+                Text is sent over HTTPS and redacted on the server before storage; unrecognized confidential text may remain.
+                Block events contain detection metadata only, never the matched secret.
+              </div>
+
+              <div className="overflow-x-auto rounded-2xl border border-slate-800/80 bg-[#0b1220]">
+                <table className="w-full text-left text-xs">
+                  <thead className="border-b border-slate-800 bg-slate-950/80 font-semibold text-slate-400">
+                    <tr>
+                      <th className="p-4">Time</th>
+                      <th className="p-4">Employee</th>
+                      <th className="p-4">Device / app</th>
+                      <th className="p-4">Activity</th>
+                      <th className="p-4">Outcome / redacted prompt</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-800/60">
+                    {androidActivity.length === 0 ? (
+                      <tr>
+                        <td colSpan={5} className="p-10 text-center text-sm text-slate-500">
+                          No Android activity has been reported yet.
+                        </td>
+                      </tr>
+                    ) : androidActivity.map((item) => (
+                      <tr key={item.id} className="align-top text-slate-300 hover:bg-slate-800/30">
+                        <td className="whitespace-nowrap p-4 font-mono text-[11px] text-slate-500">
+                          {new Date(item.timestamp).toLocaleString()}
+                        </td>
+                        <td className="p-4">
+                          <div className="font-semibold text-white">{item.userName || item.userEmail || 'Unknown user'}</div>
+                          {item.userName && <div className="text-[11px] text-slate-500">{item.userEmail}</div>}
+                          {item.previousUserEmail && (
+                            <div className="mt-1 text-[11px] text-slate-400">Previous: {item.previousUserEmail}</div>
+                          )}
+                        </td>
+                        <td className="p-4">
+                          <div>{item.deviceName || 'Android device'}</div>
+                          <div className="mt-1 break-all font-mono text-[10px] text-slate-500">
+                            {item.targetApp || item.deviceId}
+                          </div>
+                        </td>
+                        <td className="p-4">
+                          <div className="font-semibold uppercase text-sky-300">
+                            {String(item.ruleName || item.kind).replaceAll('_', ' ')}
+                          </div>
+                          {item.category && <div className="mt-1 text-[11px] text-slate-500">{item.category}</div>}
+                        </td>
+                        <td className="max-w-xl p-4">
+                          {item.actionTaken && (
+                            <span className={`mr-2 rounded px-2 py-0.5 text-[10px] font-bold uppercase ${
+                              item.actionTaken === 'block' ? 'bg-red-500/20 text-red-300' : 'bg-emerald-500/10 text-emerald-300'
+                            }`}>{item.actionTaken}</span>
+                          )}
+                          {item.redactedPreview && !item.redactedPreview.startsWith('[Prompt withheld') && !item.redactedPreview.startsWith('[Preview withheld')
+                            ? <div className="mt-1 whitespace-pre-wrap break-words font-mono text-[11px] text-slate-200">{item.redactedPreview}</div>
+                            : <span className="text-slate-500">{item.explanation || 'No prompt preview recorded'}</span>}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
             </div>
           )}

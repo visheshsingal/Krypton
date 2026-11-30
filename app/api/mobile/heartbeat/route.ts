@@ -27,11 +27,13 @@ export async function POST(req: NextRequest) {
       deviceId,
       platform: 'android',
     });
-    if (!device || device.status === 'revoked') {
+    if (!device || device.status !== 'active') {
       return NextResponse.json({
         valid: false,
-        status: 'revoked',
-        message: 'This Android device was revoked or is not registered.',
+        status: device?.status === 'revoked' ? 'revoked' : 'inactive',
+        message: device?.status === 'revoked'
+          ? 'This Android device was revoked.'
+          : 'This Android device is signed out or is not registered.',
       }, { status: 403 });
     }
 

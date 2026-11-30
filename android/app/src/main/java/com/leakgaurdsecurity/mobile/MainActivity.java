@@ -137,12 +137,12 @@ public final class MainActivity extends Activity {
         LinearLayout hero = new LinearLayout(this);
         hero.setOrientation(LinearLayout.VERTICAL);
         hero.setPadding(dp(20), dp(20), dp(20), dp(20));
-        hero.setBackground(rounded(Color.rgb(15, 23, 42), 18, Color.rgb(15, 23, 42)));
-        hero.addView(text("ANDROID DEVICE PROTECTION", 11, Color.rgb(147, 197, 253), true), params(0, 0, 0, 10));
-        hero.addView(text("Keep sensitive data\nout of AI chats.", 27, Color.WHITE, true), params(0, 0, 0, 9));
+        hero.setBackground(rounded(Color.WHITE, 18, Color.rgb(191, 219, 254)));
+        hero.addView(text("ANDROID DEVICE PROTECTION", 11, BLUE, true), params(0, 0, 0, 10));
+        hero.addView(text("Keep sensitive data\nout of AI chats.", 27, INK, true), params(0, 0, 0, 9));
         hero.addView(text(
-                "LeakGaurd checks for recognizable secrets and personal data as you type with this keyboard.",
-                14, Color.rgb(203, 213, 225), false));
+                "Sensitive text is checked on this phone as you type with the LeakGaurd keyboard.",
+                14, MUTED, false));
         page.addView(hero, params(0, 0, 0, 16));
 
         LinearLayout statusCard = card();
@@ -185,10 +185,10 @@ public final class MainActivity extends Activity {
                 "API keys, passwords and database credentials, plus recognizable emails, phone numbers, and selected government/payment ID formats.",
                 13, MUTED, false), params(0, 0, 0, 10));
         detection.addView(text(
-                "Ordinary questions are allowed. LeakGaurd does not understand every prompt or identify all confidential context; only detected patterns are held for your choice.",
+                "Recognized sensitive values are removed and blocked immediately. Ordinary questions are allowed; this pattern check does not understand every prompt or identify all confidential context.",
                 13, INK, false), params(0, 0, 0, 10));
         detection.addView(text(
-                "Checks happen on-device. Pasting, dictation, another keyboard, or app-specific editors may bypass them.",
+                "Checks run locally. This keyboard cannot guarantee checks for pasted text, dictation, another keyboard, or app-specific editors.",
                 12, MUTED, false));
         page.addView(detection, params(0, 0, 0, 16));
 
@@ -199,14 +199,24 @@ public final class MainActivity extends Activity {
                 "With LeakGaurd selected in a text field, type: My password is Demo-Pass-123!",
                 13, INK, true), params(0, 0, 0, 6));
         test.addView(text(
-                "The sensitive value should be removed. Allow once appears only when company policy permits it; otherwise it stays blocked.",
+                "The password value should be removed immediately. This Android build does not offer an Allow once option.",
                 12, MUTED, false));
         page.addView(test, params(0, 0, 0, 18));
 
         TextView identity = text(
                 getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("userEmail", ""),
+                12, INK, true);
+        page.addView(identity, params(0, 3, 0, 8));
+        TextView activityPrivacy = text(
+                AndroidPolicy.isRedactedPromptLoggingEnabled(this)
+                        ? "Admin prompt previews are enabled. Submitted text is sent over HTTPS for server-side redaction before storage."
+                        : "Admin prompt previews are disabled. Detection events contain no typed value.",
                 12, MUTED, false);
-        page.addView(identity, params(0, 3, 0, 0));
+        activityPrivacy.setTag("prompt-logging-status");
+        page.addView(activityPrivacy, params(0, 0, 0, 12));
+        Button switchAccount = button("Switch account", false);
+        page.addView(switchAccount);
+        switchAccount.setOnClickListener(view -> signOut(switchAccount));
         scroll.addView(page);
         setContentView(scroll);
         updateKeyboardStatus();
@@ -239,6 +249,30 @@ public final class MainActivity extends Activity {
         });
     }
 
+    private void signOut(Button button) {
+        button.setEnabled(false);
+        button.setText("Signing out…");
+        executor.execute(() -> {
+            try {
+                LeakGaurdApi.signOut(this);
+                AndroidPolicy.invalidate(this);
+                runOnUiThread(this::renderSignIn);
+            } catch (Exception error) {
+                runOnUiThread(() -> {
+                    if (button.isAttachedToWindow()) {
+                        button.setEnabled(true);
+                        button.setText("Switch account");
+                    }
+                    new android.app.AlertDialog.Builder(this)
+                            .setTitle("Could not switch account")
+                            .setMessage(error.getMessage())
+                            .setPositiveButton("OK", null)
+                            .show();
+                });
+            }
+        });
+    }
+
     private void refreshPolicy() {
         if (!hasSession()) return;
         executor.execute(() -> {
@@ -258,6 +292,7 @@ public final class MainActivity extends Activity {
         if (!(getWindow().getDecorView() instanceof android.view.ViewGroup root)) return;
         TextView status = root.findViewWithTag("policy-status");
         TextView schedule = root.findViewWithTag("policy-schedule");
+        TextView promptLogging = root.findViewWithTag("prompt-logging-status");
         if (status == null || schedule == null) return;
 
         boolean active = AndroidPolicy.isActive(this);
@@ -268,6 +303,11 @@ public final class MainActivity extends Activity {
                 : "Protection inactive · checks paused");
         status.setTextColor(active && checksEnabled ? Color.rgb(29, 78, 216) : Color.rgb(180, 83, 9));
         schedule.setText(AndroidPolicy.describeSchedule(this));
+        if (promptLogging != null) {
+            promptLogging.setText(AndroidPolicy.isRedactedPromptLoggingEnabled(this)
+                    ? "Admin prompt previews are enabled. Submitted text is sent over HTTPS for server-side redaction before storage."
+                    : "Admin prompt previews are disabled. Detection events contain no typed value.");
+        }
         updateKeyboardStatus();
     }
 
@@ -324,7 +364,7 @@ public final class MainActivity extends Activity {
         LinearLayout mark = new LinearLayout(this);
         mark.setGravity(Gravity.CENTER);
         mark.setBackground(rounded(BLUE, 12, BLUE));
-        TextView icon = text("K", 19, Color.WHITE, true);
+        TextView icon = text("L", 19, Color.WHITE, true);
         mark.addView(icon);
         brand.addView(mark, new LinearLayout.LayoutParams(dp(38), dp(38)));
         TextView title = text("LeakGaurd", 16, INK, true);

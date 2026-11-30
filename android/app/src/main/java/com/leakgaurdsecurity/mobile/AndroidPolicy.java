@@ -36,6 +36,8 @@ final class AndroidPolicy {
                 || securityPolicy.optBoolean("enableSecretDetection", true);
         boolean piiEnabled = securityPolicy == null
                 || securityPolicy.optBoolean("enablePiiDetection", true);
+        boolean promptLoggingEnabled = securityPolicy != null
+                && securityPolicy.optBoolean("redactedPromptLoggingEnabled", false);
         String ownership = response.optString("ownership", "company");
         long graceHours = response.optLong("offlineGraceHours", 72);
         int bootCount = currentBootCount(context);
@@ -45,6 +47,7 @@ final class AndroidPolicy {
                 .putBoolean("allowEmployeeBypassWarning", allowOnce)
                 .putBoolean("enableSecretDetection", secretsEnabled)
                 .putBoolean("enablePiiDetection", piiEnabled)
+                .putBoolean("redactedPromptLoggingEnabled", promptLoggingEnabled)
                 .putString("ownership", ownership)
                 .putLong("serverTimeMs", serverTimeMs)
                 .putLong("syncElapsedMs", SystemClock.elapsedRealtime())
@@ -108,6 +111,11 @@ final class AndroidPolicy {
     static boolean isPiiDetectionEnabled(Context context) {
         return isActive(context)
                 && preferences(context).getBoolean("enablePiiDetection", true);
+    }
+
+    static boolean isRedactedPromptLoggingEnabled(Context context) {
+        return isActive(context)
+                && preferences(context).getBoolean("redactedPromptLoggingEnabled", false);
     }
 
     static void invalidate(Context context) {

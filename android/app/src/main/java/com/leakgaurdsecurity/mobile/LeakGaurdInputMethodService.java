@@ -24,16 +24,14 @@ public final class LeakGaurdInputMethodService extends InputMethodService {
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final ExecutorService networkExecutor = Executors.newSingleThreadExecutor();
     private LinearLayout keyboard;
-    private LinearLayout decisionBar;
     private TextView banner;
-    private String heldText;
-    private String heldCategory;
     private boolean secureField;
     private boolean ownAppField;
     private boolean shifted;
     private boolean symbols;
     private boolean inputActive;
     private long lastHeartbeatElapsed;
+    private long lastBlockedReportElapsed;
     private final Runnable heartbeatLoop = new Runnable() {
         @Override
         public void run() {
@@ -48,7 +46,7 @@ public final class LeakGaurdInputMethodService extends InputMethodService {
         keyboard = new LinearLayout(this);
         keyboard.setOrientation(LinearLayout.VERTICAL);
         keyboard.setPadding(dp(8), dp(7), dp(8), dp(7));
-        keyboard.setBackgroundColor(android.graphics.Color.rgb(238, 242, 247));
+        keyboard.setBackgroundColor(android.graphics.Color.WHITE);
 
         LinearLayout header = new LinearLayout(this);
         header.setGravity(Gravity.CENTER_VERTICAL);
@@ -62,11 +60,6 @@ public final class LeakGaurdInputMethodService extends InputMethodService {
         header.addView(banner, new LinearLayout.LayoutParams(-1, dp(34)));
         keyboard.addView(header, new LinearLayout.LayoutParams(-1, dp(34)));
 
-        decisionBar = new LinearLayout(this);
-        decisionBar.setGravity(Gravity.CENTER_VERTICAL);
-        decisionBar.setVisibility(View.GONE);
-        keyboard.addView(decisionBar, new LinearLayout.LayoutParams(-1, dp(42)));
-
         rebuildKeys();
         updateBanner();
         return keyboard;
@@ -75,7 +68,6 @@ public final class LeakGaurdInputMethodService extends InputMethodService {
     @Override
     public void onStartInput(EditorInfo attribute, boolean restarting) {
         super.onStartInput(attribute, restarting);
-        heldText = null;
         int variation = attribute == null ? 0 : attribute.inputType & InputType.TYPE_MASK_VARIATION;
         ownAppField = attribute != null
                 && getPackageName().equals(attribute.packageName);
@@ -87,7 +79,6 @@ public final class LeakGaurdInputMethodService extends InputMethodService {
         );
         if (keyboard != null) {
             updateBanner();
-            updateDecisionBar();
         }
         inputActive = true;
         requestHeartbeatIfNeeded();
@@ -99,10 +90,6 @@ public final class LeakGaurdInputMethodService extends InputMethodService {
     public void onFinishInput() {
         inputActive = false;
         handler.removeCallbacks(heartbeatLoop);
-        heldText = null;
-        heldCategory = null;
-        heldCategory = null;
-        updateDecisionBar();
         super.onFinishInput();
     }
 
@@ -177,7 +164,7 @@ public final class LeakGaurdInputMethodService extends InputMethodService {
         if (keyboard == null) return;
         for (int rowIndex = 0; rowIndex < keyboard.getChildCount(); rowIndex++) {
             View child = keyboard.getChildAt(rowIndex);
-            if (!(child instanceof LinearLayout row) || row == decisionBar) continue;
+            if (!(child instanceof LinearLayout row)) continue;
             for (int keyIndex = 0; keyIndex < row.getChildCount(); keyIndex++) {
                 View key = row.getChildAt(keyIndex);
                 if (key instanceof Button button) {
@@ -192,7 +179,7 @@ public final class LeakGaurdInputMethodService extends InputMethodService {
 
     private void rebuildKeys() {
         if (keyboard == null) return;
-        while (keyboard.getChildCount() > 2) keyboard.removeViewAt(2);
+        while (keyboard.getChildCount() > 1) keyboard.removeViewAt(1);
         if (symbols) {
             addRow(new String[]{"1", "2", "3", "4", "5", "6", "7", "8", "9", "0"});
             addRow(new String[]{"@", "#", "$", "%", "&", "-", "+", "(", ")"});
@@ -207,7 +194,6 @@ public final class LeakGaurdInputMethodService extends InputMethodService {
     }
 
     private void typeText(String value) {
-        if (heldText != null) return;
         InputConnection connection = getCurrentInputConnection();
         if (connection == null) return;
         connection.commitText(value, 1);
@@ -221,75 +207,47 @@ public final class LeakGaurdInputMethodService extends InputMethodService {
         }
         InputConnection connection = getCurrentInputConnection();
         if (connection == null) return false;
-        CharSequence before = connection.getTextBeforeCursor(5000, 0);
+        CharSequence before = connection.getTextBeforeCursor(1024, 0);
         if (before == null || before.length() == 0) return false;
         LocalSensitiveDataDetector.Detection detection = LocalSensitiveDataDetector.find(
                 before.toString(),
                 AndroidPolicy.isSecretDetectionEnabled(this),
                 AndroidPolicy.isPiiDetectionEnabled(this)
         );
+        if (detection == null && hasPrivateKeyFooter(before.toString())) {
+            CharSequence fullBefore = connection.getTextBeforeCursor(5000, 0);
+            if (fullBefore != null) {
+                detection = LocalSensitiveDataDetector.find(
+                        fullBefore.toString(),
+                        AndroidPolicy.isSecretDetectionEnabled(this),
+                        AndroidPolicy.isPiiDetectionEnabled(this)
+                );
+            }
+        }
         if (detection != null
                 && connection.deleteSurroundingText(detection.matchedText.length(), 0)) {
-            heldText = detection.matchedText;
-            heldCategory = detection.category;
-            showDecision();
+            showBlockedNotice(detection.category);
+            reportBlockedAttempt(detection.category);
             return true;
         }
         updateBanner();
         return false;
     }
 
-    private void showDecision() {
-        boolean allowOnce = AndroidPolicy.canAllowOnce(this);
-        banner.setText(heldCategory + (allowOnce ? " detected · choose an action" : " detected · blocked by policy"));
+    private boolean hasPrivateKeyFooter(String text) {
+        return text.endsWith("-----END PRIVATE KEY-----")
+                || text.endsWith("-----END RSA PRIVATE KEY-----")
+                || text.endsWith("-----END EC PRIVATE KEY-----")
+                || text.endsWith("-----END OPENSSH PRIVATE KEY-----");
+    }
+
+    private void showBlockedNotice(String category) {
+        banner.setText(category + " detected · blocked");
         banner.setTextColor(android.graphics.Color.rgb(185, 28, 28));
-        decisionBar.removeAllViews();
-        Button block = actionButton("Keep blocked", false);
-        if (allowOnce) {
-            Button allow = actionButton("Allow once", true);
-            decisionBar.addView(allow, new LinearLayout.LayoutParams(0, dp(38), 1f));
-            LinearLayout.LayoutParams blockParams = new LinearLayout.LayoutParams(0, dp(38), 1f);
-            blockParams.leftMargin = dp(6);
-            decisionBar.addView(block, blockParams);
-            allow.setOnClickListener(view -> {
-                String pending = heldText;
-                heldText = null;
-                heldCategory = null;
-                if (pending != null && getCurrentInputConnection() != null) {
-                    getCurrentInputConnection().commitText(pending, 1);
-                }
-                updateDecisionBar();
-                updateBanner();
-            });
-        } else {
-            decisionBar.addView(block, new LinearLayout.LayoutParams(-1, dp(38)));
-        }
-        block.setOnClickListener(view -> {
-            heldText = null;
-            heldCategory = null;
-            updateDecisionBar();
-            updateBanner();
-        });
-        decisionBar.setVisibility(View.VISIBLE);
-    }
-
-    private Button actionButton(String title, boolean primary) {
-        Button button = new Button(this);
-        button.setText(title);
-        button.setAllCaps(false);
-        button.setTextSize(12);
-        button.setTextColor(primary ? android.graphics.Color.WHITE : color(INK));
-        button.setBackgroundColor(primary ? color(BLUE) : android.graphics.Color.WHITE);
-        button.setPadding(dp(4), 0, dp(4), 0);
-        return button;
-    }
-
-    private void updateDecisionBar() {
-        if (decisionBar != null && heldText == null) decisionBar.setVisibility(View.GONE);
     }
 
     private void updateBanner() {
-        if (banner == null || heldText != null) return;
+        if (banner == null) return;
         if (secureField) {
             banner.setText("PASSWORD FIELD · CHECKS PAUSED");
             banner.setTextColor(color(MUTED));
@@ -314,7 +272,6 @@ public final class LeakGaurdInputMethodService extends InputMethodService {
     }
 
     private void deleteCharacter() {
-        if (heldText != null) return;
         InputConnection connection = getCurrentInputConnection();
         if (connection != null) {
             connection.deleteSurroundingText(1, 0);
@@ -323,10 +280,11 @@ public final class LeakGaurdInputMethodService extends InputMethodService {
     }
 
     private void sendEnter() {
-        if (heldText != null || inspectCurrentText()) return;
+        if (inspectCurrentText()) return;
         InputConnection connection = getCurrentInputConnection();
         if (connection == null) return;
         EditorInfo info = getCurrentInputEditorInfo();
+        reportSubmittedText(connection, info);
         if (info != null) {
             int action = info.actionId != 0
                     ? info.actionId
@@ -338,6 +296,51 @@ public final class LeakGaurdInputMethodService extends InputMethodService {
         }
         connection.sendKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_ENTER));
         connection.sendKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_ENTER));
+    }
+
+    private void reportBlockedAttempt(String category) {
+        long now = SystemClock.elapsedRealtime();
+        if (now - lastBlockedReportElapsed < 2_000) return;
+        lastBlockedReportElapsed = now;
+        EditorInfo info = getCurrentInputEditorInfo();
+        String targetApp = info == null || info.packageName == null
+                ? "Android app"
+                : info.packageName;
+        String eventCategory = category.startsWith("Possible ")
+                || category.equals("Email address")
+                || category.equals("Phone number") ? "pii" : "api_key";
+        networkExecutor.execute(() -> {
+            try {
+                LeakGaurdApi.reportBlockedText(this, targetApp, eventCategory);
+            } catch (Exception error) {
+                android.util.Log.w("LeakGaurdAndroid", "Could not report a blocked-text event: " + error.getMessage());
+            }
+        });
+    }
+
+    private void reportSubmittedText(InputConnection connection, EditorInfo info) {
+        if (secureField || ownAppField || !AndroidPolicy.isRedactedPromptLoggingEnabled(this)) return;
+        if (info != null) {
+            int action = info.actionId != 0
+                    ? info.actionId
+                    : info.imeOptions & EditorInfo.IME_MASK_ACTION;
+            if (action != EditorInfo.IME_ACTION_SEND
+                    && action != EditorInfo.IME_ACTION_GO
+                    && action != EditorInfo.IME_ACTION_DONE) return;
+        }
+        CharSequence before = connection.getTextBeforeCursor(5000, 0);
+        if (before == null || before.toString().trim().isEmpty()) return;
+        String targetApp = info == null || info.packageName == null
+                ? "Android app"
+                : info.packageName;
+        String submittedText = before.toString();
+        networkExecutor.execute(() -> {
+            try {
+                LeakGaurdApi.reportPromptSubmission(this, targetApp, submittedText);
+            } catch (Exception error) {
+                android.util.Log.w("LeakGaurdAndroid", "Could not report Android text activity: " + error.getMessage());
+            }
+        });
     }
 
     private String enterLabel() {

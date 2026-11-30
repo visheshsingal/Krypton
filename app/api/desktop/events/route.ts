@@ -35,6 +35,14 @@ export async function POST(req: NextRequest) {
       warningResponse,
     } = body;
 
+    if (
+      typeof targetApp !== 'string' || targetApp.length > 200 ||
+      (rawRedactedPreview !== undefined &&
+        (typeof rawRedactedPreview !== 'string' || rawRedactedPreview.length > 10_000))
+    ) {
+      return NextResponse.json({ error: 'Invalid AI activity metadata.' }, { status: 400 });
+    }
+
     const isPromptSubmission = eventType === 'prompt_submission';
     if (
       (eventType !== undefined && eventType !== 'prompt_submission' && eventType !== 'security_detection') ||
@@ -110,6 +118,7 @@ export async function POST(req: NextRequest) {
       userName: auth.user.name,
       deviceId,
       deviceName,
+      sourcePlatform: device?.platform,
       targetApp,
       eventType: isPromptSubmission ? 'prompt_submission' : 'security_detection',
       riskLevel: riskLevel || 'HIGH',

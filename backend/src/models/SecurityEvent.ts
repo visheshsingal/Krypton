@@ -8,6 +8,7 @@ export interface ISecurityEvent extends Document {
   userName: string;
   deviceId: string;
   deviceName: string;
+  sourcePlatform?: string;
   targetApp: string;
   riskLevel: RiskLevel;
   ruleCode: string;
@@ -42,6 +43,7 @@ const SecurityEventSchema = new Schema<ISecurityEvent>(
     userName: { type: String, required: true, trim: true },
     deviceId: { type: String, required: true, index: true },
     deviceName: { type: String, required: true },
+    sourcePlatform: { type: String },
     targetApp: { type: String, default: 'LeakGaurd Demonstration Sandbox' },
     riskLevel: {
       type: String,
@@ -89,5 +91,6 @@ SecurityEventSchema.index({ companyId: 1, timestamp: -1 });
 SecurityEventSchema.index({ companyId: 1, riskLevel: 1, timestamp: -1 });
 SecurityEventSchema.index({ companyId: 1, actionTaken: 1, timestamp: -1 });
 SecurityEventSchema.index({ companyId: 1, userId: 1, timestamp: -1 });
+SecurityEventSchema.index({ companyId: 1, sourcePlatform: 1, timestamp: -1 });
 
 export const SecurityEvent = mongoose.model<ISecurityEvent>('SecurityEvent', SecurityEventSchema);

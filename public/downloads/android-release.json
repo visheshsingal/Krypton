@@ -1,18 +1,19 @@
 {
   "available": true,
-  "version": "0.4.0",
-  "versionCode": 7,
+  "version": "1.0.0",
+  "versionCode": 1,
   "releaseStatus": "debug-test-build",
-  "packageName": "LeakGaurd-Android-0.4.0-test.apk",
-  "downloadUrl": "/downloads/LeakGaurd-Android-0.4.0-test.apk",
-  "fileSizeBytes": 62849,
-  "sha256Checksum": "883682360fbd673875b3a22d23a3d26c50be0bded6a9570be233ee6e197407c9",
+  "packageName": "LeakGaurd-Android-Protection-1.0.0.apk",
+  "downloadUrl": "/downloads/LeakGaurd-Android-Protection-1.0.0.apk",
+  "fileSizeBytes": 38177,
+  "sha256Checksum": "e14ecb7cba2498485bb2e2f7a99b8900d318c8d7fb28073d8eb55ef0d1d1527c",
   "signatureStatus": "debug-keystore",
   "limitations": [
     "Test build only; not signed with a production release key.",
+    "This is a new, separately installed app package and does not update the previous Android app.",
     "The user must enable and select LeakGaurd as the keyboard; this is not device-wide enforcement.",
     "Text entered using another keyboard, paste, dictation, or app-specific editors may bypass checks.",
-    "Recognized text is checked locally and can be allowed once only when administrator policy permits.",
-    "Text is not stored or transmitted by this app."
+    "Recognized sensitive patterns are blocked locally without an allow-once option.",
+    "Prompt previews are uploaded only when the company enables redacted prompt logging and are redacted server-side before storage."
   ]
 }

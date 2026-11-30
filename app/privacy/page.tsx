@@ -34,7 +34,7 @@ export default function PrivacyPage() {
           <section className="space-y-2">
             <h2 className="text-lg font-bold text-slate-900">4. Android App</h2>
             <p>
-              The optional Android Accessibility service checks text in editable fields for common secret patterns when the user explicitly enables it in Android Settings. Password-entry fields are skipped. Checks run locally; the app does not save or transmit the text or detection results. The service does not capture screenshots or monitor other screen content. Android apps may hide text from Accessibility, and detections are warnings rather than guaranteed submission blocking. The service can be disabled at any time in Android Accessibility settings.
+              The optional LeakGaurd Android keyboard checks text typed through that keyboard on-device and skips password-entry fields. Recognized sensitive patterns are blocked locally. Other keyboards, pasted text, dictation, and app-specific editors may bypass checks. When a company administrator enables redacted prompt previews, text submitted through supported keyboard actions is sent over HTTPS and redacted on the server before storage; unrecognized confidential information may remain in a preview. Block events contain detection metadata, not the matched secret. In-app account switches are recorded with the employee and server timestamp.
             </p>
           </section>
 

@@ -1,10 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
+import mongoose from 'mongoose';
 import { connectDB } from '@/lib/db';
 import { authenticateRequest } from '@/lib/auth';
 import { Company } from '@/models/Company';
 import { Device } from '@/models/Device';
 import { License } from '@/models/License';
 import { SecurityPolicy } from '@/models/SecurityPolicy';
+import { User } from '@/models/User';
 import { logAuditEvent } from '@/lib/audit';
 import {
   calculateCompanyDeviceSeats,
@@ -46,7 +48,12 @@ export async function POST(req: NextRequest) {
         companyId: auth.user!.companyId,
         deviceId,
       });
-      if (existingDevice && existingDevice.userId.toString() !== auth.user!.id) {
+      const previousUserId = existingDevice?.userId.toString();
+      if (
+        existingDevice &&
+        previousUserId !== auth.user!.id &&
+        (existingDevice.status !== 'offline' || existingDevice.platform !== 'android')
+      ) {
         return { error: 'This device is registered to another employee.', status: 409 };
       }
       if (existingDevice?.status === 'revoked') {
@@ -81,6 +88,7 @@ export async function POST(req: NextRequest) {
         status: 'active',
       });
       device.deviceName = deviceName;
+      device.userId = new mongoose.Types.ObjectId(auth.user!.id);
       device.platform = 'android';
       device.osVersion = osVersion;
       device.appVersion = appVersion;
@@ -88,7 +96,12 @@ export async function POST(req: NextRequest) {
       device.lastHeartbeatAt = new Date();
       await device.save();
       lockedLicense.occupiedSeats = await syncCompanyDeviceSeats(auth.user!.companyId!);
-      return { occupiedSeats: lockedLicense.occupiedSeats, status: 200 };
+      return {
+        occupiedSeats: lockedLicense.occupiedSeats,
+        status: 200,
+        previousUserId: previousUserId !== auth.user!.id ? previousUserId : null,
+        wasRegistered: Boolean(existingDevice),
+      };
     });
     if (!activation) {
       return NextResponse.json({ error: 'Device license allocation is busy. Please retry activation.' }, { status: 409 });
@@ -98,15 +111,33 @@ export async function POST(req: NextRequest) {
     }
 
     const policy = await SecurityPolicy.findOne({ companyId: auth.user.companyId }).lean();
+    const switchedFromUser = activation.previousUserId
+      ? await User.findById(activation.previousUserId).select('email').lean()
+      : null;
     await logAuditEvent({
       companyId: auth.user.companyId,
       actorId: auth.user.id,
       actorEmail: auth.user.email,
       actorRole: auth.user.role,
-      action: 'ANDROID_DEVICE_ACTIVATED',
+      action: activation.previousUserId
+        ? 'ANDROID_DEVICE_ACCOUNT_SWITCHED'
+        : activation.wasRegistered
+          ? 'ANDROID_DEVICE_SESSION_STARTED'
+          : 'ANDROID_DEVICE_ACTIVATED',
       entityType: 'Device',
       entityId: deviceId,
-      details: { deviceId, deviceName, platform: 'android', appVersion },
+      details: {
+        deviceId,
+        deviceName,
+        platform: 'android',
+        appVersion,
+        ...(activation.previousUserId ? {
+          previousUserId: activation.previousUserId,
+          previousUserEmail: switchedFromUser?.email || 'Unavailable',
+          newUserId: auth.user.id,
+          newUserEmail: auth.user.email,
+        } : {}),
+      },
       req,
     });
 
