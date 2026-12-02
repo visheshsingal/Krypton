@@ -12,7 +12,6 @@ interface DesktopStoredData {
   user?: any;
   license?: any;
   policy?: any;
-  blockedAiDomains?: string[];
   aiSiteBlock?: {
     enabled: boolean;
     domains: string[];

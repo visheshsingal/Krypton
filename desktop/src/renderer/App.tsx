@@ -3,13 +3,9 @@ import {
   Activity,
   AlertTriangle,
   ExternalLink,
-  Globe,
-  LockKeyhole,
   LogOut,
-  Plus,
   RefreshCw,
   ShieldCheck,
-  Trash2,
 } from 'lucide-react';
 
 type SiteId = 'chatgpt' | 'claude' | 'gemini' | 'copilot' | 'perplexity';
@@ -44,7 +40,6 @@ interface ActivityEvent {
 interface ProtectionSummary {
   active: boolean;
   platform: string;
-  blockedAiDomains?: string[];
   protectedAiModes?: Partial<Record<SiteId, SiteMode>>;
   stats?: { scannedCount?: number; blockedCount?: number; allowedCount?: number };
   recentEvents?: ActivityEvent[];
@@ -61,10 +56,6 @@ export default function App() {
   const [passwordInput, setPasswordInput] = useState('');
   const [authError, setAuthError] = useState<string | null>(null);
   const [authLoading, setAuthLoading] = useState(false);
-  const [blockedDomains, setBlockedDomains] = useState<string[]>([]);
-  const [domainInput, setDomainInput] = useState('');
-  const [domainError, setDomainError] = useState<string | null>(null);
-  const [domainSaving, setDomainSaving] = useState(false);
   const [siteModes, setSiteModes] = useState<Partial<Record<SiteId, SiteMode>>>({});
   const [selectedBrowser, setSelectedBrowser] = useState<BrowserKind>('chrome');
   const [openingSite, setOpeningSite] = useState<SiteId | null>(null);
@@ -82,7 +73,6 @@ export default function App() {
       const current: ProtectionSummary = await bridge.getWindowsProtectionSummary();
       if (!current) return;
       setSummary(current);
-      if (Array.isArray(current.blockedAiDomains)) setBlockedDomains(current.blockedAiDomains);
       if (current.protectedAiModes) setSiteModes(current.protectedAiModes);
     } catch (error) {
       console.warn('Could not refresh protection status:', error);
@@ -145,43 +135,6 @@ export default function App() {
       setAuthError(error instanceof Error ? error.message : 'Could not connect to LeakGaurd.');
     } finally {
       setAuthLoading(false);
-    }
-  };
-
-  const addBlockedDomain = async (event: FormEvent) => {
-    event.preventDefault();
-    if (!domainInput.trim()) return;
-    setDomainSaving(true);
-    setDomainError(null);
-    try {
-      const result = await bridge.setBlockedAiDomain(domainInput, true);
-      if (!result?.success) {
-        setDomainError(result?.error || 'Could not add that website.');
-        return;
-      }
-      setBlockedDomains(result.blockedAiDomains || []);
-      setDomainInput('');
-    } catch (error) {
-      setDomainError(error instanceof Error ? error.message : 'Could not update the AI block list.');
-    } finally {
-      setDomainSaving(false);
-    }
-  };
-
-  const removeBlockedDomain = async (domain: string) => {
-    setDomainSaving(true);
-    setDomainError(null);
-    try {
-      const result = await bridge.setBlockedAiDomain(domain, false);
-      if (!result?.success) {
-        setDomainError(result?.error || `Could not unblock ${domain}.`);
-        return;
-      }
-      setBlockedDomains(result.blockedAiDomains || []);
-    } catch (error) {
-      setDomainError(error instanceof Error ? error.message : `Could not unblock ${domain}.`);
-    } finally {
-      setDomainSaving(false);
     }
   };
 
@@ -252,7 +205,7 @@ export default function App() {
             <p className="mt-12 text-sm font-semibold text-blue-700">AI access and prompt protection</p>
             <h1 className="mt-3 max-w-lg text-4xl font-semibold tracking-tight sm:text-5xl">One simple place to manage AI use.</h1>
             <p className="mt-5 max-w-lg text-base leading-7 text-slate-600">
-              Block AI websites in regular Chrome or Edge, or open a protected AI workspace with your company rules.
+              Open a protected AI workspace with your company rules.
             </p>
           </section>
           <form onSubmit={handleLogin} className="rounded-2xl border border-slate-200 bg-white p-7 shadow-sm">
@@ -299,7 +252,7 @@ export default function App() {
           <div>
             <p className="text-sm font-semibold text-blue-700">Device control</p>
             <h1 className="mt-1 text-3xl font-semibold tracking-tight">AI protection</h1>
-            <p className="mt-2 text-sm text-slate-600">Choose what gets blocked and how protected AI tools behave.</p>
+            <p className="mt-2 text-sm text-slate-600">Open AI tools in a protected workspace with your company rules.</p>
           </div>
           <div className={`inline-flex items-center gap-2 rounded-full border px-3 py-2 text-sm font-semibold ${ready ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-amber-200 bg-amber-50 text-amber-800'}`}>
             <span className={`h-2 w-2 rounded-full ${ready ? 'bg-emerald-600' : 'bg-amber-500'}`} />
@@ -309,33 +262,9 @@ export default function App() {
 
         {actionError && <ErrorBanner message={actionError} />}
 
-        <section className="mt-7 grid gap-5 lg:grid-cols-2">
+        <section className="mt-7">
           <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-7">
-            <SectionHeading icon={<LockKeyhole className="h-5 w-5" />} title="1. Block AI websites" subtitle="These websites are blocked in regular Chrome and Edge on this device." />
-            <form onSubmit={addBlockedDomain} className="mt-6 flex gap-2">
-              <input aria-label="AI website domain" value={domainInput} onChange={(event) => setDomainInput(event.target.value)} placeholder="Type a domain, e.g. example.ai" className={`${inputClass} mt-0 min-w-0 flex-1`} />
-              <button type="submit" disabled={domainSaving || !domainInput.trim()} className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-700 disabled:opacity-50">
-                {domainSaving ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />} Add
-              </button>
-            </form>
-            {domainError && <p className="mt-3 text-sm text-red-700" role="alert">{domainError}</p>}
-            <div className="mt-4 divide-y divide-slate-100 rounded-xl border border-slate-200">
-              {blockedDomains.length === 0 ? (
-                <p className="p-4 text-sm text-slate-500">No AI websites are currently blocked.</p>
-              ) : blockedDomains.map((domain) => (
-                <div key={domain} className="flex items-center justify-between gap-3 px-4 py-3">
-                  <span className="flex min-w-0 items-center gap-2 truncate text-sm font-medium"><Globe className="h-4 w-4 shrink-0 text-slate-400" />{domain}</span>
-                  <button type="button" onClick={() => void removeBlockedDomain(domain)} disabled={domainSaving} aria-label={`Unblock ${domain}`} className="rounded-md p-2 text-slate-500 hover:bg-red-50 hover:text-red-700 disabled:opacity-50">
-                    <Trash2 className="h-4 w-4" />
-                  </button>
-                </div>
-              ))}
-            </div>
-            <p className="mt-4 text-xs leading-5 text-slate-500">Browser blocking uses Windows user-level proxy settings. Other browsers, VPNs, or changed proxy settings can bypass it.</p>
-          </section>
-
-          <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-7">
-            <SectionHeading icon={<ShieldCheck className="h-5 w-5" />} title="2. Open protected AI" subtitle="Choose the AI, its access mode, and which browser LeakGaurd opens." />
+            <SectionHeading icon={<ShieldCheck className="h-5 w-5" />} title="Open protected AI" subtitle="Choose an AI and browser. Website blocking is managed by your company administrator." />
             <div className="mt-5 flex gap-2" role="group" aria-label="Choose browser">
               {(['chrome', 'edge'] as const).map((browser) => (
                 <button key={browser} type="button" onClick={() => setSelectedBrowser(browser)} className={`rounded-lg border px-3 py-2 text-sm font-medium capitalize ${selectedBrowser === browser ? 'border-blue-700 bg-blue-50 text-blue-800' : 'border-slate-300 text-slate-700 hover:bg-slate-50'}`}>

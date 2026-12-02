@@ -17,7 +17,7 @@ import { PromptSecurityEngine } from '../engine/scanner';
 import { SecurityPolicyDTO } from '@leakgaurd/shared';
 import { findManagedBrowserExecutable, isManagedBrowserKind, ManagedBrowserKind, ManagedBrowserSession } from './managed-browser';
 import { readVerifiedExtensionFiles } from './extension-package';
-import { normalizeProtectedAiDomain, resolveProtectedAiDomains } from './ai-site-catalog';
+import { resolveProtectedAiDomains } from './ai-site-catalog';
 import {
   createPromptSubmissionEvent,
   getOfflineProtectionState,
@@ -87,11 +87,7 @@ function getBlockedAiDomains(): string[] {
   if (aiSiteBlock) {
     return resolveProtectedAiDomains(aiSiteBlock.enabled ? aiSiteBlock.domains : []);
   }
-  const savedDomains = store.get('blockedAiDomains');
-  const source = Array.isArray(savedDomains)
-    ? savedDomains
-    : store.get('policy')?.protectedAiDomains;
-  return resolveProtectedAiDomains(source);
+  return resolveProtectedAiDomains(store.get('policy')?.protectedAiDomains);
 }
 
 function getProtectedAiMode(site: keyof typeof PROTECTED_AI_SITES): ProtectedAiMode {
@@ -762,7 +758,6 @@ function setupIpcHandlers() {
     return {
       ...summary,
       platform: process.platform,
-      blockedAiDomains: endpointEnforcement.getDomains(),
       protectedAiModes: Object.fromEntries(
         Object.keys(PROTECTED_AI_SITES).map((site) => [
           site,
@@ -813,25 +808,6 @@ function setupIpcHandlers() {
   ipcMain.handle('desktop:open-protected-browser', (_event, browser: unknown, site: unknown) =>
     openProtectedBrowser(browser, site)
   );
-  ipcMain.handle('desktop:set-blocked-ai-domain', async (_event, value: unknown, blocked: unknown) => {
-    if (typeof value !== 'string' || typeof blocked !== 'boolean') {
-      return { success: false, error: 'Enter a valid website domain and block choice.' };
-    }
-    const domain = normalizeProtectedAiDomain(value);
-    if (!domain) return { success: false, error: 'Enter a valid domain, such as example.ai.' };
-
-    const domains = getBlockedAiDomains();
-    const updated = blocked
-      ? [...new Set([...domains, domain])]
-      : domains.filter((entry) => entry !== domain);
-    if (updated.length > 100) {
-      return { success: false, error: 'The AI block list can contain up to 100 domains.' };
-    }
-    store.set('blockedAiDomains', updated);
-    endpointEnforcement.setDomains(updated);
-    await syncEndpointProtection();
-    return { success: true, blockedAiDomains: updated };
-  });
   ipcMain.handle('desktop:set-protected-ai-mode', (_event, siteValue: unknown, mode: unknown) => {
     if (!isProtectedAiSite(siteValue) || (mode !== 'allow' && mode !== 'low' && mode !== 'block')) {
       return { success: false, error: 'Choose a supported AI website and protection mode.' };
