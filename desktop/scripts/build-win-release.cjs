@@ -330,7 +330,7 @@ async function main() {
       installerSha256Checksum: installerChecksum,
       signatureStatus,
       installationScope: 'per-user',
-      protectionScope: 'AI website blocking: ordinary installed Chrome/Edge via user PAC; prompt scanning: LeakGaurd-managed Chrome/Edge profiles only. User-level proxy settings can be bypassed. Optional USB activity monitoring is employee opt-in and metadata-only.',
+      protectionScope: 'AI website blocking: ordinary installed Chrome/Edge via user PAC and LeakGaurd-managed Chrome/Edge during the configured schedule; prompt scanning: LeakGaurd-managed Chrome/Edge profiles only. User-level proxy settings can be bypassed. Optional USB activity monitoring is employee opt-in and metadata-only.',
     };
     fs.writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
     fs.writeFileSync(backendManifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
