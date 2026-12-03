@@ -279,14 +279,14 @@ export default function App() {
                   <div key={site.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 p-3">
                     <div className="min-w-[100px]">
                       <p className="text-sm font-semibold">{site.name}</p>
-                      <p className="mt-0.5 text-xs text-slate-500">{mode === 'block' ? 'Blocked in protected browser' : mode === 'low' ? 'Low-risk prompt rules' : 'Company prompt rules'}</p>
+                      <p className="mt-0.5 text-xs text-slate-500">{mode === 'block' ? 'Sensitive prompts blocked' : mode === 'low' ? 'Low-risk prompt rules' : 'Prompts allowed'}</p>
                     </div>
                     <select aria-label={`${site.name} protection mode`} value={mode} onChange={(event) => void changeSiteMode(site.id, event.target.value as SiteMode)} className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
                       <option value="allow">Allow</option>
                       <option value="low">Low</option>
                       <option value="block">Block</option>
                     </select>
-                    <button type="button" onClick={() => void openProtectedSite(site.id)} disabled={openingSite !== null || mode === 'block' || summary?.platform !== 'win32'} className="inline-flex items-center gap-1.5 rounded-lg bg-blue-700 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:bg-slate-300">
+                    <button type="button" onClick={() => void openProtectedSite(site.id)} disabled={openingSite !== null || summary?.platform !== 'win32'} className="inline-flex items-center gap-1.5 rounded-lg bg-blue-700 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:bg-slate-300">
                       {openingSite === site.id ? <RefreshCw className="h-4 w-4 animate-spin" /> : <ExternalLink className="h-4 w-4" />}
                       Open
                     </button>
@@ -294,7 +294,7 @@ export default function App() {
                 );
               })}
             </div>
-            <p className="mt-4 text-xs leading-5 text-slate-500">Low: LOW is allowed, MEDIUM asks before sending, HIGH/CRITICAL are blocked. Company policy can disable the MEDIUM allow-once option. Allow mode still follows company prompt rules.</p>
+            <p className="mt-4 text-xs leading-5 text-slate-500">Allow lets prompts through. Low allows LOW, warns on MEDIUM, and blocks HIGH/CRITICAL. Block prevents prompts with detected sensitive content. These settings do not block opening the AI website; company website blocks are managed separately by your administrator.</p>
             {summary?.platform !== 'win32' && <p className="mt-3 text-sm text-amber-700">Protected Chrome/Edge is currently available on Windows only.</p>}
           </section>
         </section>

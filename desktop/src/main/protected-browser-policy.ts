@@ -56,6 +56,20 @@ export function applyLowRestriction(result: PromptScanResult): PromptScanResult 
   };
 }
 
+export function applyProtectedAiMode(
+  result: PromptScanResult,
+  mode: ProtectedAiMode,
+): PromptScanResult {
+  if (!result.hasRisk) return result;
+  if (mode === 'allow') return { ...result, action: 'allow' };
+  if (mode === 'low') return applyLowRestriction(result);
+  return {
+    ...result,
+    action: 'block',
+    matches: result.matches.map((match) => ({ ...match, action: 'block' })),
+  };
+}
+
 const riskOrder = { LOW: 1, MEDIUM: 2, HIGH: 3, CRITICAL: 4 } as const;
 const allowedCategories = new Set([
   'api_key',

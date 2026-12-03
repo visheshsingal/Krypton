@@ -1,7 +1,20 @@
-import { createManagedBrowserArgs, extractRequestText, isAiPromptRequestUrl } from './managed-browser';
+import {
+  buildManagedBrowserRequestPatterns,
+  createManagedBrowserArgs,
+  extractRequestText,
+  isAiPromptRequestUrl,
+} from './managed-browser';
 import { PromptSecurityEngine } from '../engine/scanner';
 
 describe('managed browser request inspection', () => {
+  test('intercepts configured device-block domains and their subdomains', () => {
+    const patterns = buildManagedBrowserRequestPatterns(['https://Internal.Example/path']);
+    expect(patterns).toContainEqual({ urlPattern: 'https://internal.example/*', requestStage: 'Request' });
+    expect(patterns).toContainEqual({ urlPattern: 'https://*.internal.example/*', requestStage: 'Request' });
+    expect(patterns).toContainEqual({ urlPattern: 'http://internal.example/*', requestStage: 'Request' });
+    expect(patterns).toContainEqual({ urlPattern: 'https://chatgpt.com/*', requestStage: 'Request' });
+  });
+
   test('loads the prepared extension only in the isolated LeakGaurd browser profile', () => {
     expect(createManagedBrowserArgs('C:\\LeakGaurd\\profile', 'C:\\LeakGaurd\\extension')).toEqual([
       '--remote-debugging-address=127.0.0.1',

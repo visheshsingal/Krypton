@@ -4,7 +4,8 @@ import path from 'path';
 import WebSocket from 'ws';
 import { PromptSecurityEngine } from '../engine/scanner';
 import { PromptScanResult } from '@leakgaurd/shared';
-import { applyLowRestriction, ProtectedAiMode, protectedAiSiteForHostname } from './protected-browser-policy';
+import { applyProtectedAiMode, ProtectedAiMode, protectedAiSiteForHostname } from './protected-browser-policy';
+import { hostMatchesProtectedDomain, normalizeProtectedAiDomain } from './ai-site-catalog';
 
 export type ManagedBrowserKind = 'chrome' | 'edge';
 
@@ -40,6 +41,7 @@ type ManagedBrowserOptions = {
   extensionDirectory?: string;
   scanner: PromptSecurityEngine;
   getSiteMode: (hostname: string) => ProtectedAiMode;
+  getDeviceBlockPolicy: () => { domains: string[]; active: boolean };
   onAccessBlocked: (hostname: string) => void;
   onSubmission: (
     result: PromptScanResult,
@@ -65,6 +67,16 @@ const AI_HOST_GLOBS = [
   'https://www.perplexity.ai/*',
   'https://*.perplexity.ai/*',
 ];
+
+export function buildManagedBrowserRequestPatterns(blockedDomains: string[] = []): Array<{ urlPattern: string; requestStage: 'Request' }> {
+  const configuredPatterns = blockedDomains.flatMap((domain) => {
+    const normalized = normalizeProtectedAiDomain(domain);
+    if (!normalized) return [];
+    return [`https://${normalized}/*`, `https://*.${normalized}/*`, `http://${normalized}/*`, `http://*.${normalized}/*`];
+  });
+  return Array.from(new Set([...AI_HOST_GLOBS, ...configuredPatterns]))
+    .map((urlPattern) => ({ urlPattern, requestStage: 'Request' }));
+}
 
 const PROMPT_PATH_PARTS = [
   'conversation',
@@ -284,6 +296,7 @@ export class ManagedBrowserSession {
   private readonly scanner: PromptSecurityEngine;
   private readonly onSubmission: ManagedBrowserOptions['onSubmission'];
   private readonly getSiteMode: ManagedBrowserOptions['getSiteMode'];
+  private readonly getDeviceBlockPolicy: ManagedBrowserOptions['getDeviceBlockPolicy'];
   private readonly onAccessBlocked: ManagedBrowserOptions['onAccessBlocked'];
   private connection: CdpConnection | null = null;
   private process: ChildProcess | null = null;
@@ -297,6 +310,7 @@ export class ManagedBrowserSession {
     this.scanner = options.scanner;
     this.onSubmission = options.onSubmission;
     this.getSiteMode = options.getSiteMode;
+    this.getDeviceBlockPolicy = options.getDeviceBlockPolicy;
     this.onAccessBlocked = options.onAccessBlocked;
   }
 
@@ -338,6 +352,15 @@ export class ManagedBrowserSession {
     const target = await this.waitForTarget(targetId);
     await target.ready;
     await connection.send('Page.navigate', { url }, target.sessionId);
+  }
+
+  public async refreshDeviceBlockPolicy(): Promise<void> {
+    const connection = this.requireConnection();
+    const patterns = buildManagedBrowserRequestPatterns(this.getDeviceBlockPolicy().domains);
+    for (const target of this.targets.values()) {
+      await connection.send('Fetch.disable', {}, target.sessionId);
+      await connection.send('Fetch.enable', { patterns }, target.sessionId);
+    }
   }
 
   public async close(): Promise<void> {
@@ -415,7 +438,7 @@ export class ManagedBrowserSession {
     try {
       await connection.send('Page.enable', {}, sessionId);
       await connection.send('Fetch.enable', {
-        patterns: AI_HOST_GLOBS.map((urlPattern) => ({ urlPattern, requestStage: 'Request' })),
+        patterns: buildManagedBrowserRequestPatterns(this.getDeviceBlockPolicy().domains),
       }, sessionId);
       await connection.send('Runtime.runIfWaitingForDebugger', {}, sessionId);
       target.resolveReady();
@@ -441,13 +464,17 @@ export class ManagedBrowserSession {
       await connection.send('Fetch.continueRequest', { requestId }, sessionId).catch(() => undefined);
       return;
     }
-    const site = protectedAiSiteForHostname(requestHostname);
-    if (site && this.getSiteMode(requestHostname) === 'block') {
+    const deviceBlockPolicy = this.getDeviceBlockPolicy();
+    if (
+      deviceBlockPolicy.active &&
+      hostMatchesProtectedDomain(requestHostname, deviceBlockPolicy.domains)
+    ) {
       await connection.send('Fetch.failRequest', { requestId, errorReason: 'BlockedByClient' }, sessionId).catch(() => undefined);
       this.onAccessBlocked(requestHostname);
-      await this.showProtectionNotice(sessionId, `${site} is blocked by your LeakGaurd protected AI setting.`);
+      await this.showProtectionNotice(sessionId, 'This website is blocked by your company device policy.');
       return;
     }
+    const site = protectedAiSiteForHostname(requestHostname);
 
     if (!isAiPromptRequestUrl(request.url, request.method || 'GET')) {
       await connection.send('Fetch.continueRequest', { requestId }, sessionId).catch(() => undefined);
@@ -478,9 +505,7 @@ export class ManagedBrowserSession {
 
     const scanText = extractRequestText(postData);
     const scanned = this.scanner.scan(scanText);
-    const result = site && this.getSiteMode(requestHostname) === 'low'
-      ? applyLowRestriction(scanned)
-      : scanned;
+    const result = site ? applyProtectedAiMode(scanned, this.getSiteMode(requestHostname)) : scanned;
     if (!result.hasRisk || result.action === 'allow') {
       await connection.send('Fetch.continueRequest', { requestId }, sessionId).catch(() => undefined);
       await this.reportSubmission(result, request.url, 'allow');

@@ -2,6 +2,7 @@ import {
   createBlockedPromptEvent,
   createPromptSubmissionEvent,
   getOfflineProtectionState,
+  applyProtectedAiMode,
   applyLowRestriction,
   isProtectedAiSite,
   protectedAiSiteForHostname,
@@ -47,6 +48,18 @@ describe('Windows protected browser policy helpers', () => {
     expect(applyLowRestriction(blockedResult).action).toBe('block');
     expect(applyLowRestriction({ ...blockedResult, highestRisk: 'LOW', action: 'block' }).action).toBe('block');
     expect(applyLowRestriction({ ...blockedResult, highestRisk: 'MEDIUM', action: 'block' }).action).toBe('block');
+  });
+
+  test('applies per-site modes to prompt submissions without blocking site access', () => {
+    const riskyPrompt = { ...blockedResult, highestRisk: 'MEDIUM' as const, action: 'warn' as const };
+    expect(applyProtectedAiMode(riskyPrompt, 'allow').action).toBe('allow');
+    expect(applyProtectedAiMode(riskyPrompt, 'low').action).toBe('warn');
+    expect(applyProtectedAiMode(riskyPrompt, 'block').action).toBe('block');
+    expect(applyProtectedAiMode({
+      ...blockedResult,
+      hasRisk: false,
+      action: 'allow',
+    }, 'block').action).toBe('allow');
   });
 
   test('creates an incident payload with sanitized prompt and without raw secret', () => {

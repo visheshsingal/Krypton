@@ -90,6 +90,18 @@ function getBlockedAiDomains(): string[] {
   return resolveProtectedAiDomains(store.get('policy')?.protectedAiDomains);
 }
 
+function getManagedBrowserBlockPolicy(): { domains: string[]; active: boolean } {
+  const policy = store.get('aiSiteBlock');
+  return {
+    domains: policy?.enabled ? policy.domains : [],
+    active: Boolean(
+      policy?.enabled &&
+      policy.domains.length > 0 &&
+      scheduleEvaluator.isScheduleActiveNow(policy.schedule)
+    ),
+  };
+}
+
 function getProtectedAiMode(site: keyof typeof PROTECTED_AI_SITES): ProtectedAiMode {
   const mode = store.get('protectedAiModes')?.[site];
   return mode === 'allow' || mode === 'block' || mode === 'low' ? mode : 'low';
@@ -486,6 +498,7 @@ async function openProtectedBrowser(browserValue: unknown, siteValue: unknown) {
           const protectedSite = protectedAiSiteForHostname(hostname);
           return protectedSite ? getProtectedAiMode(protectedSite) : 'allow';
         },
+        getDeviceBlockPolicy: getManagedBrowserBlockPolicy,
         onAccessBlocked: reportAiAccessBlocked,
         onSubmission: (result, hostname, actionTaken, warningResponse) =>
           reportBrowserSubmission(browserValue, result, hostname, actionTaken, warningResponse),
@@ -654,6 +667,7 @@ function setupIpcHandlers() {
               const protectedSite = protectedAiSiteForHostname(hostname);
               return protectedSite ? getProtectedAiMode(protectedSite) : 'allow';
             },
+            getDeviceBlockPolicy: getManagedBrowserBlockPolicy,
             onAccessBlocked: reportAiAccessBlocked,
             onSubmission: (result, hostname, actionTaken, warningResponse) =>
               reportBrowserSubmission(browserValue, result, hostname, actionTaken, warningResponse),
@@ -1000,8 +1014,14 @@ function setupIpcHandlers() {
         scheduleEvaluator.updateConfig(data.ownership, data.schedule);
       }
       if (Object.prototype.hasOwnProperty.call(data, 'aiSiteBlock')) {
+        const previousBlockPolicy = store.get('aiSiteBlock');
         store.set('aiSiteBlock', data.aiSiteBlock || undefined);
         endpointEnforcement.setDomains(getBlockedAiDomains());
+        if (JSON.stringify(previousBlockPolicy) !== JSON.stringify(data.aiSiteBlock || undefined)) {
+          await Promise.all(
+            Array.from(managedBrowserSessions.values(), (session) => session.refreshDeviceBlockPolicy()),
+          );
+        }
       }
 
       if (data.policy) {
@@ -1293,8 +1313,14 @@ async function performBackgroundHeartbeat() {
         scheduleEvaluator.updateConfig(data.ownership, data.schedule);
       }
       if (Object.prototype.hasOwnProperty.call(data, 'aiSiteBlock')) {
+        const previousBlockPolicy = store.get('aiSiteBlock');
         store.set('aiSiteBlock', data.aiSiteBlock || undefined);
         endpointEnforcement.setDomains(getBlockedAiDomains());
+        if (JSON.stringify(previousBlockPolicy) !== JSON.stringify(data.aiSiteBlock || undefined)) {
+          await Promise.all(
+            Array.from(managedBrowserSessions.values(), (session) => session.refreshDeviceBlockPolicy()),
+          );
+        }
       }
       if (data.policy) {
         store.set('policy', data.policy);
