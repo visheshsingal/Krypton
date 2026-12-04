@@ -27,9 +27,8 @@ describe('managed browser request inspection', () => {
       '--no-default-browser-check',
       'about:blank',
     ]);
-    expect(createManagedBrowserArgs('/LeakGaurd/profile')).not.toContain(
-      '--load-extension=undefined',
-    );
+    const extensionFreeArgs = createManagedBrowserArgs('/LeakGaurd/profile');
+    expect(extensionFreeArgs.some((arg) => arg.startsWith('--load-extension='))).toBe(false);
   });
 
   test('matches only supported HTTPS AI POST routes', () => {

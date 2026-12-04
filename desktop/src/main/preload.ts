@@ -10,7 +10,7 @@ export interface LeakGaurdDesktopBridge {
     platform: string;
     scope?: string;
   }>;
-  openProtectedBrowser: (browser: 'chrome' | 'edge', site: string) => Promise<{ success: boolean; error?: string }>;
+  openProtectedBrowser: (site: string) => Promise<{ success: boolean; error?: string }>;
   setProtectedAiMode: (site: string, mode: 'allow' | 'low' | 'block') => Promise<{
     success: boolean;
     protectedAiModes?: Record<string, 'allow' | 'low' | 'block'>;
@@ -59,7 +59,7 @@ const bridge: LeakGaurdDesktopBridge = {
   getDeviceInfo: () => ipcRenderer.invoke('desktop:get-device-info'),
   getStoredState: () => ipcRenderer.invoke('desktop:get-stored-state'),
   getWebsiteProtectionAvailability: () => ipcRenderer.invoke('desktop:get-website-protection-availability'),
-  openProtectedBrowser: (browser, site) => ipcRenderer.invoke('desktop:open-protected-browser', browser, site),
+  openProtectedBrowser: (site) => ipcRenderer.invoke('desktop:open-protected-browser', site),
   setProtectedAiMode: (site, mode) => ipcRenderer.invoke('desktop:set-protected-ai-mode', site, mode),
   createExtensionPairing: (browser) => ipcRenderer.invoke('desktop:create-extension-pairing', browser),
   downloadBrowserExtension: (browser) => ipcRenderer.invoke('desktop:download-browser-extension', browser),

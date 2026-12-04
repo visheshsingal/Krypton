@@ -138,6 +138,7 @@ endpointEnforcement.setDomains(getBlockedAiDomains());
 
 let mainWindow: BrowserWindow | null = null;
 const managedBrowserSessions = new Map<ManagedBrowserKind, ManagedBrowserSession>();
+const protectedAiBrowserSessions = new Map<ManagedBrowserKind, ManagedBrowserSession>();
 const browserEventTimes = new Map<ManagedBrowserKind, number[]>();
 const browserAccessEventTimes = new Map<string, number>();
 let shuttingDown = false;
@@ -444,19 +445,12 @@ function getCurrentPolicyGraceState(
   );
 }
 
-async function openProtectedBrowser(browserValue: unknown, siteValue: unknown) {
+async function openProtectedBrowser(siteValue: unknown) {
   if (process.platform !== 'win32') {
     return { success: false, error: 'Managed Chrome/Edge protection is currently available on Windows only.' };
   }
-  if (!isManagedBrowserKind(browserValue)) {
-    return { success: false, error: 'Choose Google Chrome or Microsoft Edge.' };
-  }
   if (!isProtectedAiSite(siteValue)) {
     return { success: false, error: 'Choose a supported AI website.' };
-  }
-  if (getProtectedAiMode(siteValue) === 'block') {
-    reportAiAccessBlocked(new URL(PROTECTED_AI_SITES[siteValue].url).hostname);
-    return { success: false, error: `${PROTECTED_AI_SITES[siteValue].name} is blocked in protected browsing.` };
   }
 
   const heartbeat = await performBackgroundHeartbeat();
@@ -475,41 +469,32 @@ async function openProtectedBrowser(browserValue: unknown, siteValue: unknown) {
     return { success: false, error: 'Protected browsing is only required during administrator-configured hours. Regular Chrome/Edge are not blocked right now.' };
   }
 
+  const browserValue: ManagedBrowserKind = protectedAiBrowserSessions.keys().next().value ||
+    (findManagedBrowserExecutable('chrome') ? 'chrome' : 'edge');
   if (!findManagedBrowserExecutable(browserValue)) {
-    return { success: false, error: `${browserValue === 'chrome' ? 'Google Chrome' : 'Microsoft Edge'} is not installed.` };
+    return { success: false, error: 'Install Google Chrome or Microsoft Edge to use protected AI.' };
   }
 
-  let browserSession = managedBrowserSessions.get(browserValue);
+  let browserSession = protectedAiBrowserSessions.get(browserValue);
   try {
     if (!browserSession) {
       browserSession = await ManagedBrowserSession.launch({
         browser: browserValue,
-        profileRoot: path.join(app.getPath('userData'), 'protected-browser-profiles'),
-        extensionDirectory: fsSync.existsSync(path.join(
-          app.getPath('userData'),
-          'browser-extension',
-          browserValue,
-          'manifest.json',
-        ))
-          ? path.join(app.getPath('userData'), 'browser-extension', browserValue)
-          : undefined,
+        profileRoot: path.join(app.getPath('userData'), 'protected-ai-browser-profiles'),
         scanner: securityEngine,
-        getSiteMode: (hostname) => {
-          const protectedSite = protectedAiSiteForHostname(hostname);
-          return protectedSite ? getProtectedAiMode(protectedSite) : 'allow';
-        },
+        getSiteMode: (hostname) => protectedAiSiteForHostname(hostname) ? 'low' : 'allow',
         getDeviceBlockPolicy: getManagedBrowserBlockPolicy,
         onAccessBlocked: reportAiAccessBlocked,
         onSubmission: (result, hostname, actionTaken, warningResponse) =>
           reportBrowserSubmission(browserValue, result, hostname, actionTaken, warningResponse),
       });
-      managedBrowserSessions.set(browserValue, browserSession);
+      protectedAiBrowserSessions.set(browserValue, browserSession);
     }
 
     await browserSession.openUrl(PROTECTED_AI_SITES[siteValue].url);
     return { success: true };
   } catch (error) {
-    managedBrowserSessions.delete(browserValue);
+    protectedAiBrowserSessions.delete(browserValue);
     await browserSession?.close();
     return {
       success: false,
@@ -779,7 +764,7 @@ function setupIpcHandlers() {
         ]),
       ),
       active: Boolean(enforcement?.ready),
-      noExtensionRequired: false,
+      noExtensionRequired: true,
       stats: {
         scannedCount: summary.stats.scannedCount,
         blockedCount: summary.stats.blockedCount,
@@ -819,8 +804,8 @@ function setupIpcHandlers() {
     if (typeof enabled !== 'boolean') return { success: false, error: 'Monitoring choice must be enabled or disabled.' };
     return setUsbMonitoringEnabled(enabled);
   });
-  ipcMain.handle('desktop:open-protected-browser', (_event, browser: unknown, site: unknown) =>
-    openProtectedBrowser(browser, site)
+  ipcMain.handle('desktop:open-protected-browser', (_event, site: unknown) =>
+    openProtectedBrowser(site)
   );
   ipcMain.handle('desktop:set-protected-ai-mode', (_event, siteValue: unknown, mode: unknown) => {
     if (!isProtectedAiSite(siteValue) || (mode !== 'allow' && mode !== 'low' && mode !== 'block')) {
@@ -1019,7 +1004,8 @@ function setupIpcHandlers() {
         endpointEnforcement.setDomains(getBlockedAiDomains());
         if (JSON.stringify(previousBlockPolicy) !== JSON.stringify(data.aiSiteBlock || undefined)) {
           await Promise.all(
-            Array.from(managedBrowserSessions.values(), (session) => session.refreshDeviceBlockPolicy()),
+            [...managedBrowserSessions.values(), ...protectedAiBrowserSessions.values()]
+              .map((session) => session.refreshDeviceBlockPolicy()),
           );
         }
       }
@@ -1243,8 +1229,9 @@ function reportBrowserSubmission(
 }
 
 async function closeManagedBrowserSessions(): Promise<void> {
-  const sessions = Array.from(managedBrowserSessions.values());
+  const sessions = [...managedBrowserSessions.values(), ...protectedAiBrowserSessions.values()];
   managedBrowserSessions.clear();
+  protectedAiBrowserSessions.clear();
   await Promise.all(sessions.map(async (session) => {
     try {
       await session.close();
@@ -1318,7 +1305,8 @@ async function performBackgroundHeartbeat() {
         endpointEnforcement.setDomains(getBlockedAiDomains());
         if (JSON.stringify(previousBlockPolicy) !== JSON.stringify(data.aiSiteBlock || undefined)) {
           await Promise.all(
-            Array.from(managedBrowserSessions.values(), (session) => session.refreshDeviceBlockPolicy()),
+            [...managedBrowserSessions.values(), ...protectedAiBrowserSessions.values()]
+              .map((session) => session.refreshDeviceBlockPolicy()),
           );
         }
       }

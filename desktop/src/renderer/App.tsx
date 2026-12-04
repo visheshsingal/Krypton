@@ -9,15 +9,13 @@ import {
 } from 'lucide-react';
 
 type SiteId = 'chatgpt' | 'claude' | 'gemini' | 'copilot' | 'perplexity';
-type SiteMode = 'allow' | 'low' | 'block';
-type BrowserKind = 'chrome' | 'edge';
 
-const AI_SITES: Array<{ id: SiteId; name: string; url: string }> = [
-  { id: 'chatgpt', name: 'ChatGPT', url: 'https://chatgpt.com/' },
-  { id: 'claude', name: 'Claude', url: 'https://claude.ai/' },
-  { id: 'gemini', name: 'Gemini', url: 'https://gemini.google.com/' },
-  { id: 'copilot', name: 'Copilot', url: 'https://copilot.microsoft.com/' },
-  { id: 'perplexity', name: 'Perplexity', url: 'https://www.perplexity.ai/' },
+const AI_SITES: Array<{ id: SiteId; name: string }> = [
+  { id: 'chatgpt', name: 'ChatGPT' },
+  { id: 'claude', name: 'Claude' },
+  { id: 'gemini', name: 'Gemini' },
+  { id: 'copilot', name: 'Copilot' },
+  { id: 'perplexity', name: 'Perplexity' },
 ];
 
 interface StoredState {
@@ -25,7 +23,6 @@ interface StoredState {
   user?: { name?: string; email?: string };
   license?: { expiresAt?: string; status?: string };
   licenseKey?: string;
-  protectedAiModes?: Partial<Record<SiteId, SiteMode>>;
 }
 
 interface ActivityEvent {
@@ -40,7 +37,6 @@ interface ActivityEvent {
 interface ProtectionSummary {
   active: boolean;
   platform: string;
-  protectedAiModes?: Partial<Record<SiteId, SiteMode>>;
   stats?: { scannedCount?: number; blockedCount?: number; allowedCount?: number };
   recentEvents?: ActivityEvent[];
 }
@@ -56,8 +52,6 @@ export default function App() {
   const [passwordInput, setPasswordInput] = useState('');
   const [authError, setAuthError] = useState<string | null>(null);
   const [authLoading, setAuthLoading] = useState(false);
-  const [siteModes, setSiteModes] = useState<Partial<Record<SiteId, SiteMode>>>({});
-  const [selectedBrowser, setSelectedBrowser] = useState<BrowserKind>('chrome');
   const [openingSite, setOpeningSite] = useState<SiteId | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [summary, setSummary] = useState<ProtectionSummary | null>(null);
@@ -73,7 +67,6 @@ export default function App() {
       const current: ProtectionSummary = await bridge.getWindowsProtectionSummary();
       if (!current) return;
       setSummary(current);
-      if (current.protectedAiModes) setSiteModes(current.protectedAiModes);
     } catch (error) {
       console.warn('Could not refresh protection status:', error);
     }
@@ -93,7 +86,6 @@ export default function App() {
         if (state) {
           setStoredState(state);
           setIsActivated(Boolean(state.token));
-          setSiteModes(state.protectedAiModes || {});
         }
         if (state?.token) await refreshSummary();
       } catch (error) {
@@ -129,7 +121,6 @@ export default function App() {
       const state = await bridge.getStoredState();
       setStoredState(state);
       setIsActivated(true);
-      setSiteModes(state?.protectedAiModes || {});
       await refreshSummary();
     } catch (error) {
       setAuthError(error instanceof Error ? error.message : 'Could not connect to LeakGaurd.');
@@ -138,26 +129,11 @@ export default function App() {
     }
   };
 
-  const changeSiteMode = async (site: SiteId, mode: SiteMode) => {
-    setActionError(null);
-    try {
-      const result = await bridge.setProtectedAiMode(site, mode);
-      if (!result?.success) {
-        setActionError(result?.error || 'Could not save this AI setting.');
-        return;
-      }
-      setSiteModes(result.protectedAiModes || {});
-      setStoredState((state) => state ? { ...state, protectedAiModes: result.protectedAiModes } : state);
-    } catch (error) {
-      setActionError(error instanceof Error ? error.message : 'Could not save this AI setting.');
-    }
-  };
-
   const openProtectedSite = async (site: SiteId) => {
     setOpeningSite(site);
     setActionError(null);
     try {
-      const result = await bridge.openProtectedBrowser(selectedBrowser, site);
+      const result = await bridge.openProtectedBrowser(site);
       if (!result?.success) setActionError(result?.error || 'Could not open the protected AI browser.');
     } catch (error) {
       setActionError(error instanceof Error ? error.message : 'Could not open the protected AI browser.');
@@ -264,38 +240,30 @@ export default function App() {
 
         <section className="mt-7">
           <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-7">
-            <SectionHeading icon={<ShieldCheck className="h-5 w-5" />} title="Open protected AI" subtitle="Choose an AI and browser. Website blocking is managed by your company administrator." />
-            <div className="mt-5 flex gap-2" role="group" aria-label="Choose browser">
-              {(['chrome', 'edge'] as const).map((browser) => (
-                <button key={browser} type="button" onClick={() => setSelectedBrowser(browser)} className={`rounded-lg border px-3 py-2 text-sm font-medium capitalize ${selectedBrowser === browser ? 'border-blue-700 bg-blue-50 text-blue-800' : 'border-slate-300 text-slate-700 hover:bg-slate-50'}`}>
-                  {browser === 'chrome' ? 'Google Chrome' : 'Microsoft Edge'}
-                </button>
-              ))}
-            </div>
-            <div className="mt-4 space-y-3">
+            <SectionHeading icon={<ShieldCheck className="h-5 w-5" />} title="Open protected AI" subtitle="Choose an AI. LeakGaurd opens it in a dedicated, extension-free browser." />
+            <div className="mt-5 grid gap-3 sm:grid-cols-2">
               {AI_SITES.map((site) => {
-                const mode = siteModes[site.id] || 'low';
                 return (
-                  <div key={site.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 p-3">
-                    <div className="min-w-[100px]">
-                      <p className="text-sm font-semibold">{site.name}</p>
-                      <p className="mt-0.5 text-xs text-slate-500">{mode === 'block' ? 'Sensitive prompts blocked' : mode === 'low' ? 'Low-risk prompt rules' : 'Prompts allowed'}</p>
-                    </div>
-                    <select aria-label={`${site.name} protection mode`} value={mode} onChange={(event) => void changeSiteMode(site.id, event.target.value as SiteMode)} className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
-                      <option value="allow">Allow</option>
-                      <option value="low">Low</option>
-                      <option value="block">Block</option>
-                    </select>
-                    <button type="button" onClick={() => void openProtectedSite(site.id)} disabled={openingSite !== null || summary?.platform !== 'win32'} className="inline-flex items-center gap-1.5 rounded-lg bg-blue-700 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:bg-slate-300">
-                      {openingSite === site.id ? <RefreshCw className="h-4 w-4 animate-spin" /> : <ExternalLink className="h-4 w-4" />}
-                      Open
-                    </button>
-                  </div>
+                  <button
+                    key={site.id}
+                    type="button"
+                    onClick={() => void openProtectedSite(site.id)}
+                    disabled={openingSite !== null || summary?.platform !== 'win32'}
+                    className="flex items-center justify-between rounded-xl border border-slate-200 p-4 text-left transition hover:border-blue-300 hover:bg-blue-50 disabled:cursor-not-allowed disabled:bg-slate-100"
+                  >
+                    <span>
+                      <span className="block text-sm font-semibold">{site.name}</span>
+                      <span className="mt-1 block text-xs text-slate-500">Open and sign in</span>
+                    </span>
+                    {openingSite === site.id
+                      ? <RefreshCw className="h-4 w-4 animate-spin" />
+                      : <ExternalLink className="h-4 w-4" />}
+                  </button>
                 );
               })}
             </div>
-            <p className="mt-4 text-xs leading-5 text-slate-500">Allow lets prompts through. Low allows LOW, warns on MEDIUM, and blocks HIGH/CRITICAL. Block prevents prompts with detected sensitive content. These settings do not block opening the AI website; company website blocks are managed separately by your administrator.</p>
-            {summary?.platform !== 'win32' && <p className="mt-3 text-sm text-amber-700">Protected Chrome/Edge is currently available on Windows only.</p>}
+            <p className="mt-4 text-xs leading-5 text-slate-500">Prompts are scanned locally before they are sent: HIGH/CRITICAL risk is blocked, MEDIUM risk asks for confirmation, and LOW risk is allowed. No browser extension is needed. File uploads are not scanned in this extension-free browser.</p>
+            {summary?.platform !== 'win32' && <p className="mt-3 text-sm text-amber-700">Extension-free protected AI is currently available on Windows only.</p>}
           </section>
         </section>
 
