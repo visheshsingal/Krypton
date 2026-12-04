@@ -22,16 +22,11 @@
   <body>
     <h1>LeakGaurd AI Security</h1>
     <p id="protection-status" role="status">Checking connection…</p>
-    <form id="pair-form">
-      <label for="pairing-code">One-time code from LeakGaurd Desktop</label>
-      <input id="pairing-code" name="pairing-code" autocomplete="one-time-code" maxlength="20" required>
-      <button id="activate-button" type="submit">Activate protection</button>
-    </form>
-    <form id="account-form" hidden>
+    <form id="license-form">
       <label for="license-key">Company license key</label>
       <input id="license-key" name="license-key" autocomplete="off" required>
       <p class="note">This browser will be registered under your company administrator. No employee email or password is needed.</p>
-      <button id="account-activate-button" type="submit">Register browser</button>
+      <button id="activate-button" type="submit">Activate protection</button>
     </form>
     <script src="popup.js"></script>
   </body>

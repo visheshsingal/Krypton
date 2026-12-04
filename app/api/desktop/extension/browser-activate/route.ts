@@ -37,15 +37,19 @@ export async function POST(req: NextRequest) {
     const licenseKey = typeof body.licenseKey === 'string' ? body.licenseKey.trim() : '';
     const installationId = typeof body.installationId === 'string' ? body.installationId : '';
     const browser = body.browser === 'edge' ? 'edge' : body.browser === 'chrome' ? 'chrome' : null;
+    const platform = body.platform === 'windows' ? 'windows' : body.platform === 'macos' || body.platform === undefined
+      ? 'macos'
+      : null;
     if (
       !licenseKey || licenseKey.length > 100 ||
       !/^[0-9a-f-]{36}$/i.test(installationId) ||
-      !browser
+      !browser ||
+      !platform
     ) {
-      return jsonResponse({ error: 'Enter a valid company license key and choose Chrome or Edge.' }, 400);
+      return jsonResponse({ error: 'Enter a valid company license key and use Chrome or Edge on Windows or macOS.' }, 400);
     }
 
-    const deviceId = `MAC-BROWSER-EXT-${installationId.toLowerCase()}`;
+    const deviceId = `${platform === 'windows' ? 'WIN' : 'MAC'}-BROWSER-EXT-${installationId.toLowerCase()}`;
     const license = await License.findOne({ licenseKey: licenseKey.toUpperCase() });
     if (!license || license.status !== 'active' || license.expiresAt <= new Date()) {
       return jsonResponse({ error: 'This company license key is invalid, inactive, or expired.' }, 403);
@@ -124,8 +128,8 @@ export async function POST(req: NextRequest) {
         userId: user!._id,
         deviceId,
         deviceName: `${browser === 'chrome' ? 'Chrome' : 'Edge'} browser`,
-        platform: 'macos-browser-extension',
-        osVersion: 'macOS browser extension',
+        platform: `${platform === 'windows' ? 'windows' : 'macos'}-browser-extension`,
+        osVersion: `${platform === 'windows' ? 'Windows' : 'macOS'} browser extension`,
         appVersion: '1.0.0',
       });
       device.status = 'active';

@@ -113,7 +113,7 @@ export async function DELETE(req: NextRequest) {
       {
         companyId: auth.user.companyId,
         deviceId,
-        platform: 'macos-browser-extension',
+        platform: { $in: ['macos-browser-extension', 'windows-browser-extension'] },
         status: 'active',
       },
       { $set: { status: 'revoked', revokedAt: now } }
@@ -163,7 +163,7 @@ export async function PATCH(req: NextRequest) {
       {
         companyId: auth.user.companyId,
         deviceId,
-        platform: 'macos-browser-extension',
+        platform: { $in: ['macos-browser-extension', 'windows-browser-extension'] },
         status: 'revoked',
       },
       { $set: { status: 'active' }, $unset: { revokedAt: 1 } }

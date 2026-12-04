@@ -311,7 +311,7 @@ export default function HomePage() {
               Ready to try LeakGaurd?
             </h2>
             <p className="mt-3 max-w-xl text-sm leading-6 text-slate-400">
-              Download the available package below. Browser extension activation requires signing in to LeakGaurd Desktop first.
+              Download the available package below. Activate the browser extension on Windows or macOS with your company license key.
             </p>
           </div>
           <div className="flex w-full shrink-0 flex-col gap-3 sm:w-auto sm:flex-row">

@@ -149,6 +149,8 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if (sender.url !== chrome.runtime.getURL('popup.html')) return false;
     void (async () => {
       const installationId = await ensureInstallationId();
+      const browserPlatform = navigator.userAgentData?.platform || navigator.platform || '';
+      const platform = /win/i.test(browserPlatform) ? 'windows' : 'macos';
       const response = await fetch(`${API_BASE}/browser-activate`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -156,6 +158,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           licenseKey: message.licenseKey,
           installationId,
           browser: navigator.userAgent.includes('Edg/') ? 'edge' : 'chrome',
+          platform,
         }),
       });
       const data = await response.json().catch(() => ({}));

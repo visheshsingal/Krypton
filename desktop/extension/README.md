@@ -1,6 +1,6 @@
 # LeakGaurd Browser Extension
 
-This is one shared Manifest V3 extension package. It does not contain customer credentials or a customer-specific license. On Windows, activation continues to use a single-use, ten-minute code issued by LeakGaurd Desktop. On macOS, the browser popup accepts only the company license key; the browser is registered under the company's active administrator account and consumes that admin's device allowance. No employee email or password is requested. Both flows issue a 30-day extension session.
+This is one shared Manifest V3 extension package. It does not contain customer credentials or a customer-specific license. On both Windows and macOS, the browser popup accepts the company license key; the browser is registered under the company's active administrator account and consumes that admin's device allowance. Activation requires only the company license key—no employee email, password, or one-time code. The extension session lasts 30 days.
 
 Users cannot disconnect/revoke a registered extension from the LeakGaurd popup or by signing out of LeakGaurd Desktop. A company administrator can disable it from the Company Admin **Devices** dashboard and can later allow registration again there; the browser user must activate it again. Chrome/Edge still allow the local user to disable or uninstall an extension unless the organization manages the browser with enterprise policies; LeakGaurd does not bypass those browser controls.
 
@@ -16,7 +16,7 @@ npm run extension:build
 The install is a one-time step if desktop dependencies are not already installed.
 The script bundles the desktop `PromptSecurityEngine` and built-in rules into `public/downloads/leakgaurd-browser-extension.zip`. The archive contains only the extension files and can be distributed unchanged to all customers.
 
-Windows pairing is bound to the employee and registered desktop device that generated the code. macOS license-key activation is associated with the company administrator, not an individual employee, because the key alone cannot identify an employee. The browser is registered as a device under that administrator and counts against the existing per-user device limit; it does not create a separate seat.
+License-key activation on both platforms is associated with the company administrator, not an individual employee, because the key alone cannot identify an employee. The browser is registered as a device under that administrator and counts against the existing per-user device limit; it does not create a separate seat.
 
 In LeakGaurd Desktop on Windows, choose Chrome or Edge and click **Install extension in LeakGaurd browser**. LeakGaurd downloads and verifies the common ZIP, extracts it into the current user's application-data folder, and starts its separate LeakGaurd-managed browser profile with the extension loaded. It does not change or install into the user's ordinary Chrome/Edge profiles. If that managed browser is already open, LeakGaurd restarts it to load the prepared extension.
 
@@ -24,13 +24,13 @@ In LeakGaurd Desktop on Windows, choose Chrome or Edge and click **Install exten
 
 1. For a Windows test, use **Install extension in LeakGaurd browser** in Desktop; no Developer mode or folder selection is needed in that isolated profile.
 2. To test in an ordinary Chrome/Edge profile, install the common ZIP using **Load unpacked** (Developer mode and the browser's one-time approval are required).
-3. On macOS, open the extension popup and enter only the company license key. On Windows, continue using LeakGaurd Desktop to pair as before.
+3. On either Windows or macOS, open the extension popup and enter the company license key.
 
 The isolated Windows test profile uses Chrome/Edge's command-line extension loading option and does not automate or alter the user's ordinary profile. Installing an unpacked extension in an ordinary profile still requires Developer mode and a one-time manual folder selection; a desktop app cannot silently approve it. This is not a consumer-friendly Chrome Web Store installation. A license key is a bearer credential: anyone who obtains it may attempt to register a browser under the company administrator until the key is rotated or the administrator revokes the license/browser.
 
 ### Local Mac testing
 
-From the repository root, run `npm --prefix desktop run build:extension:local`. This creates an unpacked development build in `desktop/extension/.local-build` that only connects to `http://localhost:3000`; it does not change the customer ZIP or its release metadata. Start the local Next.js app with `npm run dev`, then in Chrome or Edge open the extensions page, enable Developer mode, choose **Load unpacked**, and select that folder. Sign in through the extension popup using a test company license and account. The local API still requires a working local `.env`/database configuration. Remove the local extension from the browser when finished.
+From the repository root, run `npm --prefix desktop run build:extension:local`. This creates an unpacked development build in `desktop/extension/.local-build` that only connects to `http://localhost:3000`; it does not change the customer ZIP or its release metadata. Start the local Next.js app with `npm run dev`, then in Chrome or Edge open the extensions page, enable Developer mode, choose **Load unpacked**, and select that folder. Activate the extension popup using a test company license key. The local API still requires a working local `.env`/database configuration. Remove the local extension from the browser when finished.
 
 ## Detection and privacy boundaries
 
