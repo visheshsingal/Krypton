@@ -100,14 +100,14 @@ export const BUILT_IN_RULES: DetectionRuleDTO[] = [
   {
     ruleCode: 'PASSWORD_IN_PROMPT',
     name: 'Hardcoded Password in Prompt',
-    description: 'Detects explicit password or secret assignment syntax',
+    description: 'Detects passwords and secret keys assigned in code or natural-language prompts',
     category: 'password',
-    pattern: '(?:password|passwd|api_secret|client_secret|jwt_secret|(?:database_?)?secret[_ ]key|auth_secret|access_secret|db_pass|app_secret)\\s*(?:(?:is|equals)\\s*|[:=]\\s*)["\']?[^\\s"\']{6,}',
+    pattern: '(?:password|passwd|api_secret|client_secret|jwt_secret|database[_ ]?key|db[_ ]?key|(?:database_?)?secret[_ ]key|auth_secret|access_secret|db_pass|app_secret)\\s*(?:(?:is|equals)\\s+(?:(?:this|the|my)\\s+)?|[:=]\\s*(?:(?:this|the|my)\\s+)?)["\']?[^\\s"\']{6,}',
     riskLevel: 'HIGH',
     action: 'block',
     isEnabled: true,
     isBuiltIn: true,
-    explanation: 'Detected an explicit password or secret assigned in the prompt text.',
+    explanation: 'Detected a password or database/application secret key in the prompt. Remove credentials before submitting.',
   },
   {
     ruleCode: 'ENV_SECRETS_CONFIG',

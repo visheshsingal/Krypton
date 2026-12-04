@@ -34,6 +34,7 @@ From the repository root, run `npm --prefix desktop run build:extension:local`. 
 
 ## Detection and privacy boundaries
 
+- Built-in severity levels classify exposed passwords, database/application keys, API tokens, private keys, and credential-bearing connection strings as high or critical risk and block them by default. Labeled personal details such as emails are medium risk and warn before submission; company policy controls high-risk blocking and medium-risk warnings. Prompt text is evaluated locally.
 - The extension injects only on the supported ChatGPT, Claude, Gemini, Copilot/Bing, and Perplexity host patterns in `manifest.json`.
 - Prompt text is scanned locally using the same engine and company policy as the desktop scanner. By default, the extension sends only the hostname and bounded event metadata for blocked submissions; it does not send prompt text or excerpts.
 - On those supported sites, selected or dropped PDF, DOCX, XLSX, PPTX, common text/CSV, and supported image files are scanned locally before the extension resumes the upload event. Documents use local text extraction and English OCR; no file bytes, extracted text, or filenames are sent to LeakGaurd. Activity records may include the file count and normalized file extensions only. Legacy binary XLS files are not supported and are stopped rather than uploaded unscanned.

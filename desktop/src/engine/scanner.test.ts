@@ -103,6 +103,23 @@ describe('AI Prompt Security Engine - Local Deterministic Scanner', () => {
     expect(result.redactedPrompt).toContain('[REDACTED: PASSWORD_IN_PROMPT]');
   });
 
+  test.each([
+    ['natural-language account password', 'my account password is ndsgjkng843'],
+    ['natural-language database key', 'my database key is this fif342'],
+    ['database key assignment', 'DATABASE_KEY=fif342'],
+    ['short db key assignment', 'db key: fif342'],
+  ])('blocks and redacts a %s as high risk', (_label, prompt) => {
+    const result = engine.scan(prompt);
+
+    expect(result.hasRisk).toBe(true);
+    expect(result.highestRisk).toBe('HIGH');
+    expect(result.action).toBe('block');
+    expect(result.matches.map((match) => match.ruleCode)).toContain('PASSWORD_IN_PROMPT');
+    expect(result.redactedPrompt).not.toContain('ndsgjkng843');
+    expect(result.redactedPrompt).not.toContain('fif342');
+    expect(result.redactedPrompt).toContain('[REDACTED: PASSWORD_IN_PROMPT]');
+  });
+
   test('7b. Detects and blocks typical .env file with secrets and connection strings', () => {
     const envFileContent = `
 PORT=3000

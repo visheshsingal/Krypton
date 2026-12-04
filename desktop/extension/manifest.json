@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "LeakGaurd AI Security",
   "description": "Locally detects sensitive data in AI prompts for authorized LeakGaurd users.",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "minimum_chrome_version": "116",
   "permissions": ["storage", "alarms"],
   "host_permissions": ["https://krypton-ten-theta.vercel.app/*"],
