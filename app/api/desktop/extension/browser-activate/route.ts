@@ -72,7 +72,6 @@ export async function POST(req: NextRequest) {
       companyId: license.companyId,
       role: 'company_admin',
       status: 'active',
-      hasSeat: true,
     });
     const user = adminMembership
       ? await User.findOne({
@@ -80,10 +79,11 @@ export async function POST(req: NextRequest) {
           companyId: license.companyId,
           role: 'company_admin',
           isActive: true,
-          hasLicenseSeat: true,
         })
       : null;
-    if (!user) return jsonResponse({ error: 'No active, licensed company administrator is available.' }, 403);
+    if (!user || !adminMembership) {
+      return jsonResponse({ error: 'No active company administrator is available for this license.' }, 403);
+    }
 
     const existingSession = await BrowserExtensionSession.findOne({
       browserInstallationId: installationId,
@@ -135,6 +135,11 @@ export async function POST(req: NextRequest) {
       device.status = 'active';
       device.revokedAt = undefined;
       await device.save();
+      if (!user!.hasLicenseSeat || !adminMembership!.hasSeat) {
+        user!.hasLicenseSeat = true;
+        adminMembership!.hasSeat = true;
+        await Promise.all([user!.save(), adminMembership!.save()]);
+      }
       lockedLicense.occupiedSeats = await syncCompanyDeviceSeats(license.companyId);
       return { device, status: 200 };
     });
