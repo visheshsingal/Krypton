@@ -4,7 +4,7 @@ import fsSync from 'node:fs';
 import fs from 'fs/promises';
 import path from 'path';
 import os from 'os';
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { DesktopStore } from './store';
 import {
   compareAppVersions,
@@ -16,6 +16,7 @@ import { enumerateRemovableUsbVolumes, UsbActivityEvent, UsbDlpMonitor } from '.
 import { PromptSecurityEngine } from '../engine/scanner';
 import { SecurityPolicyDTO } from '@leakgaurd/shared';
 import { findManagedBrowserExecutable, isManagedBrowserKind, ManagedBrowserKind, ManagedBrowserSession } from './managed-browser';
+import { prepareProtectedChromeProfile } from './chrome-profile';
 import { readVerifiedExtensionFiles } from './extension-package';
 import {
   hostMatchesProtectedDomain,
@@ -110,6 +111,22 @@ function getManagedBrowserBlockPolicy(): { domains: string[]; active: boolean } 
       !employeeAllowedInProtectedBrowser
     ),
   };
+}
+
+function getChromeUserDataDirectory(): string {
+  const localAppData = process.env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local');
+  return path.join(localAppData, 'Google', 'Chrome', 'User Data');
+}
+
+function isGoogleChromeRunning(): boolean {
+  const result = spawnSync('tasklist.exe', ['/FI', 'IMAGENAME eq chrome.exe', '/FO', 'CSV', '/NH'], {
+    encoding: 'utf8',
+    windowsHide: true,
+  });
+  if (result.error || result.status !== 0) {
+    throw new Error('LeakGaurd could not check whether Chrome is open. Close Chrome and retry.');
+  }
+  return result.stdout.split(/\r?\n/).some((line) => /^"chrome\.exe"/i.test(line.trim()));
 }
 
 function getProtectedAiMode(site: keyof typeof PROTECTED_AI_SITES): ProtectedAiMode {
@@ -496,18 +513,45 @@ async function openProtectedBrowser(siteValue: unknown) {
     };
   }
 
-  const browserValue: ManagedBrowserKind = protectedAiBrowserSessions.keys().next().value ||
-    (findManagedBrowserExecutable('chrome') ? 'chrome' : 'edge');
+  const userEmail = store.get('user')?.email;
+  const approvedChromeEmail = isProtectedBrowserEmailAllowed(
+    userEmail,
+    store.get('aiSiteBlock')?.protectedBrowserAllowEmails,
+  ) && typeof userEmail === 'string'
+    ? userEmail.trim().toLowerCase()
+    : null;
+  const browserValue: ManagedBrowserKind = approvedChromeEmail
+    ? 'chrome'
+    : protectedAiBrowserSessions.keys().next().value ||
+      (findManagedBrowserExecutable('chrome') ? 'chrome' : 'edge');
   if (!findManagedBrowserExecutable(browserValue)) {
     return { success: false, error: 'Install Google Chrome or Microsoft Edge to use protected AI.' };
   }
 
+  const profileRoot = approvedChromeEmail
+    ? path.join(
+        app.getPath('userData'),
+        'protected-ai-browser-profiles',
+        crypto.createHash('sha256').update(approvedChromeEmail).digest('hex'),
+      )
+    : path.join(app.getPath('userData'), 'protected-ai-browser-profiles');
   let browserSession = protectedAiBrowserSessions.get(browserValue);
   try {
     if (!browserSession) {
+      let profileDirectory: string | undefined;
+      if (approvedChromeEmail) {
+        const protectedProfile = await prepareProtectedChromeProfile(
+          getChromeUserDataDirectory(),
+          path.join(profileRoot, browserValue),
+          approvedChromeEmail,
+          isGoogleChromeRunning,
+        );
+        profileDirectory = protectedProfile.profileDirectory;
+      }
       browserSession = await ManagedBrowserSession.launch({
         browser: browserValue,
-        profileRoot: path.join(app.getPath('userData'), 'protected-ai-browser-profiles'),
+        profileRoot,
+        profileDirectory,
         scanner: securityEngine,
         getSiteMode: (hostname) => protectedAiSiteForHostname(hostname) ? 'low' : 'allow',
         getDeviceBlockPolicy: getManagedBrowserBlockPolicy,

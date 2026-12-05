@@ -2599,7 +2599,7 @@ export default function CompanyDashboard() {
               <section className="rounded-2xl border border-slate-800 bg-[#0b1220] p-5">
                 <h2 className="text-sm font-semibold text-white">3. Allow protected-browser access by employee email</h2>
                 <p className="mt-1 text-xs leading-5 text-slate-500">
-                  These employees can open the selected sites only in LeakGaurd&apos;s protected browser. Regular Chrome/Edge stays blocked. Use the employee&apos;s LeakGaurd sign-in email; AI account sign-in is separate.
+                  These employees can open the selected sites only in LeakGaurd&apos;s protected browser. If the employee uses Chrome, sign into Chrome with this same email first; LeakGaurd makes a protected local copy of that profile. The original Chrome profiles and regular Chrome/Edge remain blocked.
                 </p>
                 <textarea
                   value={protectedBrowserAllowEmails}

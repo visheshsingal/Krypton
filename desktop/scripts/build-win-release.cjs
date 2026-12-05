@@ -192,7 +192,7 @@ async function createWindowsPackage(installerPath, installerName, installerCheck
     `2. Run ${installerName}.`,
     '3. Wait for the one-click installer to finish. LeakGaurd installs for your Windows user and does not require administrator access.',
     '4. Launch LeakGaurd from the Start menu or desktop shortcut and activate with your company credentials.',
-    'LeakGaurd Guard uses a separate protected Chrome/Edge profile. Sign in to the AI service once in that profile; regular-browser login cookies are not copied.',
+    'LeakGaurd Guard uses a separate protected Chrome/Edge profile. If your admin allows your LeakGaurd email and it matches a signed-in Chrome profile, LeakGaurd copies that profile locally the first time; close all Chrome windows before the first copy. The original Chrome profile and other profiles are not modified or copied.',
     'If LeakGaurd is already installed for this Windows user, run this same setup file to update it in place. Do not uninstall the existing version first; your settings and sign-in data are kept.',
     '',
     'UNINSTALL',
@@ -331,7 +331,7 @@ async function main() {
       installerSha256Checksum: installerChecksum,
       signatureStatus,
       installationScope: 'per-user',
-      protectionScope: 'AI website blocking: ordinary installed Chrome/Edge via user PAC and LeakGaurd-managed Chrome/Edge during the configured schedule, with admin-approved employee email exceptions only in the protected browser; prompt scanning: LeakGaurd-managed Chrome/Edge and recognized AI browser windows during the active Windows schedule. User-level proxy settings can be bypassed. Optional USB activity monitoring is employee opt-in and metadata-only.',
+      protectionScope: 'AI website blocking: ordinary installed Chrome/Edge via user PAC and LeakGaurd-managed Chrome/Edge during the configured schedule, with admin-approved employee email exceptions only in the protected browser; approved Chrome profiles are copied locally into the isolated protected profile. Prompt scanning: LeakGaurd-managed Chrome/Edge and recognized AI browser windows during the active Windows schedule. User-level proxy settings can be bypassed. Optional USB activity monitoring is employee opt-in and metadata-only.',
     };
     fs.writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
     fs.writeFileSync(backendManifestPath, `${JSON.stringify(manifest, null, 2)}\n`);

@@ -38,6 +38,7 @@ type PageTarget = {
 type ManagedBrowserOptions = {
   browser: ManagedBrowserKind;
   profileRoot: string;
+  profileDirectory?: string;
   extensionDirectory?: string;
   scanner: PromptSecurityEngine;
   getSiteMode: (hostname: string) => ProtectedAiMode;
@@ -177,11 +178,17 @@ export function findManagedBrowserExecutable(
   return discovered && fs.existsSync(discovered) ? discovered : null;
 }
 
-export function createManagedBrowserArgs(profilePath: string, extensionDirectory?: string): string[] {
+export function createManagedBrowserArgs(
+  profilePath: string,
+  extensionDirectory?: string,
+  profileDirectory?: string,
+): string[] {
   return [
     '--remote-debugging-address=127.0.0.1',
     '--remote-debugging-port=0',
     `--user-data-dir=${profilePath}`,
+    ...(profileDirectory ? [`--profile-directory=${profileDirectory}`] : []),
+    ...(profileDirectory ? ['--disable-sync'] : []),
     '--proxy-server=direct://',
     '--proxy-bypass-list=<-loopback>',
     ...(extensionDirectory ? [`--load-extension=${extensionDirectory}`] : []),
@@ -292,6 +299,7 @@ class CdpConnection {
 export class ManagedBrowserSession {
   private readonly browser: ManagedBrowserKind;
   private readonly profilePath: string;
+  private readonly profileDirectory?: string;
   private readonly extensionDirectory?: string;
   private readonly scanner: PromptSecurityEngine;
   private readonly onSubmission: ManagedBrowserOptions['onSubmission'];
@@ -306,6 +314,7 @@ export class ManagedBrowserSession {
   private constructor(options: ManagedBrowserOptions, profilePath: string) {
     this.browser = options.browser;
     this.profilePath = profilePath;
+    this.profileDirectory = options.profileDirectory;
     this.extensionDirectory = options.extensionDirectory;
     this.scanner = options.scanner;
     this.onSubmission = options.onSubmission;
@@ -607,7 +616,11 @@ export class ManagedBrowserSession {
   }
 
   private async startBrowser(executable: string): Promise<string> {
-    const child = spawn(executable, createManagedBrowserArgs(this.profilePath, this.extensionDirectory), {
+    const child = spawn(executable, createManagedBrowserArgs(
+      this.profilePath,
+      this.extensionDirectory,
+      this.profileDirectory,
+    ), {
       detached: false,
       stdio: 'ignore',
       windowsHide: false,

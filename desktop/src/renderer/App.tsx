@@ -247,7 +247,7 @@ export default function App() {
 
         <section className="mt-7">
           <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-7">
-            <SectionHeading icon={<ShieldCheck className="h-5 w-5" />} title="Open protected AI" subtitle="Choose an AI. LeakGaurd opens it in a dedicated, extension-free browser." />
+            <SectionHeading icon={<ShieldCheck className="h-5 w-5" />} title="Open protected AI" subtitle="An approved Chrome sign-in can open from a protected local profile copy." />
             <div className="mt-5 grid gap-3 sm:grid-cols-2">
               {AI_SITES.map((site) => {
                 return (
@@ -269,7 +269,7 @@ export default function App() {
                 );
               })}
             </div>
-            <p className="mt-4 text-xs leading-5 text-slate-500">Prompts are scanned locally before they are sent: HIGH/CRITICAL risk is blocked, MEDIUM risk asks for confirmation, and LOW risk is allowed. No browser extension is needed. File uploads are not scanned in this extension-free browser.</p>
+            <p className="mt-4 text-xs leading-5 text-slate-500">When your LeakGaurd email is approved and matches a Chrome profile, LeakGaurd copies that profile locally for protected browsing; your original and other Chrome profiles remain unchanged. Prompts are scanned locally: HIGH/CRITICAL risk is blocked, MEDIUM risk asks for confirmation, and LOW risk is allowed. File uploads are not scanned in this browser.</p>
             {summary?.platform !== 'win32' && <p className="mt-3 text-sm text-amber-700">Extension-free protected AI is currently available on Windows only.</p>}
           </section>
         </section>
