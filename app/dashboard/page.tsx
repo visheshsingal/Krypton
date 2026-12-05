@@ -43,6 +43,17 @@ import {
 import * as XLSX from 'xlsx';
 import { createDashboardDemoData } from './demo-data';
 
+interface BrowserExtensionHistoryEntry {
+  id: string;
+  assignedUser: { name: string; email: string } | null;
+  deviceId: string;
+  deviceName: string;
+  browser: 'chrome' | 'edge';
+  lastHeartbeatAt: string;
+  detectedAt: string;
+  status: string;
+}
+
 const AI_SITE_OPTIONS = [
   { name: 'ChatGPT', domain: 'chatgpt.com' },
   { name: 'Claude', domain: 'claude.ai' },
@@ -68,6 +79,9 @@ export default function CompanyDashboard() {
   const [employees, setEmployees] = useState<any[]>([]);
   const [pendingInvitations, setPendingInvitations] = useState<any[]>([]);
   const [devices, setDevices] = useState<any[]>([]);
+  const [extensionHistory, setExtensionHistory] = useState<BrowserExtensionHistoryEntry[]>([]);
+  const [extensionHistoryLoading, setExtensionHistoryLoading] = useState(false);
+  const [extensionHistoryError, setExtensionHistoryError] = useState<string | null>(null);
   const [policy, setPolicy] = useState<any>(null);
   const [events, setEvents] = useState<any[]>([]);
   const [androidActivity, setAndroidActivity] = useState<any[]>([]);
@@ -82,7 +96,7 @@ export default function CompanyDashboard() {
   const [aiStats, setAiStats] = useState<any>(null);
   const [aiStatsLoading, setAiStatsLoading] = useState(false);
   const [aiStatsError, setAiStatsError] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<'overview' | 'employees' | 'ai-safety' | 'license' | 'devices' | 'android' | 'android-activity' | 'incidents' | 'usb' | 'block-ai-sites'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'employees' | 'ai-safety' | 'license' | 'devices' | 'android' | 'android-activity' | 'incidents' | 'usb' | 'block-ai-sites' | 'extension-history'>('overview');
   const [policySaveError, setPolicySaveError] = useState<string | null>(null);
 
   // Filter state for incidents
@@ -377,7 +391,7 @@ export default function CompanyDashboard() {
     try {
       const headers = { Authorization: `Bearer ${token}` };
 
-      const [resOverview, resEmp, resDev, resPol, resEvt, resAna, resUsb, resAiSafety, resAndroidActivity] = await Promise.all([
+      const [resOverview, resEmp, resDev, resPol, resEvt, resAna, resUsb, resAiSafety, resAndroidActivity, resExtensionHistory] = await Promise.all([
         fetch('/api/company/overview', { headers }),
         fetch('/api/company/employees', { headers }),
         fetch('/api/company/devices', { headers }),
@@ -387,6 +401,7 @@ export default function CompanyDashboard() {
         fetch('/api/company/usb-events', { headers }),
         fetch('/api/company/ai-safety', { headers }),
         fetch('/api/company/android-activity', { headers }),
+        fetch('/api/company/browser-extension-history', { headers }),
       ]);
 
       if (resOverview.ok) setCompanyData(await resOverview.json());
@@ -398,6 +413,14 @@ export default function CompanyDashboard() {
       if (resDev.ok) {
         const d = await resDev.json();
         setDevices(d.devices || []);
+      }
+      if (resExtensionHistory.ok) {
+        const data = await resExtensionHistory.json();
+        setExtensionHistory(data.history || []);
+        setExtensionHistoryError(null);
+      } else {
+        const data = await resExtensionHistory.json().catch(() => ({}));
+        setExtensionHistoryError(data.error || 'Could not load browser extension history.');
       }
       if (resPol.ok) {
         const d = await resPol.json();
@@ -433,6 +456,8 @@ export default function CompanyDashboard() {
     setEmployees(data.employees);
     setPendingInvitations(data.pendingInvitations);
     setDevices(data.devices);
+    setExtensionHistory([]);
+    setExtensionHistoryError(null);
     setPolicy(data.policy);
     setEvents(data.events);
     setAndroidActivity([]);
@@ -462,6 +487,8 @@ export default function CompanyDashboard() {
     setEmployees([]);
     setPendingInvitations([]);
     setDevices([]);
+    setExtensionHistory([]);
+    setExtensionHistoryError(null);
     setPolicy(null);
     setEvents([]);
     setAndroidActivity([]);
@@ -479,6 +506,30 @@ export default function CompanyDashboard() {
     navigator.clipboard.writeText(key);
     setCopiedLicense(true);
     setTimeout(() => setCopiedLicense(false), 2000);
+  };
+
+  const refreshExtensionHistory = async () => {
+    if (demoMode) return;
+    const token = localStorage.getItem('leakgaurd_token');
+    if (!token) {
+      setExtensionHistoryError('Your session expired. Sign in again to view extension history.');
+      return;
+    }
+
+    setExtensionHistoryLoading(true);
+    setExtensionHistoryError(null);
+    try {
+      const response = await fetch('/api/company/browser-extension-history', {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Could not load browser extension history.');
+      setExtensionHistory(data.history || []);
+    } catch (error) {
+      setExtensionHistoryError(error instanceof Error ? error.message : 'Could not load browser extension history.');
+    } finally {
+      setExtensionHistoryLoading(false);
+    }
   };
 
   const downloadSampleEmployeeTemplate = () => {
@@ -1255,6 +1306,7 @@ export default function CompanyDashboard() {
               { id: 'ai-safety', label: 'AI safety scores', icon: Award },
               { id: 'block-ai-sites', label: 'Block AI sites', icon: Ban },
               { id: 'devices', label: 'Devices', icon: Laptop },
+              { id: 'extension-history', label: 'Extension history', icon: Clock },
               { id: 'android', label: 'Android devices', icon: Laptop },
               { id: 'android-activity', label: 'Android activity', icon: Activity },
               { id: 'incidents', label: 'PC activities', icon: AlertTriangle },
@@ -2314,6 +2366,90 @@ export default function CompanyDashboard() {
                               Revoke Access
                             </button>
                           )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'extension-history' && (
+            <div className="mx-auto max-w-6xl space-y-6">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <h1 className="text-2xl font-semibold tracking-tight text-white">Browser extension history</h1>
+                  <p className="mt-1 text-sm text-slate-400">
+                    Best-effort records of active extensions whose heartbeat became stale.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={refreshExtensionHistory}
+                  disabled={extensionHistoryLoading || demoMode}
+                  className="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-medium text-slate-200 transition hover:border-sky-400/40 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  <RefreshCw className={`h-3.5 w-3.5 ${extensionHistoryLoading ? 'animate-spin' : ''}`} />
+                  Refresh history
+                </button>
+              </div>
+
+              <div className="rounded-xl border border-amber-400/25 bg-amber-400/[0.06] p-4 text-xs leading-5 text-amber-100">
+                Browser extensions do not report an exact uninstall event or actor. These entries mean only that an
+                active extension stopped heartbeating for at least 10 minutes; it may have been removed or may be
+                offline for another reason. The employee shown is the account assigned to the extension, not proof of
+                who removed it. Detection is recorded when this history is checked.
+              </div>
+
+              {extensionHistoryError && (
+                <div role="alert" className="rounded-xl border border-rose-400/25 bg-rose-400/[0.06] p-4 text-sm text-rose-200">
+                  {extensionHistoryError}
+                </div>
+              )}
+
+              <div className="overflow-x-auto rounded-2xl border border-slate-800/80 bg-[#0b1220]">
+                <table className="w-full min-w-[900px] text-left text-xs">
+                  <thead className="border-b border-slate-800 bg-slate-950/80 font-semibold text-slate-400">
+                    <tr>
+                      <th className="p-4">Detected at</th>
+                      <th className="p-4">Last heartbeat</th>
+                      <th className="p-4">Assigned employee</th>
+                      <th className="p-4">Device</th>
+                      <th className="p-4">Browser</th>
+                      <th className="p-4">Observation</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-800/60">
+                    {extensionHistory.length === 0 ? (
+                      <tr>
+                        <td colSpan={6} className="p-10 text-center text-sm text-slate-500">
+                          {extensionHistoryLoading ? 'Checking for stale extension heartbeats…' : 'No stale extension heartbeats have been detected.'}
+                        </td>
+                      </tr>
+                    ) : extensionHistory.map((entry) => (
+                      <tr key={entry.id} className="text-slate-300 hover:bg-slate-800/30">
+                        <td className="whitespace-nowrap p-4 font-mono text-[11px] text-slate-400">
+                          {new Date(entry.detectedAt).toLocaleString()}
+                        </td>
+                        <td className="whitespace-nowrap p-4 font-mono text-[11px] text-slate-400">
+                          {new Date(entry.lastHeartbeatAt).toLocaleString()}
+                        </td>
+                        <td className="p-4">
+                          <div className="font-semibold text-white">{entry.assignedUser?.name || 'Unknown user'}</div>
+                          {entry.assignedUser?.email && (
+                            <div className="mt-1 text-[10px] text-slate-500">{entry.assignedUser.email}</div>
+                          )}
+                        </td>
+                        <td className="p-4">
+                          <div className="font-semibold text-white">{entry.deviceName}</div>
+                          <div className="mt-1 font-mono text-[10px] text-slate-500">{entry.deviceId}</div>
+                        </td>
+                        <td className="p-4 capitalize text-slate-300">{entry.browser}</td>
+                        <td className="p-4">
+                          <span className="inline-flex rounded-full border border-amber-400/25 bg-amber-400/[0.07] px-2.5 py-1 text-[10px] font-medium text-amber-200">
+                            {entry.status}
+                          </span>
                         </td>
                       </tr>
                     ))}

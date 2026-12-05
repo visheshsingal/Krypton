@@ -331,7 +331,7 @@ async function main() {
       installerSha256Checksum: installerChecksum,
       signatureStatus,
       installationScope: 'per-user',
-      protectionScope: 'AI website blocking: ordinary installed Chrome/Edge via user PAC and LeakGaurd-managed Chrome/Edge during the configured schedule, with admin-approved employee email exceptions only in the protected browser; approved Chrome profiles are copied locally into the isolated protected profile. Prompt scanning: LeakGaurd-managed Chrome/Edge and recognized AI browser windows during the active Windows schedule. User-level proxy settings can be bypassed. Optional USB activity monitoring is employee opt-in and metadata-only.',
+      protectionScope: 'AI website blocking: Windows user PAC for installed browsers that honor the Windows proxy settings; AI hostnames only, during the configured schedule. Supported native AI desktop processes are terminated by a user-level watcher while LeakGaurd Guard is running; this is best-effort and is not a Windows service or system-enforced launch block. User-level proxy settings and the desktop watcher can be bypassed or stopped. LeakGaurd-managed Chrome/Edge are protected separately, with admin-approved employee email exceptions only in the protected browser; approved Chrome profiles are copied locally into the isolated protected profile. Prompt scanning: LeakGaurd-managed Chrome/Edge and recognized AI browser windows during the active Windows schedule. Optional USB activity monitoring is employee opt-in and metadata-only.',
     };
     fs.writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
     fs.writeFileSync(backendManifestPath, `${JSON.stringify(manifest, null, 2)}\n`);

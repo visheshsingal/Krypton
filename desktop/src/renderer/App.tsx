@@ -39,6 +39,8 @@ interface ProtectionSummary {
   platform: string;
   inputMonitorReady?: boolean;
   inputMonitorError?: string;
+  aiApplicationsBlocked?: boolean;
+  aiApplicationBlockError?: string;
   stats?: { scannedCount?: number; blockedCount?: number; allowedCount?: number };
   recentEvents?: ActivityEvent[];
 }
@@ -244,6 +246,16 @@ export default function App() {
             AI paste protection is not ready{summary.inputMonitorError ? `: ${summary.inputMonitorError}` : '. It will retry on the next policy check.'}
           </div>
         )}
+        {summary?.platform === 'win32' && summary.aiApplicationBlockError && (
+          <div role="alert" className="mt-4 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+            Scheduled AI desktop-app blocking is not ready: {summary.aiApplicationBlockError}
+          </div>
+        )}
+        {summary?.platform === 'win32' && summary.aiApplicationsBlocked && (
+          <div role="status" className="mt-4 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900">
+            Scheduled AI desktop-app watcher is running. It stops supported processes while LeakGaurd Guard is running; this is best-effort user-level protection.
+          </div>
+        )}
 
         <section className="mt-7">
           <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-7">
@@ -269,7 +281,7 @@ export default function App() {
                 );
               })}
             </div>
-            <p className="mt-4 text-xs leading-5 text-slate-500">When your LeakGaurd email is approved and matches a Chrome profile, LeakGaurd copies that profile locally for protected browsing; your original and other Chrome profiles remain unchanged. Prompts are scanned locally: HIGH/CRITICAL risk is blocked, MEDIUM risk asks for confirmation, and LOW risk is allowed. File uploads are not scanned in this browser.</p>
+            <p className="mt-4 text-xs leading-5 text-slate-500">When your LeakGaurd email is approved and matches a Chrome profile, LeakGaurd copies that profile locally for protected browsing; your original and other Chrome profiles remain unchanged. During the active AI-site schedule, regular browsers that honor the Windows proxy are blocked and supported AI desktop apps are closed. Prompts in the protected browser are scanned locally: HIGH/CRITICAL risk is blocked, MEDIUM risk asks for confirmation, and LOW risk is allowed. File uploads are not scanned in this browser.</p>
             {summary?.platform !== 'win32' && <p className="mt-3 text-sm text-amber-700">Extension-free protected AI is currently available on Windows only.</p>}
           </section>
         </section>

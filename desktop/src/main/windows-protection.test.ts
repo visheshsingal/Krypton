@@ -1,4 +1,8 @@
-import { WindowsProtectionAgent, DEFAULT_PROTECTED_TARGETS } from './windows-protection';
+import {
+  buildAiApplicationBlockerScript,
+  WindowsProtectionAgent,
+  DEFAULT_PROTECTED_TARGETS,
+} from './windows-protection';
 import { PromptSecurityEngine } from '../engine/scanner';
 import { clipboard } from 'electron';
 
@@ -24,6 +28,24 @@ describe('WindowsProtectionAgent', () => {
     jest.clearAllMocks();
     engine = new PromptSecurityEngine();
     agent = new WindowsProtectionAgent(engine);
+  });
+
+  describe('scheduled AI application blocking', () => {
+    test('generates a process monitor only for valid configured AI application names', () => {
+      const script = buildAiApplicationBlockerScript([
+        'ChatGPT.exe',
+        'Claude.exe',
+        'claude.exe',
+        "bad'name.exe",
+        '../other.exe',
+      ]);
+
+      expect(script).toContain('"chatgpt","claude"');
+      expect(script).toContain('Stop-Process -Force');
+      expect(script).toContain('Start-Sleep -Seconds 1');
+      expect(script).not.toContain("bad'name");
+      expect(script).not.toContain('other.exe');
+    });
   });
 
   afterEach(() => {

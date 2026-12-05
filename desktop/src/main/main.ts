@@ -1,4 +1,4 @@
-import { app, BrowserWindow, clipboard, dialog, ipcMain, shell } from 'electron';
+import { app, BrowserWindow, clipboard, dialog, ipcMain, Menu, shell, Tray } from 'electron';
 import crypto from 'node:crypto';
 import fsSync from 'node:fs';
 import fs from 'fs/promises';
@@ -164,6 +164,7 @@ if (cachedPolicy) {
 endpointEnforcement.setDomains(getBlockedAiDomains());
 
 let mainWindow: BrowserWindow | null = null;
+let tray: Tray | null = null;
 const managedBrowserSessions = new Map<ManagedBrowserKind, ManagedBrowserSession>();
 const protectedAiBrowserSessions = new Map<ManagedBrowserKind, ManagedBrowserSession>();
 const browserEventTimes = new Map<ManagedBrowserKind, number[]>();
@@ -282,13 +283,14 @@ function getBackendUrl(): string {
   return url.toString().replace(/\/+$/, '');
 }
 
-function createWindow() {
+function createWindow(hidden = false) {
   mainWindow = new BrowserWindow({
     width: 1080,
     height: 760,
     minWidth: 800,
     minHeight: 600,
     title: PRODUCT_NAME,
+    show: !hidden,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
@@ -314,6 +316,36 @@ function createWindow() {
 
   mainWindow.on('closed', () => {
     mainWindow = null;
+  });
+  if (process.platform === 'win32') {
+    mainWindow.on('close', (event) => {
+      if (tray && !shuttingDown) {
+        event.preventDefault();
+        mainWindow?.hide();
+      }
+    });
+  }
+}
+
+async function createWindowsTray(): Promise<void> {
+  if (process.platform !== 'win32') return;
+  const icon = await app.getFileIcon(process.execPath, { size: 'small' });
+  tray = new Tray(icon);
+  tray.setToolTip(PRODUCT_NAME);
+  tray.setContextMenu(Menu.buildFromTemplate([
+    {
+      label: 'Open LeakGaurd Guard',
+      click: () => {
+        if (!mainWindow || mainWindow.isDestroyed()) createWindow();
+        else mainWindow.show();
+      },
+    },
+    { type: 'separator' },
+    { label: 'Quit LeakGaurd Guard', click: () => app.quit() },
+  ]));
+  tray.on('double-click', () => {
+    if (!mainWindow || mainWindow.isDestroyed()) createWindow();
+    else mainWindow.show();
   });
 }
 
@@ -441,6 +473,15 @@ async function syncEndpointProtection() {
     serverTimeSynchronizedThisProcess &&
     configuredScheduleActive
   );
+  const shouldBlockAiApplications = Boolean(
+    hasActiveLicense &&
+    policyValid &&
+    serverTimeSynchronizedThisProcess &&
+    aiSiteBlock?.enabled &&
+    aiSiteBlock.domains.length > 0 &&
+    scheduleEvaluator.isScheduleActiveNow(aiSiteBlock.schedule)
+  );
+  windowsAgent.setAiApplicationsBlocked(shouldBlockAiApplications);
   const status = await endpointEnforcement.sync({
     shouldBlockRegularBrowsers,
     policyDomains: getBlockedAiDomains(),
@@ -576,7 +617,14 @@ async function openProtectedBrowser(siteValue: unknown) {
 
 app.whenReady().then(() => {
   setupIpcHandlers();
-  createWindow();
+  if (process.platform === 'win32' && app.isPackaged) {
+    app.setLoginItemSettings({ openAtLogin: true, args: ['--hidden'] });
+  }
+  void createWindowsTray()
+    .catch((error) => {
+      console.error('[WindowsTray] Could not create the background tray icon:', error);
+    })
+    .then(() => createWindow(process.platform === 'win32' && app.commandLine.hasSwitch('hidden') && tray !== null));
 
   if (store.get('token')) {
     void performBackgroundHeartbeat().then(async () => {
@@ -596,7 +644,8 @@ app.whenReady().then(() => {
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
-  });
+      else mainWindow?.show();
+    });
 });
 
 app.on('window-all-closed', () => {
@@ -609,6 +658,8 @@ app.on('before-quit', (event) => {
   if (shuttingDown) return;
   event.preventDefault();
   shuttingDown = true;
+  tray?.destroy();
+  tray = null;
   windowsAgent.stopAllMonitors();
   void Promise.all([
     closeManagedBrowserSessions(),
@@ -825,7 +876,7 @@ function setupIpcHandlers() {
     const summary = windowsAgent.getSummary();
     const availability = getProtectionAvailability();
     const enforcement = availability.enforcement;
-    const active = Boolean(enforcement?.ready || summary.inputMonitorReady);
+    const active = Boolean(enforcement?.ready || summary.inputMonitorReady || summary.aiApplicationsBlocked);
     return {
       ...summary,
       platform: process.platform,

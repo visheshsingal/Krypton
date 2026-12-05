@@ -86,7 +86,7 @@ export class EndpointEnforcementService {
     scheduleActive: boolean;
     platform: NodeJS.Platform;
   }): EndpointEnforcementStatus {
-    const coverage = "Windows 10/11 x64; ordinary installed Google Chrome and Microsoft Edge via user PAC; AI hostnames on this device's block list. Managed Chrome/Edge launched by LeakGaurd Guard bypass the PAC with --proxy-server=direct://.";
+    const coverage = "Windows 10/11 x64; installed browsers that honor the Windows user PAC (including Chrome, Edge, Brave, Opera, and Firefox when configured to use system proxy settings); AI hostnames on this device's block list. Managed Chrome/Edge launched by LeakGaurd Guard bypass the PAC with --proxy-server=direct://.";
     if (options.platform !== 'win32') {
       return this.status('enforcement_unavailable', false, 'Regular-browser AI site blocking is implemented for Windows only.', coverage);
     }
@@ -97,7 +97,7 @@ export class EndpointEnforcementService {
       return this.status('enforcement_unavailable', false, this.lastError, coverage, true);
     }
     if (!options.scheduleActive) {
-      return this.status('outside_schedule', false, 'Outside the administrator-configured protection hours. Regular Chrome/Edge are not blocked.', coverage);
+      return this.status('outside_schedule', false, 'Outside the administrator-configured protection hours. Regular browsers are not blocked.', coverage);
     }
     if (this.tampered) {
       return this.status('proxy_tampered', false, 'The Windows PAC setting was changed. Regular-browser blocking is not in force. Status is Not Protected.', coverage, true);
@@ -106,7 +106,7 @@ export class EndpointEnforcementService {
       return this.status(
         'enforcement_unavailable',
         false,
-        this.lastError || 'The local enforcement listener is not running. Regular Chrome/Edge are not blocked.',
+        this.lastError || 'The local enforcement listener is not running. Regular browsers are not blocked.',
         coverage,
         true,
       );
@@ -114,7 +114,7 @@ export class EndpointEnforcementService {
     return this.status(
       'protected',
       true,
-      "AI sites on this device's block list are blocked in ordinary Chrome/Edge. Use LeakGaurd Guard to open a protected AI profile.",
+      "AI sites on this device's block list are blocked in installed browsers that honor the Windows PAC. Supported native AI desktop apps are also blocked during the configured AI-site schedule. Use LeakGaurd Guard to open a protected AI profile.",
       coverage,
     );
   }

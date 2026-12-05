@@ -33,6 +33,8 @@ export interface WindowsProtectionSummary {
   noExtensionRequired: boolean;
   inputMonitorReady: boolean;
   inputMonitorError?: string;
+  aiApplicationsBlocked: boolean;
+  aiApplicationBlockError?: string;
   targets: ProtectedTargetConfig[];
   stats: {
     scannedCount: number;
@@ -65,7 +67,7 @@ export const DEFAULT_PROTECTED_TARGETS: ProtectedTargetConfig[] = [
     name: 'Google Gemini',
     type: 'web',
     domain: 'gemini.google.com',
-    processNames: [],
+    processNames: ['Gemini.exe'],
     enabled: true,
     category: 'Gemini',
   },
@@ -83,7 +85,7 @@ export const DEFAULT_PROTECTED_TARGETS: ProtectedTargetConfig[] = [
     name: 'Microsoft Copilot',
     type: 'web',
     domain: 'copilot.microsoft.com',
-    processNames: [],
+    processNames: ['Copilot.exe', 'Microsoft.Copilot.exe'],
     enabled: true,
     category: 'Copilot',
   },
@@ -97,6 +99,25 @@ export const DEFAULT_PROTECTED_TARGETS: ProtectedTargetConfig[] = [
     category: 'Perplexity',
   },
 ];
+
+export function buildAiApplicationBlockerScript(processNames: readonly string[]): string {
+  const names = Array.from(new Set(processNames.map((name) =>
+    name.replace(/\.exe$/i, '').toLowerCase()
+  ).filter((name) => /^[a-z0-9._-]+$/.test(name))));
+  return `$ErrorActionPreference = 'Stop'
+$processNames = ConvertFrom-Json '${JSON.stringify(names)}'
+while ($true) {
+  foreach ($processName in $processNames) {
+    try {
+      Get-Process -Name $processName -ErrorAction SilentlyContinue |
+        Stop-Process -Force -ErrorAction Stop
+    } catch {
+      [Console]::Error.WriteLine("Could not stop scheduled AI application " + $processName + ": " + $_.Exception.Message)
+    }
+  }
+  Start-Sleep -Seconds 1
+}`;
+}
 
 export class WindowsProtectionAgent {
   private active = true;
@@ -115,6 +136,9 @@ export class WindowsProtectionAgent {
   private inputMonitorProcess: ChildProcess | null = null;
   private inputMonitorReady = false;
   private inputMonitorError: string | null = null;
+  private aiApplicationBlockProcess: ChildProcess | null = null;
+  private aiApplicationsBlocked = false;
+  private aiApplicationBlockError: string | null = null;
   private pendingWarningApproval: { targetName: string; text: string } | null = null;
 
   constructor(
@@ -139,6 +163,64 @@ export class WindowsProtectionAgent {
 
   public stopAllMonitors(): void {
     this.stopInputMonitor();
+    this.setAiApplicationsBlocked(false);
+  }
+
+  public setAiApplicationsBlocked(enabled: boolean): void {
+    if (process.platform !== 'win32') {
+      this.aiApplicationsBlocked = false;
+      return;
+    }
+    if (enabled === this.aiApplicationsBlocked && (!enabled || this.aiApplicationBlockProcess)) return;
+    this.aiApplicationsBlocked = enabled;
+    if (!enabled) {
+      this.stopAiApplicationBlocker();
+      return;
+    }
+
+    const processNames = this.targets
+      .filter((target) => target.enabled)
+      .flatMap((target) => target.processNames);
+    if (processNames.length === 0) return;
+
+    this.aiApplicationBlockError = null;
+    const script = buildAiApplicationBlockerScript(processNames);
+    const blocker = spawn('powershell.exe', [
+      '-NoProfile',
+      '-NonInteractive',
+      '-ExecutionPolicy',
+      'Bypass',
+      '-Command',
+      script,
+    ], { stdio: ['ignore', 'ignore', 'pipe'], windowsHide: true });
+    this.aiApplicationBlockProcess = blocker;
+    blocker.stderr?.on('data', (chunk: Buffer) => {
+      const error = chunk.toString('utf8').trim();
+      if (!error) return;
+      this.aiApplicationBlockError = error.slice(0, 1000);
+      console.error('[WindowsProtectionAgent] Scheduled AI app blocker:', error);
+    });
+    blocker.once('error', (error) => {
+      if (this.aiApplicationBlockProcess !== blocker) return;
+      this.aiApplicationBlockProcess = null;
+      this.aiApplicationBlockError = `Could not launch the scheduled AI app blocker: ${error.message}`;
+      console.error('[WindowsProtectionAgent] Could not launch scheduled AI app blocker:', error);
+    });
+    blocker.once('exit', (code, signal) => {
+      if (this.aiApplicationBlockProcess !== blocker) return;
+      this.aiApplicationBlockProcess = null;
+      if (this.aiApplicationsBlocked) {
+        this.aiApplicationBlockError = `The scheduled AI app blocker stopped unexpectedly${signal ? ` (${signal})` : code !== null ? ` (exit code ${code})` : ''}.`;
+        console.error('[WindowsProtectionAgent]', this.aiApplicationBlockError);
+      }
+    });
+  }
+
+  private stopAiApplicationBlocker(): void {
+    const blocker = this.aiApplicationBlockProcess;
+    this.aiApplicationBlockProcess = null;
+    this.aiApplicationBlockError = null;
+    if (blocker && !blocker.killed) blocker.kill();
   }
 
   public startInputMonitor(): void {
@@ -1034,6 +1116,11 @@ Add-Type -TypeDefinition $source -ReferencedAssemblies System.Windows.Forms, UIA
       this.stopInputMonitor();
       this.startInputMonitor();
     }
+    if (this.aiApplicationsBlocked) {
+      this.stopAiApplicationBlocker();
+      this.aiApplicationsBlocked = false;
+      this.setAiApplicationsBlocked(true);
+    }
   }
 
   public getSummary(): WindowsProtectionSummary {
@@ -1043,6 +1130,8 @@ Add-Type -TypeDefinition $source -ReferencedAssemblies System.Windows.Forms, UIA
       noExtensionRequired: false,
       inputMonitorReady: this.inputMonitorReady,
       inputMonitorError: this.inputMonitorError || undefined,
+      aiApplicationsBlocked: this.aiApplicationsBlocked && Boolean(this.aiApplicationBlockProcess),
+      aiApplicationBlockError: this.aiApplicationBlockError || undefined,
       targets: [...this.targets],
       stats: {
         scannedCount: this.scannedCount,
