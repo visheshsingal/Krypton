@@ -613,15 +613,22 @@ export class ManagedBrowserSession {
       windowsHide: false,
     });
     this.process = child;
+    const spawnState: { error: Error | null } = { error: null };
     child.once('error', (error) => {
       console.error('[ProtectedBrowser] Failed to launch managed browser:', error.message);
+      spawnState.error = error;
     });
 
     const activePortPath = path.join(this.profilePath, 'DevToolsActivePort');
     const deadline = Date.now() + 20_000;
     while (Date.now() < deadline) {
+      if (spawnState.error) {
+        throw new Error(`Could not start ${this.browser === 'chrome' ? 'Google Chrome' : 'Microsoft Edge'}: ${spawnState.error.message}`);
+      }
       if (child.exitCode !== null) {
-        throw new Error('The selected browser closed before LeakGaurd could connect.');
+        throw new Error(
+          `${this.browser === 'chrome' ? 'Google Chrome' : 'Microsoft Edge'} closed before LeakGaurd could connect (exit code ${child.exitCode}).`,
+        );
       }
       try {
         const [portLine] = (await fs.promises.readFile(activePortPath, 'utf8')).split(/\r?\n/);
@@ -633,7 +640,9 @@ export class ManagedBrowserSession {
         await new Promise((resolve) => setTimeout(resolve, 100));
       }
     }
-    throw new Error('LeakGaurd could not connect to the selected browser. Close it and try again.');
+    throw new Error(
+      `LeakGaurd could not connect to ${this.browser === 'chrome' ? 'Google Chrome' : 'Microsoft Edge'} within 20 seconds. Close the protected browser and retry.`,
+    );
   }
 
   private async getBrowserWebSocketUrl(port: number): Promise<string> {

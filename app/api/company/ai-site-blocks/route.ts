@@ -6,6 +6,7 @@ import { logAuditEvent } from '@/lib/audit';
 import { Device } from '@/models/Device';
 
 const DOMAIN_PATTERN = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$/i;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const TIME_PATTERN = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
 
 export async function PUT(req: NextRequest) {
@@ -29,6 +30,7 @@ export async function PUT(req: NextRequest) {
     }
     const deviceIds = body?.deviceIds;
     const domains = body?.domains;
+    const protectedBrowserAllowEmails = body?.protectedBrowserAllowEmails ?? [];
     const schedule = body?.schedule;
     if (
       !Array.isArray(deviceIds) ||
@@ -38,6 +40,11 @@ export async function PUT(req: NextRequest) {
       domains.length > 20 ||
       domains.some((domain: unknown) =>
         typeof domain !== 'string' || domain.length > 253 || !DOMAIN_PATTERN.test(domain),
+      ) ||
+      !Array.isArray(protectedBrowserAllowEmails) ||
+      protectedBrowserAllowEmails.length > 100 ||
+      protectedBrowserAllowEmails.some((email: unknown) =>
+        typeof email !== 'string' || email.length > 254 || !EMAIL_PATTERN.test(email.trim()),
       ) ||
       !schedule ||
       typeof schedule.enabled !== 'boolean' ||
@@ -58,6 +65,13 @@ export async function PUT(req: NextRequest) {
 
     const uniqueDeviceIds = Array.from(new Set(deviceIds as string[]));
     const uniqueDomains = Array.from(new Set((domains as string[]).map((domain) => domain.toLowerCase())));
+    const uniqueProtectedBrowserAllowEmails = Array.from(new Set(
+      (protectedBrowserAllowEmails as string[]).map((email) => email.trim().toLowerCase()),
+    ));
+    if (uniqueProtectedBrowserAllowEmails.length > 0 && (uniqueDeviceIds.length === 0 || uniqueDomains.length === 0)) {
+      return NextResponse.json({ error: 'Select AI sites and devices before allowing protected-browser access by email.' }, { status: 400 });
+    }
+
     let timezone: string;
     try {
       timezone = new Intl.DateTimeFormat('en-US', { timeZone: schedule.timezone }).resolvedOptions().timeZone;
@@ -72,14 +86,26 @@ export async function PUT(req: NextRequest) {
       _id: { $in: uniqueDeviceIds },
       status: 'active',
       platform: { $in: ['win32', 'windows'] },
-    }).select('_id deviceId deviceName').lean();
+    }).select('_id deviceId deviceName userId').populate('userId', 'email').lean();
     if (activeWindows.length !== uniqueDeviceIds.length) {
       return NextResponse.json({ error: 'Select only active, configured Windows devices in this company.' }, { status: 400 });
+    }
+    const selectedDeviceEmails = new Set(
+      activeWindows
+        .map((device: any) => device.userId?.email)
+        .filter((email: unknown): email is string => typeof email === 'string')
+        .map((email: string) => email.trim().toLowerCase()),
+    );
+    if (uniqueProtectedBrowserAllowEmails.some((email) => !selectedDeviceEmails.has(email))) {
+      return NextResponse.json({
+        error: 'Each allowed email must belong to an employee assigned to one of the selected devices.',
+      }, { status: 400 });
     }
 
     const aiSiteBlock = {
       enabled: uniqueDeviceIds.length > 0 && uniqueDomains.length > 0,
       domains: uniqueDomains,
+      protectedBrowserAllowEmails: uniqueProtectedBrowserAllowEmails,
       schedule: {
         enabled: schedule.enabled,
         workDays: Array.from(new Set(schedule.workDays as number[])).sort((a, b) => a - b),
@@ -108,6 +134,7 @@ export async function PUT(req: NextRequest) {
       details: {
         deviceIds: activeWindows.map((device) => device.deviceId),
         domains: uniqueDomains,
+        protectedBrowserAllowEmails: uniqueProtectedBrowserAllowEmails,
         schedule: aiSiteBlock.schedule,
       },
       req,
@@ -117,6 +144,7 @@ export async function PUT(req: NextRequest) {
       success: true,
       deviceIds: activeWindows.map((device) => device._id.toString()),
       domains: uniqueDomains,
+      protectedBrowserAllowEmails: uniqueProtectedBrowserAllowEmails,
       schedule: aiSiteBlock.schedule,
     });
   } catch (error) {

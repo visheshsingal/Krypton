@@ -139,6 +139,7 @@ export default function CompanyDashboard() {
   const [scheduleSuccess, setScheduleSuccess] = useState<string | null>(null);
   const [selectedAiDevices, setSelectedAiDevices] = useState<string[]>([]);
   const [selectedAiDomains, setSelectedAiDomains] = useState<string[]>([]);
+  const [protectedBrowserAllowEmails, setProtectedBrowserAllowEmails] = useState('');
   const [aiBlockScheduleEnabled, setAiBlockScheduleEnabled] = useState(true);
   const [aiBlockWorkDays, setAiBlockWorkDays] = useState<number[]>([1, 2, 3, 4, 5]);
   const [aiBlockStartTime, setAiBlockStartTime] = useState('09:00');
@@ -154,6 +155,11 @@ export default function CompanyDashboard() {
     const existing = configuredDevices[0]?.aiSiteBlock;
     setSelectedAiDevices(configuredDevices.map((device) => String(device.id)));
     setSelectedAiDomains(Array.from(new Set(configuredDevices.flatMap((device) => device.aiSiteBlock.domains || []))));
+    setProtectedBrowserAllowEmails(
+      Array.from(new Set(configuredDevices.flatMap((device) =>
+        device.aiSiteBlock.protectedBrowserAllowEmails || [],
+      ))).join('\n'),
+    );
     setAiBlockScheduleEnabled(existing?.schedule?.enabled ?? true);
     setAiBlockWorkDays(existing?.schedule?.workDays || [1, 2, 3, 4, 5]);
     setAiBlockStartTime(existing?.schedule?.startTime || '09:00');
@@ -183,6 +189,12 @@ export default function CompanyDashboard() {
         body: JSON.stringify({
           deviceIds: selectedAiDevices,
           domains: selectedAiDomains,
+          protectedBrowserAllowEmails: selectedAiDevices.length > 0 && selectedAiDomains.length > 0
+            ? protectedBrowserAllowEmails
+                .split(/[\s,;]+/)
+                .map((email) => email.trim().toLowerCase())
+                .filter(Boolean)
+            : [],
           schedule: {
             enabled: aiBlockScheduleEnabled,
             workDays: aiBlockWorkDays,
@@ -2493,7 +2505,7 @@ export default function CompanyDashboard() {
               </div>
 
               <div className="rounded-xl border border-amber-400/25 bg-amber-400/[0.06] p-4 text-xs leading-5 text-amber-100">
-                Blocks selected hostnames in ordinary installed Chrome and Edge while the schedule is active. The employee can open supported AI sites from LeakGaurd in its separate protected browser profile. This uses the Windows user proxy setting; VPNs, other browsers/apps, or a local administrator may bypass it. It is not system-wide or tamper-proof enforcement.
+                Blocks selected hostnames in ordinary installed Chrome and Edge while the schedule is active. Only employees listed below can open those sites in LeakGaurd&apos;s protected browser; everyone else remains blocked there too. This uses the Windows user proxy setting; VPNs, other browsers/apps, or a local administrator may bypass it. It is not system-wide or tamper-proof enforcement.
               </div>
 
               <section className="rounded-2xl border border-slate-800 bg-[#0b1220] p-5">
@@ -2585,7 +2597,21 @@ export default function CompanyDashboard() {
               </section>
 
               <section className="rounded-2xl border border-slate-800 bg-[#0b1220] p-5">
-                <h2 className="text-sm font-semibold text-white">3. Set blocking hours</h2>
+                <h2 className="text-sm font-semibold text-white">3. Allow protected-browser access by employee email</h2>
+                <p className="mt-1 text-xs leading-5 text-slate-500">
+                  These employees can open the selected sites only in LeakGaurd&apos;s protected browser. Regular Chrome/Edge stays blocked. Use the employee&apos;s LeakGaurd sign-in email; AI account sign-in is separate.
+                </p>
+                <textarea
+                  value={protectedBrowserAllowEmails}
+                  onChange={(event) => setProtectedBrowserAllowEmails(event.target.value)}
+                  rows={3}
+                  placeholder="employee@company.com"
+                  className="mt-3 block w-full rounded-lg border border-slate-700 bg-slate-950 p-3 text-xs text-slate-100 placeholder:text-slate-600"
+                />
+              </section>
+
+              <section className="rounded-2xl border border-slate-800 bg-[#0b1220] p-5">
+                <h2 className="text-sm font-semibold text-white">4. Set blocking hours</h2>
                 <label className="mt-4 flex items-center gap-2 text-xs text-slate-300">
                   <input
                     type="checkbox"
@@ -2643,7 +2669,7 @@ export default function CompanyDashboard() {
               )}
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <p className="text-xs text-slate-500">
-                  Selected devices: {selectedAiDevices.length} · Sites: {selectedAiDomains.length} · Empty selection clears this company&apos;s rule · Updates arrive on next check-in (~5 min).
+                  Selected devices: {selectedAiDevices.length} · Sites: {selectedAiDomains.length} · Empty selection clears this company&apos;s rule · Updates arrive on next check-in (~1 min).
                 </p>
                 <button
                   type="button"

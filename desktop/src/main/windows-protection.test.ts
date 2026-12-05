@@ -1,5 +1,6 @@
 import { WindowsProtectionAgent, DEFAULT_PROTECTED_TARGETS } from './windows-protection';
 import { PromptSecurityEngine } from '../engine/scanner';
+import { clipboard } from 'electron';
 
 // Mock electron
 jest.mock('electron', () => ({
@@ -20,12 +21,13 @@ describe('WindowsProtectionAgent', () => {
   let engine: PromptSecurityEngine;
 
   beforeEach(() => {
+    jest.clearAllMocks();
     engine = new PromptSecurityEngine();
     agent = new WindowsProtectionAgent(engine);
   });
 
   afterEach(() => {
-    agent.stopClipboardMonitor();
+    agent.stopAllMonitors();
   });
 
   it('initializes with 5 default protected targets and does not claim extension-free coverage', () => {
@@ -62,6 +64,15 @@ describe('WindowsProtectionAgent', () => {
     expect(summary.stats.blockedCount).toBe(1);
     expect(summary.recentEvents.length).toBe(1);
     expect(summary.recentEvents[0].actionTaken).toBe('block');
+  });
+
+  it('blocks high-risk pasted text without replacing the user clipboard', () => {
+    const sensitive = 'sk-proj-1234567890abcdef1234567890abcdef1234567890abcdef';
+    const { blocked, result } = agent.inspectClipboard(sensitive, 'ChatGPT');
+
+    expect(blocked).toBe(true);
+    expect(result.highestRisk).toBe('CRITICAL');
+    expect(clipboard.writeText).not.toHaveBeenCalled();
   });
 
   it('scans and blocks sensitive typed prompts from active Chrome/Edge on ChatGPT', () => {

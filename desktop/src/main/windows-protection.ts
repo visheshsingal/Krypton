@@ -1,4 +1,4 @@
-import { clipboard, Notification } from 'electron';
+import { Notification } from 'electron';
 import { spawn, ChildProcess } from 'node:child_process';
 import fsSync from 'node:fs';
 import os from 'node:os';
@@ -32,6 +32,7 @@ export interface WindowsProtectionSummary {
   platform: string;
   noExtensionRequired: boolean;
   inputMonitorReady: boolean;
+  inputMonitorError?: string;
   targets: ProtectedTargetConfig[];
   stats: {
     scannedCount: number;
@@ -111,10 +112,9 @@ export class WindowsProtectionAgent {
   private onReportEvent?: (event: Record<string, unknown>) => void;
   private onWarning?: (details: { targetName: string; ruleName: string; riskLevel: RiskLevel }) => Promise<boolean>;
   private isScheduleActive?: () => boolean;
-  private clipboardPollTimer: NodeJS.Timeout | null = null;
-  private lastClipboardText = '';
   private inputMonitorProcess: ChildProcess | null = null;
   private inputMonitorReady = false;
+  private inputMonitorError: string | null = null;
   private pendingWarningApproval: { targetName: string; text: string } | null = null;
 
   constructor(
@@ -134,49 +134,18 @@ export class WindowsProtectionAgent {
   }
 
   public startAllMonitors(): void {
-    this.startClipboardMonitor();
     this.startInputMonitor();
   }
 
   public stopAllMonitors(): void {
-    this.stopClipboardMonitor();
     this.stopInputMonitor();
-  }
-
-  public startClipboardMonitor(): void {
-    if (this.clipboardPollTimer) return;
-    try {
-      this.lastClipboardText = clipboard.readText() || '';
-    } catch {
-      this.lastClipboardText = '';
-    }
-
-    // Monitor clipboard changes every 500ms to inspect text pasted into AI apps or browsers
-    this.clipboardPollTimer = setInterval(() => {
-      if (!this.active) return;
-      try {
-        const text = clipboard.readText();
-        if (text && text !== this.lastClipboardText) {
-          this.lastClipboardText = text;
-          this.inspectClipboard(text);
-        }
-      } catch {
-        // Ignore clipboard lock errors in Windows
-      }
-    }, 500);
-  }
-
-  public stopClipboardMonitor(): void {
-    if (this.clipboardPollTimer) {
-      clearInterval(this.clipboardPollTimer);
-      this.clipboardPollTimer = null;
-    }
   }
 
   public startInputMonitor(): void {
     if (this.inputMonitorProcess) return;
+    this.inputMonitorReady = false;
+    this.inputMonitorError = null;
     if (process.platform !== 'win32') {
-      // Non-Windows platforms (macOS/Linux) run in safe simulated/clipboard mode
       return;
     }
 
@@ -643,7 +612,10 @@ Add-Type -TypeDefinition $source -ReferencedAssemblies System.Windows.Forms, UIA
           if (!data || typeof data !== 'object') continue;
           try {
             if (data.type === 'READY') {
-              if (this.inputMonitorProcess === inputProcess) this.inputMonitorReady = true;
+              if (this.inputMonitorProcess === inputProcess) {
+                this.inputMonitorReady = true;
+                this.inputMonitorError = null;
+              }
             } else if (data.type === 'PROMPT_REQUEST' && typeof data.text === 'string') {
               void this.handleNativePromptRequest(inputProcess, data);
             } else if (data.type === 'PASTE_REQUEST' && typeof data.text === 'string') {
@@ -680,7 +652,13 @@ Add-Type -TypeDefinition $source -ReferencedAssemblies System.Windows.Forms, UIA
       });
 
       inputProcess.stderr?.on('data', (chunk: Buffer) => {
-        console.warn('[WindowsProtectionAgent] Input monitor:', chunk.toString('utf8').trim());
+        const message = chunk.toString('utf8').trim();
+        if (message) {
+          console.warn('[WindowsProtectionAgent] Input monitor:', message);
+          if (this.inputMonitorProcess === inputProcess && !this.inputMonitorReady) {
+            this.inputMonitorError = message.slice(0, 1000);
+          }
+        }
       });
 
       inputProcess.on('error', (err) => {
@@ -688,10 +666,11 @@ Add-Type -TypeDefinition $source -ReferencedAssemblies System.Windows.Forms, UIA
         if (this.inputMonitorProcess === inputProcess) {
           this.inputMonitorProcess = null;
           this.inputMonitorReady = false;
+          this.inputMonitorError = `Could not launch the Windows input monitor: ${err.message}`;
         }
       });
 
-      inputProcess.on('exit', () => {
+      inputProcess.on('exit', (code, signal) => {
         if (scriptPath) {
           try {
             fsSync.unlinkSync(scriptPath);
@@ -704,6 +683,7 @@ Add-Type -TypeDefinition $source -ReferencedAssemblies System.Windows.Forms, UIA
         if (this.inputMonitorProcess === inputProcess) {
           this.inputMonitorProcess = null;
           this.inputMonitorReady = false;
+          this.inputMonitorError ||= `The Windows input monitor stopped unexpectedly${signal ? ` (${signal})` : code !== null ? ` (exit code ${code})` : ''}.`;
         }
       });
     } catch (error) {
@@ -720,11 +700,13 @@ Add-Type -TypeDefinition $source -ReferencedAssemblies System.Windows.Forms, UIA
         '[WindowsProtectionAgent] Could not start input monitor:',
         error instanceof Error ? error.message : String(error),
       );
+      this.inputMonitorError = error instanceof Error ? error.message : String(error);
     }
   }
 
   public stopInputMonitor(): void {
     this.inputMonitorReady = false;
+    this.inputMonitorError = null;
     if (this.inputMonitorProcess) {
       try {
         this.inputMonitorProcess.kill();
@@ -999,14 +981,6 @@ Add-Type -TypeDefinition $source -ReferencedAssemblies System.Windows.Forms, UIA
 
       this.addRecentEvent(eventRecord);
 
-      // Redact or clear sensitive clipboard text to prevent leak to AI tools
-      try {
-        clipboard.writeText(`[LEAKGAURD DLP BLOCKED: ${topMatch?.ruleName || 'Sensitive Content'} was detected and protected.]`);
-        this.lastClipboardText = clipboard.readText();
-      } catch {
-        // Ignore
-      }
-
       // Show native Windows Toast notification
       this.notifyWindows(
         'LeakGaurd Endpoint: Sensitive Prompt Blocked',
@@ -1068,6 +1042,7 @@ Add-Type -TypeDefinition $source -ReferencedAssemblies System.Windows.Forms, UIA
       platform: process.platform,
       noExtensionRequired: false,
       inputMonitorReady: this.inputMonitorReady,
+      inputMonitorError: this.inputMonitorError || undefined,
       targets: [...this.targets],
       stats: {
         scannedCount: this.scannedCount,

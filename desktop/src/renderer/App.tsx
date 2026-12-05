@@ -37,6 +37,8 @@ interface ActivityEvent {
 interface ProtectionSummary {
   active: boolean;
   platform: string;
+  inputMonitorReady?: boolean;
+  inputMonitorError?: string;
   stats?: { scannedCount?: number; blockedCount?: number; allowedCount?: number };
   recentEvents?: ActivityEvent[];
 }
@@ -237,6 +239,11 @@ export default function App() {
         </div>
 
         {actionError && <ErrorBanner message={actionError} />}
+        {summary?.platform === 'win32' && ready && !summary.inputMonitorReady && (
+          <div role="status" className="mt-4 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+            AI paste protection is not ready{summary.inputMonitorError ? `: ${summary.inputMonitorError}` : '. It will retry on the next policy check.'}
+          </div>
+        )}
 
         <section className="mt-7">
           <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-7">

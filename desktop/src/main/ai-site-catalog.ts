@@ -38,6 +38,14 @@ export function hostMatchesProtectedDomain(hostname: string, domains: readonly s
   return domains.some((domain) => host === domain || host.endsWith(`.${domain}`));
 }
 
+export function isProtectedBrowserEmailAllowed(email: unknown, allowedEmails: unknown): boolean {
+  if (typeof email !== 'string' || !Array.isArray(allowedEmails)) return false;
+  const normalizedEmail = email.trim().toLowerCase();
+  return Boolean(normalizedEmail) && allowedEmails.some(
+    (allowedEmail) => typeof allowedEmail === 'string' && allowedEmail.trim().toLowerCase() === normalizedEmail,
+  );
+}
+
 export function buildPacScript(port: number, domains: readonly string[]): string {
   const serialized = JSON.stringify(domains.map((domain) => domain.toLowerCase()));
   return `function FindProxyForURL(url, host) {
@@ -84,7 +92,7 @@ export function buildRegularBrowserBlockPage(hostname: string, domains: readonly
   <main>
     <h1>This AI website is blocked in regular Chrome/Edge</h1>
     <p><code>${host}</code> is on this device's AI block list. During active company protection hours, LeakGaurd stops this site in ordinary Chrome and Edge.</p>
-    <p>Open the same site from <strong>LeakGaurd Guard</strong> using <strong>Open protected Chrome</strong> or <strong>Open Edge</strong>. Prompt inspection runs only in that isolated LeakGaurd profile.</p>
+    <p>If your company has allowed your LeakGaurd employee account, open the site from <strong>LeakGaurd Guard</strong> using <strong>Open protected Chrome</strong> or <strong>Open Edge</strong>. Otherwise contact your administrator.</p>
     <p>Configured domains:</p>
     <ul>${list}</ul>
     <p>This is not a universal web filter. Other browsers, VPNs, portable browsers, and local administrators can bypass user-level proxy settings.</p>

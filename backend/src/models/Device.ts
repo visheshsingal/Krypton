@@ -21,6 +21,7 @@ export interface IDevice extends Document {
   aiSiteBlock?: {
     enabled: boolean;
     domains: string[];
+    protectedBrowserAllowEmails?: string[];
     schedule: {
       enabled: boolean;
       workDays: number[];

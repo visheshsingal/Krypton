@@ -17,7 +17,11 @@ import { PromptSecurityEngine } from '../engine/scanner';
 import { SecurityPolicyDTO } from '@leakgaurd/shared';
 import { findManagedBrowserExecutable, isManagedBrowserKind, ManagedBrowserKind, ManagedBrowserSession } from './managed-browser';
 import { readVerifiedExtensionFiles } from './extension-package';
-import { resolveProtectedAiDomains } from './ai-site-catalog';
+import {
+  hostMatchesProtectedDomain,
+  isProtectedBrowserEmailAllowed,
+  resolveProtectedAiDomains,
+} from './ai-site-catalog';
 import {
   createPromptSubmissionEvent,
   getOfflineProtectionState,
@@ -92,12 +96,18 @@ function getBlockedAiDomains(): string[] {
 
 function getManagedBrowserBlockPolicy(): { domains: string[]; active: boolean } {
   const policy = store.get('aiSiteBlock');
+  const domains = policy?.enabled ? policy.domains : [];
+  const employeeAllowedInProtectedBrowser = isProtectedBrowserEmailAllowed(
+    store.get('user')?.email,
+    policy?.protectedBrowserAllowEmails,
+  );
   return {
-    domains: policy?.enabled ? policy.domains : [],
+    domains,
     active: Boolean(
       policy?.enabled &&
-      policy.domains.length > 0 &&
-      scheduleEvaluator.isScheduleActiveNow(policy.schedule)
+      domains.length > 0 &&
+      scheduleEvaluator.isScheduleActiveNow(policy.schedule) &&
+      !employeeAllowedInProtectedBrowser
     ),
   };
 }
@@ -364,6 +374,7 @@ function getProtectionAvailability() {
 
 async function syncEndpointProtection() {
   if (process.platform !== 'win32') {
+    windowsAgent.toggleActive(false);
     return endpointEnforcement.sync({
       shouldBlockRegularBrowsers: false,
       policyDomains: getBlockedAiDomains(),
@@ -375,6 +386,7 @@ async function syncEndpointProtection() {
     await endpointEnforcement.recoverStaleProxy();
   } catch (error) {
     console.error('[EndpointEnforcement] Could not recover the previous Windows proxy configuration:', error);
+    windowsAgent.toggleActive(false);
     return endpointEnforcement.getStatus({
       licenseValid: false,
       policyValid: false,
@@ -399,6 +411,13 @@ async function syncEndpointProtection() {
       aiSiteBlock.domains.length > 0 &&
       scheduleEvaluator.isScheduleActiveNow(aiSiteBlock.schedule)
     : schedule.active;
+  const promptProtectionActive = Boolean(
+    hasActiveLicense &&
+    policyValid &&
+    serverTimeSynchronizedThisProcess &&
+    schedule.active
+  );
+  windowsAgent.toggleActive(promptProtectionActive);
   const shouldBlockRegularBrowsers = Boolean(
     hasActiveLicense &&
     policyValid &&
@@ -411,7 +430,7 @@ async function syncEndpointProtection() {
     platform: process.platform,
   });
 
-  if (!shouldBlockRegularBrowsers) {
+  if (!promptProtectionActive) {
     await closeManagedBrowserSessions();
   }
   return status;
@@ -468,6 +487,14 @@ async function openProtectedBrowser(siteValue: unknown) {
   if (!scheduleEvaluator.isProtectionActiveNow().active) {
     return { success: false, error: 'Protected browsing is only required during administrator-configured hours. Regular Chrome/Edge are not blocked right now.' };
   }
+  const requestedHostname = new URL(PROTECTED_AI_SITES[siteValue].url).hostname;
+  const blockPolicy = getManagedBrowserBlockPolicy();
+  if (blockPolicy.active && hostMatchesProtectedDomain(requestedHostname, blockPolicy.domains)) {
+    return {
+      success: false,
+      error: 'Company policy blocks this AI site in the protected browser for this employee. Ask your admin to allow your LeakGaurd sign-in email.',
+    };
+  }
 
   const browserValue: ManagedBrowserKind = protectedAiBrowserSessions.keys().next().value ||
     (findManagedBrowserExecutable('chrome') ? 'chrome' : 'edge');
@@ -518,7 +545,7 @@ app.whenReady().then(() => {
       await syncEndpointProtection();
       await resumeUsbMonitoringIfConsented();
     });
-  }, 5 * 60 * 1000);
+  }, 60 * 1000);
   setInterval(() => {
     void syncEndpointProtection();
   }, 30 * 1000);
@@ -754,6 +781,7 @@ function setupIpcHandlers() {
     const summary = windowsAgent.getSummary();
     const availability = getProtectionAvailability();
     const enforcement = availability.enforcement;
+    const active = Boolean(enforcement?.ready || summary.inputMonitorReady);
     return {
       ...summary,
       platform: process.platform,
@@ -763,7 +791,7 @@ function setupIpcHandlers() {
           getProtectedAiMode(site as keyof typeof PROTECTED_AI_SITES),
         ]),
       ),
-      active: Boolean(enforcement?.ready),
+      active,
       noExtensionRequired: true,
       stats: {
         scannedCount: summary.stats.scannedCount,
@@ -773,7 +801,7 @@ function setupIpcHandlers() {
       scheduleStatus: availability.scheduleStatus,
       scheduleConfig: scheduleEvaluator.getConfig(),
       enforcement,
-      protectionLabel: enforcement?.ready ? 'Protected' : 'Not Protected',
+      protectionLabel: active ? 'Protected' : 'Not Protected',
     };
   });
   ipcMain.handle('desktop:toggle-windows-protection', async () => {
