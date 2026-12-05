@@ -95,6 +95,14 @@ function getBlockedAiDomains(): string[] {
   return resolveProtectedAiDomains(store.get('policy')?.protectedAiDomains);
 }
 
+function isAiSiteProtectionScheduleActive(): boolean {
+  const policy = store.get('aiSiteBlock');
+  if (policy?.enabled && policy.domains.length > 0) {
+    return scheduleEvaluator.isScheduleActiveNow(policy.schedule);
+  }
+  return scheduleEvaluator.isProtectionActiveNow().active;
+}
+
 function getManagedBrowserBlockPolicy(): { domains: string[]; active: boolean } {
   const policy = store.get('aiSiteBlock');
   const domains = policy?.enabled ? policy.domains : [];
@@ -182,6 +190,7 @@ const extensionFiles = [
   'content.js',
   'manifest.json',
   'pdf.worker.min.mjs',
+  'protection-schedule.js',
   'popup.html',
   'popup.js',
   'tesseract-worker.min.js',
@@ -453,18 +462,13 @@ async function syncEndpointProtection() {
     Date.parse(license.expiresAt) > scheduleEvaluator.getAuthoritativeTime().getTime()
   );
   const policyValid = getProtectionAvailabilityPolicyValid();
-  const schedule = scheduleEvaluator.isProtectionActiveNow();
   const aiSiteBlock = store.get('aiSiteBlock');
-  const configuredScheduleActive = aiSiteBlock
-    ? aiSiteBlock.enabled &&
-      aiSiteBlock.domains.length > 0 &&
-      scheduleEvaluator.isScheduleActiveNow(aiSiteBlock.schedule)
-    : schedule.active;
+  const configuredScheduleActive = isAiSiteProtectionScheduleActive();
   const promptProtectionActive = Boolean(
     hasActiveLicense &&
     policyValid &&
     serverTimeSynchronizedThisProcess &&
-    schedule.active
+    configuredScheduleActive
   );
   windowsAgent.toggleActive(promptProtectionActive);
   const shouldBlockRegularBrowsers = Boolean(
@@ -542,7 +546,7 @@ async function openProtectedBrowser(siteValue: unknown) {
   if (availability.enforcement?.failClosed && availability.enforcement.state === 'policy_expired') {
     return { success: false, error: 'Cached policy is no longer valid. This device is Not Protected until it revalidates.' };
   }
-  if (!scheduleEvaluator.isProtectionActiveNow().active) {
+  if (!isAiSiteProtectionScheduleActive()) {
     return { success: false, error: 'Protected browsing is only required during administrator-configured hours. Regular Chrome/Edge are not blocked right now.' };
   }
   const requestedHostname = new URL(PROTECTED_AI_SITES[siteValue].url).hostname;

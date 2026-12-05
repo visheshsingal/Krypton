@@ -281,7 +281,7 @@ export default function App() {
                 );
               })}
             </div>
-            <p className="mt-4 text-xs leading-5 text-slate-500">When your LeakGaurd email is approved and matches a Chrome profile, LeakGaurd copies that profile locally for protected browsing; your original and other Chrome profiles remain unchanged. During the active AI-site schedule, regular browsers that honor the Windows proxy are blocked and supported AI desktop apps are closed. Prompts in the protected browser are scanned locally: HIGH/CRITICAL risk is blocked, MEDIUM risk asks for confirmation, and LOW risk is allowed. File uploads are not scanned in this browser.</p>
+            <p className="mt-4 text-xs leading-5 text-slate-500">When your LeakGaurd email is approved and matches a Chrome profile, LeakGaurd copies that profile locally for protected browsing; your original and other Chrome profiles remain unchanged. The protected browser shows a LeakGaurd label and follows the AI-site days/hours set by your admin. Paired browser extensions use that same schedule; their heartbeat continues outside the schedule so off-hours are not mistaken for removal. During active hours, regular browsers that honor the Windows proxy are blocked and supported AI desktop apps are closed. Prompts in the protected browser are scanned locally: HIGH/CRITICAL risk is blocked, MEDIUM risk asks for confirmation, and LOW risk is allowed. File uploads are not scanned in this browser.</p>
             {summary?.platform !== 'win32' && <p className="mt-3 text-sm text-amber-700">Extension-free protected AI is currently available on Windows only.</p>}
           </section>
         </section>

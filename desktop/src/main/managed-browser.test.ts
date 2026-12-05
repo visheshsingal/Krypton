@@ -1,4 +1,5 @@
 import {
+  buildProtectedBrowserBadgeScript,
   buildManagedBrowserRequestPatterns,
   createManagedBrowserArgs,
   extractRequestText,
@@ -7,6 +8,13 @@ import {
 import { PromptSecurityEngine } from '../engine/scanner';
 
 describe('managed browser request inspection', () => {
+  test('labels every protected page with a persistent LeakGaurd browser badge', () => {
+    const script = buildProtectedBrowserBadgeScript();
+    expect(script).toContain('LeakGaurd Protected Browser | Company protection active');
+    expect(script).toContain('__leakgaurd_protected_browser_badge__');
+    expect(script).toContain('new MutationObserver');
+  });
+
   test('intercepts configured device-block domains and their subdomains', () => {
     const patterns = buildManagedBrowserRequestPatterns(['https://Internal.Example/path']);
     expect(patterns).toContainEqual({ urlPattern: 'https://internal.example/*', requestStage: 'Request' });

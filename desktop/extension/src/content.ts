@@ -4,6 +4,7 @@ import { SecurityPolicyDTO } from '@leakgaurd/shared';
 
 type ExtensionState = {
   authorized: boolean;
+  scheduled?: boolean;
   policy?: SecurityPolicyDTO | null;
 };
 
@@ -34,7 +35,7 @@ function requestState(): void {
       authorized = false;
       return;
     }
-    authorized = state.authorized;
+    authorized = state.authorized && state.scheduled !== false;
     if (state.policy) {
       currentPolicy = state.policy;
       engine.updatePolicy(state.policy);
@@ -48,6 +49,7 @@ chrome.runtime.onMessage.addListener((message) => {
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== 'local') return;
   if (changes.authorized) authorized = changes.authorized.newValue === true;
+  if (changes.scheduled) authorized = changes.scheduled.newValue === true;
   if (changes.policy?.newValue) {
     currentPolicy = changes.policy.newValue as SecurityPolicyDTO;
     engine.updatePolicy(currentPolicy);

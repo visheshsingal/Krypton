@@ -84,6 +84,10 @@ async function buildExtension() {
   );
   fs.copyFileSync(path.join(extensionRoot, 'popup.html'), path.join(stageDir, 'popup.html'));
   fs.copyFileSync(path.join(extensionRoot, 'popup.js'), path.join(stageDir, 'popup.js'));
+  fs.copyFileSync(
+    path.join(extensionRoot, 'protection-schedule.js'),
+    path.join(stageDir, 'protection-schedule.js'),
+  );
 
   copyLocalScanningAssets();
   await build({

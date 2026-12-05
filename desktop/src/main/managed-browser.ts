@@ -54,6 +54,39 @@ type ManagedBrowserOptions = {
 
 const CDP_REQUEST_TIMEOUT_MS = 15_000;
 const MAX_SCANNED_REQUEST_BYTES = 2 * 1024 * 1024;
+export function buildProtectedBrowserBadgeScript(): string {
+  return `(() => {
+    const badgeId = '__leakgaurd_protected_browser_badge__';
+    const initialize = () => {
+      if (!document.documentElement) {
+        document.addEventListener('DOMContentLoaded', initialize, { once: true });
+        return;
+      }
+      const installBadge = () => {
+        if (document.getElementById(badgeId)) return;
+        const badge = document.createElement('div');
+        badge.id = badgeId;
+        badge.textContent = 'LeakGaurd Protected Browser | Company protection active';
+        badge.setAttribute('role', 'status');
+        badge.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:2147483647;height:24px;display:flex;align-items:center;justify-content:center;background:#082f49;color:#e0f2fe;font:600 11px/1 system-ui,sans-serif;letter-spacing:.02em;pointer-events:none;box-shadow:0 1px 5px #0005';
+        document.documentElement.appendChild(badge);
+      };
+      const updateTitle = () => {
+        if (document.title && !document.title.startsWith('LeakGaurd Protected Browser | ')) {
+          document.title = 'LeakGaurd Protected Browser | ' + document.title;
+        }
+      };
+      installBadge();
+      updateTitle();
+      new MutationObserver(() => {
+        installBadge();
+        updateTitle();
+      }).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+    };
+    initialize();
+  })();`;
+}
+
 const AI_HOST_GLOBS = [
   'https://chatgpt.com/*',
   'https://*.chatgpt.com/*',
@@ -446,6 +479,9 @@ export class ManagedBrowserSession {
 
     try {
       await connection.send('Page.enable', {}, sessionId);
+      const badgeScript = buildProtectedBrowserBadgeScript();
+      await connection.send('Page.addScriptToEvaluateOnNewDocument', { source: badgeScript }, sessionId);
+      await connection.send('Runtime.evaluate', { expression: badgeScript }, sessionId);
       await connection.send('Fetch.enable', {
         patterns: buildManagedBrowserRequestPatterns(this.getDeviceBlockPolicy().domains),
       }, sessionId);

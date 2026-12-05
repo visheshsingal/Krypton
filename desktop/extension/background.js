@@ -1,5 +1,8 @@
+importScripts('protection-schedule.js');
+
 const API_BASE = 'https://krypton-ten-theta.vercel.app/api/desktop/extension';
 const HEARTBEAT_ALARM = 'leakgaurd-extension-heartbeat';
+const isWithinProtectionSchedule = globalThis.isWithinProtectionSchedule;
 
 async function getState() {
   const state = await chrome.storage.local.get([
@@ -10,6 +13,7 @@ async function getState() {
     'authorized',
     'lastValidatedAt',
     'status',
+    'aiSiteBlock',
   ]);
   return {
     sessionToken: state.sessionToken || '',
@@ -19,6 +23,7 @@ async function getState() {
     authorized: state.authorized === true,
     lastValidatedAt: state.lastValidatedAt || 0,
     status: state.status || 'not_installed',
+    aiSiteBlock: state.aiSiteBlock || null,
   };
 }
 
@@ -60,11 +65,13 @@ async function heartbeat() {
       authorized: data.protectionActive === true,
       status: data.status,
       policy: data.policy || state.policy,
+      aiSiteBlock: data.aiSiteBlock || null,
       lastValidatedAt: Date.now(),
     });
     return {
       status: data.status,
       authorized: data.protectionActive === true,
+      scheduled: isWithinProtectionSchedule(data.aiSiteBlock || null),
     };
   } catch (error) {
     if (error.status === 401 || error.status === 403) {
@@ -81,6 +88,7 @@ async function heartbeat() {
     return {
       status: inOfflineGrace ? 'offline' : 'license_invalid',
       authorized: inOfflineGrace,
+      scheduled: isWithinProtectionSchedule(state.aiSiteBlock),
     };
   }
 }
@@ -110,9 +118,11 @@ chrome.alarms.onAlarm.addListener((alarm) => {
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message?.type === 'GET_STATE') {
     void getState().then((state) => sendResponse({
-      authorized: state.authorized,
+      authorized: state.authorized && isWithinProtectionSchedule(state.aiSiteBlock),
       status: state.status,
       policy: state.policy,
+      aiSiteBlock: state.aiSiteBlock,
+      scheduled: isWithinProtectionSchedule(state.aiSiteBlock),
     }));
     return true;
   }
@@ -203,7 +213,11 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     }
     void (async () => {
       const state = await getState();
-      if (!state.authorized || !state.sessionToken) {
+      if (
+        !state.authorized ||
+        !state.sessionToken ||
+        !isWithinProtectionSchedule(state.aiSiteBlock)
+      ) {
         sendResponse({ accepted: false });
         return;
       }

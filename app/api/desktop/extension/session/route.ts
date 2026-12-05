@@ -52,10 +52,27 @@ export async function POST(req: NextRequest) {
       },
       { $set: { lastHeartbeatAt: session.lastHeartbeatAt } }
     );
+    const device = await Device.findOne({
+      companyId: session.companyId,
+      deviceId: session.desktopDeviceId,
+      status: 'active',
+    }).select('aiSiteBlock').lean();
+    const aiSiteBlock = device?.aiSiteBlock as {
+      enabled?: boolean;
+      domains?: string[];
+      schedule?: {
+        enabled?: boolean;
+        workDays?: number[];
+        startTime?: string;
+        endTime?: string;
+        timezone?: string;
+      };
+    } | undefined;
     const policy = await SecurityPolicy.findOne({ companyId: session.companyId });
     return NextResponse.json({
       status: 'connected',
       protectionActive: true,
+      aiSiteBlock: aiSiteBlock?.enabled ? aiSiteBlock : null,
       expiresAt: session.sessionExpiresAt?.toISOString(),
       offlineGraceHours: entitlement.license?.offlineGraceHours || 72,
       policy,

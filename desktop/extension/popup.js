@@ -4,9 +4,14 @@ const button = document.getElementById('activate-button');
 const status = document.getElementById('protection-status');
 
 function showState(state) {
-  status.className = state.authorized ? 'active' : '';
-  if (state.authorized) {
+  const authorized = state.authorized === true;
+  const scheduled = state.scheduled !== false;
+  status.className = authorized && scheduled ? 'active' : '';
+  if (authorized && scheduled) {
     status.textContent = `Protection active${state.status === 'offline' ? ' (offline grace)' : ''}.`;
+    form.hidden = true;
+  } else if (authorized && !scheduled) {
+    status.textContent = 'Protection schedule is off. Scanning resumes during your company schedule.';
     form.hidden = true;
   } else if (state.status === 'license_invalid' || state.status === 'revoked') {
     status.textContent = 'License invalid or browser disabled. Check your license key or contact your company administrator.';
